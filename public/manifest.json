@@ -1,0 +1,19 @@
+{
+  "name": "HalalCheck AI",
+  "short_name": "HalalCheck",
+  "description": "فحص ذكي لمكونات المنتجات الغذائية والتجميلية بالذكاء الاصطناعي",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f5",
+  "theme_color": "#2D7A4F",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
