@@ -4,32 +4,9 @@ import ImageUpload from "@/components/ImageUpload";
 import AnalyzingState from "@/components/AnalyzingState";
 import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
-type AppState = "idle" | "preview" | "analyzing" | "results";
-
-// Mock analysis for demo - will be replaced with real Gemini API via Lovable Cloud
-const mockAnalysis: AnalysisResult = {
-  product_name: "كريم ترطيب البشرة",
-  overall_score: 58,
-  summary: "منتج متوسط الجودة يحتوي على بعض المكونات المثيرة للقلق مع وجود مكونات مفيدة",
-  safe_ingredients: [
-    { name: "زبدة الشيا", description: "مرطب طبيعي غني بالفيتامينات، آمن تماماً للبشرة", severity: "safe" },
-    { name: "فيتامين E", description: "مضاد أكسدة طبيعي يحمي البشرة من التلف", severity: "safe" },
-    { name: "زيت الجوجوبا", description: "زيت طبيعي يشبه زيوت البشرة، ممتاز للترطيب", severity: "safe" },
-  ],
-  harmful_ingredients: [
-    { name: "بارابين (Paraben)", description: "مادة حافظة مرتبطة باضطرابات هرمونية، يُنصح بتجنبها", severity: "harmful" },
-    { name: "SLS - كبريتات لوريل الصوديوم", description: "منظف قوي قد يسبب تهيج البشرة وجفافها", severity: "harmful" },
-  ],
-  suspicious_ingredients: [
-    { name: "عطر صناعي (Fragrance)", description: "مصطلح غامض قد يخفي عشرات المواد الكيميائية غير المُفصح عنها", severity: "suspicious" },
-    { name: "فينوكسي إيثانول", description: "مادة حافظة بديلة، آمنة بتركيزات منخفضة لكن قد تسبب حساسية", severity: "suspicious" },
-  ],
-  marketing_notes: [
-    "يدّعي المنتج أنه \"طبيعي 100%\" رغم احتوائه على مواد كيميائية صناعية",
-    "عبارة \"خالٍ من البارابين\" غير دقيقة - تم اكتشاف Methylparaben في المكونات",
-  ],
-};
+type AppState = "idle" | "analyzing" | "results";
 
 const Index = () => {
   const [appState, setAppState] = useState<AppState>("idle");
@@ -40,12 +17,48 @@ const Index = () => {
     setImagePreview(preview);
     setAppState("analyzing");
 
-    // Simulate API call - replace with real Gemini analysis via Lovable Cloud
-    setTimeout(() => {
-      setResult(mockAnalysis);
+    try {
+      const { data, error } = await supabase.functions.invoke("analyze-product", {
+        body: { image_base64: preview },
+      });
+
+      if (error) {
+        throw new Error(error.message || "فشل التحليل");
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      // Ensure required arrays exist
+      const result: AnalysisResult = {
+        product_name: data.product_name || "منتج غير معروف",
+        overall_score: data.overall_score ?? 50,
+        summary: data.summary || "",
+        confidence: data.confidence,
+        safe_ingredients: data.safe_ingredients || [],
+        harmful_ingredients: data.harmful_ingredients || [],
+        suspicious_ingredients: data.suspicious_ingredients || [],
+        marketing_notes: data.marketing_notes,
+        health_alerts: data.health_alerts,
+        alternatives: data.alternatives,
+      };
+
+      setResult(result);
       setAppState("results");
-      toast.success("تم تحليل المنتج بنجاح");
-    }, 2500);
+
+      if (result.overall_score >= 70) {
+        toast.success("المنتج آمن بشكل عام ✅");
+      } else if (result.overall_score >= 40) {
+        toast.warning("المنتج يحتاج انتباه ⚠️");
+      } else {
+        toast.error("تم اكتشاف مكونات خطرة 🚨");
+      }
+    } catch (err: any) {
+      console.error("Analysis error:", err);
+      toast.error(err.message || "حدث خطأ أثناء التحليل");
+      setAppState("idle");
+    }
   };
 
   const handleReset = () => {
