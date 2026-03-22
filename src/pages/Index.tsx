@@ -3,10 +3,11 @@ import AppHeader from "@/components/AppHeader";
 import ImageUpload from "@/components/ImageUpload";
 import AnalyzingState from "@/components/AnalyzingState";
 import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
+import BarcodeScanner from "@/components/BarcodeScanner";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
-type AppState = "idle" | "analyzing" | "results";
+type AppState = "idle" | "analyzing" | "results" | "barcode";
 
 const Index = () => {
   const [appState, setAppState] = useState<AppState>("idle");
@@ -22,16 +23,10 @@ const Index = () => {
         body: { image_base64: preview },
       });
 
-      if (error) {
-        throw new Error(error.message || "فشل التحليل");
-      }
+      if (error) throw new Error(error.message || "فشل التحليل");
+      if (data?.error) throw new Error(data.error);
 
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      // Ensure required arrays exist
-      const result: AnalysisResult = {
+      const analysisResult: AnalysisResult = {
         product_name: data.product_name || "منتج غير معروف",
         overall_score: data.overall_score ?? 50,
         summary: data.summary || "",
@@ -44,12 +39,12 @@ const Index = () => {
         alternatives: data.alternatives,
       };
 
-      setResult(result);
+      setResult(analysisResult);
       setAppState("results");
 
-      if (result.overall_score >= 70) {
+      if (analysisResult.overall_score >= 70) {
         toast.success("المنتج آمن بشكل عام ✅");
-      } else if (result.overall_score >= 40) {
+      } else if (analysisResult.overall_score >= 40) {
         toast.warning("المنتج يحتاج انتباه ⚠️");
       } else {
         toast.error("تم اكتشاف مكونات خطرة 🚨");
@@ -59,6 +54,14 @@ const Index = () => {
       toast.error(err.message || "حدث خطأ أثناء التحليل");
       setAppState("idle");
     }
+  };
+
+  const handleBarcodeScan = (code: string) => {
+    setAppState("idle");
+    toast.info(`تم مسح الباركود: ${code}`, {
+      description: "سيتم البحث عن المنتج...",
+    });
+    // TODO: lookup product by barcode via API/database
   };
 
   const handleReset = () => {
@@ -72,7 +75,11 @@ const Index = () => {
       <AppHeader />
       <main className="container max-w-lg pb-8 pt-6">
         {appState === "idle" && (
-          <ImageUpload onImageSelected={handleImageSelected} isAnalyzing={false} />
+          <ImageUpload
+            onImageSelected={handleImageSelected}
+            onBarcodeScan={() => setAppState("barcode")}
+            isAnalyzing={false}
+          />
         )}
         {appState === "analyzing" && <AnalyzingState />}
         {appState === "results" && result && (
@@ -83,6 +90,13 @@ const Index = () => {
           />
         )}
       </main>
+
+      {appState === "barcode" && (
+        <BarcodeScanner
+          onScan={handleBarcodeScan}
+          onClose={() => setAppState("idle")}
+        />
+      )}
     </div>
   );
 };
