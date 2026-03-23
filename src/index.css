@@ -68,6 +68,10 @@
     direction: rtl;
   }
 
+  html[dir="ltr"] {
+    direction: ltr;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'IBM Plex Sans Arabic', sans-serif;
