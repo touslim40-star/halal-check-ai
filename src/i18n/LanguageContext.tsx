@@ -1,9 +1,11 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { Language, translations, Translations } from "./translations";
+import { Language, translations } from "./translations";
+
+type TranslationValues = (typeof translations)[Language];
 
 interface LanguageContextType {
   lang: Language;
-  t: Translations;
+  t: TranslationValues;
   setLang: (lang: Language) => void;
 }
 

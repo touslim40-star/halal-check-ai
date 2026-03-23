@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          analysis_cache: Json | null
+          barcode: string
+          brand: string | null
+          category: string | null
+          created_at: string | null
+          id: string
+          image_url: string | null
+          ingredients_text: string | null
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          analysis_cache?: Json | null
+          barcode: string
+          brand?: string | null
+          category?: string | null
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          ingredients_text?: string | null
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          analysis_cache?: Json | null
+          barcode?: string
+          brand?: string | null
+          category?: string | null
+          created_at?: string | null
+          id?: string
+          image_url?: string | null
+          ingredients_text?: string | null
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
