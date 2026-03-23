@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { X, ScanBarcode, Camera } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface BarcodeScannerProps {
   onScan: (code: string) => void;
@@ -11,6 +12,7 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const [error, setError] = useState<string>("");
   const containerRef = useRef<HTMLDivElement>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const scannerId = "barcode-reader";
@@ -20,21 +22,15 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
     scanner
       .start(
         { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: { width: 280, height: 160 },
-          aspectRatio: 1.5,
-        },
+        { fps: 10, qrbox: { width: 280, height: 160 }, aspectRatio: 1.5 },
         (decodedText) => {
-          scanner.stop().then(() => {
-            onScan(decodedText);
-          }).catch(console.error);
+          scanner.stop().then(() => onScan(decodedText)).catch(console.error);
         },
-        () => {} // ignore scan failures
+        () => {}
       )
       .catch((err) => {
         console.error("Scanner error:", err);
-        setError("تعذر الوصول إلى الكاميرا. تأكد من منح الإذن.");
+        setError(t.cameraError);
       });
 
     return () => {
@@ -42,15 +38,14 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
         scannerRef.current.stop().catch(console.error);
       }
     };
-  }, [onScan]);
+  }, [onScan, t]);
 
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex flex-col animate-fade-up">
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <div className="flex items-center gap-2">
           <ScanBarcode className="w-5 h-5 text-primary" />
-          <h2 className="font-bold text-foreground">مسح الباركود</h2>
+          <h2 className="font-bold text-foreground">{t.scanBarcodeTitle}</h2>
         </div>
         <button
           onClick={onClose}
@@ -60,7 +55,6 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
         </button>
       </div>
 
-      {/* Scanner area */}
       <div className="flex-1 flex flex-col items-center justify-center px-4">
         {error ? (
           <div className="text-center space-y-3">
@@ -72,20 +66,15 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
               onClick={onClose}
               className="px-5 py-2.5 rounded-xl bg-secondary text-secondary-foreground text-sm font-medium transition-all hover:bg-secondary/80 active:scale-[0.97]"
             >
-              رجوع
+              {t.back}
             </button>
           </div>
         ) : (
           <div className="w-full max-w-sm space-y-4">
-            <div
-              ref={containerRef}
-              className="rounded-2xl overflow-hidden border-2 border-primary/30 bg-black"
-            >
+            <div ref={containerRef} className="rounded-2xl overflow-hidden border-2 border-primary/30 bg-black">
               <div id="barcode-reader" className="w-full" />
             </div>
-            <p className="text-center text-sm text-muted-foreground">
-              وجّه الكاميرا نحو الباركود الموجود على المنتج
-            </p>
+            <p className="text-center text-sm text-muted-foreground">{t.pointCamera}</p>
           </div>
         )}
       </div>

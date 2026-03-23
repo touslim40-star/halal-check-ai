@@ -6,6 +6,7 @@ import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import BarcodeScanner from "@/components/BarcodeScanner";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 type AppState = "idle" | "analyzing" | "results" | "barcode";
 
@@ -13,6 +14,7 @@ const Index = () => {
   const [appState, setAppState] = useState<AppState>("idle");
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const { t } = useLanguage();
 
   const handleImageSelected = async (file: File, preview: string) => {
     setImagePreview(preview);
@@ -23,11 +25,11 @@ const Index = () => {
         body: { image_base64: preview },
       });
 
-      if (error) throw new Error(error.message || "فشل التحليل");
+      if (error) throw new Error(error.message || t.analysisError);
       if (data?.error) throw new Error(data.error);
 
       const analysisResult: AnalysisResult = {
-        product_name: data.product_name || "منتج غير معروف",
+        product_name: data.product_name || "Unknown",
         overall_score: data.overall_score ?? 50,
         summary: data.summary || "",
         confidence: data.confidence,
@@ -43,25 +45,72 @@ const Index = () => {
       setAppState("results");
 
       if (analysisResult.overall_score >= 70) {
-        toast.success("المنتج آمن بشكل عام ✅");
+        toast.success(t.productSafe);
       } else if (analysisResult.overall_score >= 40) {
-        toast.warning("المنتج يحتاج انتباه ⚠️");
+        toast.warning(t.productWarning);
       } else {
-        toast.error("تم اكتشاف مكونات خطرة 🚨");
+        toast.error(t.productDanger);
       }
     } catch (err: any) {
       console.error("Analysis error:", err);
-      toast.error(err.message || "حدث خطأ أثناء التحليل");
+      toast.error(err.message || t.analysisError);
       setAppState("idle");
     }
   };
 
-  const handleBarcodeScan = (code: string) => {
-    setAppState("idle");
-    toast.info(`تم مسح الباركود: ${code}`, {
-      description: "سيتم البحث عن المنتج...",
-    });
-    // TODO: lookup product by barcode via API/database
+  const handleBarcodeScan = async (code: string) => {
+    setAppState("analyzing");
+    toast.info(`${t.barcodeScanned}: ${code}`, { description: t.searchingProduct });
+
+    try {
+      const { data, error } = await supabase.functions.invoke("lookup-barcode", {
+        body: { barcode: code },
+      });
+
+      if (error) throw new Error(error.message);
+
+      if (data?.found && data.product) {
+        const product = data.product;
+
+        if (product.ingredients_text) {
+          // Analyze the ingredients text using AI
+          const { data: analysisData, error: analysisError } = await supabase.functions.invoke("analyze-product", {
+            body: { image_base64: null, ingredients_text: product.ingredients_text, product_name: product.name },
+          });
+
+          if (!analysisError && analysisData && !analysisData.error) {
+            const analysisResult: AnalysisResult = {
+              product_name: analysisData.product_name || product.name,
+              overall_score: analysisData.overall_score ?? 50,
+              summary: analysisData.summary || "",
+              confidence: analysisData.confidence,
+              safe_ingredients: analysisData.safe_ingredients || [],
+              harmful_ingredients: analysisData.harmful_ingredients || [],
+              suspicious_ingredients: analysisData.suspicious_ingredients || [],
+              marketing_notes: analysisData.marketing_notes,
+              health_alerts: analysisData.health_alerts,
+              alternatives: analysisData.alternatives,
+            };
+
+            setImagePreview(product.image_url || "");
+            setResult(analysisResult);
+            setAppState("results");
+            return;
+          }
+        }
+
+        // No ingredients text or analysis failed — show basic info
+        toast.info(`${product.name}${product.brand ? ` - ${product.brand}` : ""}`);
+        setAppState("idle");
+      } else {
+        toast.warning(t.productNotFound);
+        setAppState("idle");
+      }
+    } catch (err: any) {
+      console.error("Barcode lookup error:", err);
+      toast.error(err.message || t.analysisError);
+      setAppState("idle");
+    }
   };
 
   const handleReset = () => {
@@ -83,19 +132,12 @@ const Index = () => {
         )}
         {appState === "analyzing" && <AnalyzingState />}
         {appState === "results" && result && (
-          <AnalysisResults
-            result={result}
-            imagePreview={imagePreview}
-            onReset={handleReset}
-          />
+          <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} />
         )}
       </main>
 
       {appState === "barcode" && (
-        <BarcodeScanner
-          onScan={handleBarcodeScan}
-          onClose={() => setAppState("idle")}
-        />
+        <BarcodeScanner onScan={handleBarcodeScan} onClose={() => setAppState("idle")} />
       )}
     </div>
   );

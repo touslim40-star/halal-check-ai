@@ -69,11 +69,11 @@ serve(async (req) => {
   }
 
   try {
-    const { image_base64 } = await req.json();
+    const { image_base64, ingredients_text, product_name } = await req.json();
     
-    if (!image_base64) {
+    if (!image_base64 && !ingredients_text) {
       return new Response(
-        JSON.stringify({ error: "لم يتم إرسال صورة" }),
+        JSON.stringify({ error: "لم يتم إرسال صورة أو نص مكونات" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -83,8 +83,32 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Remove data URL prefix if present
-    const base64Data = image_base64.replace(/^data:image\/[a-z]+;base64,/, "");
+    let userContent: any[];
+
+    if (ingredients_text) {
+      // Text-based analysis (from barcode lookup)
+      userContent = [
+        {
+          type: "text",
+          text: `حلل مكونات هذا المنتج وصنّفها.\nاسم المنتج: ${product_name || "غير معروف"}\nالمكونات: ${ingredients_text}`
+        }
+      ];
+    } else {
+      // Image-based analysis
+      const base64Data = image_base64.replace(/^data:image\/[a-z]+;base64,/, "");
+      userContent = [
+        {
+          type: "text",
+          text: "حلل مكونات هذا المنتج من الصورة. استخرج كل المكونات وصنّفها."
+        },
+        {
+          type: "image_url",
+          image_url: {
+            url: `data:image/jpeg;base64,${base64Data}`
+          }
+        }
+      ];
+    }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -96,21 +120,7 @@ serve(async (req) => {
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "حلل مكونات هذا المنتج من الصورة. استخرج كل المكونات وصنّفها."
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${base64Data}`
-                }
-              }
-            ]
-          }
+          { role: "user", content: userContent }
         ],
       }),
     });
