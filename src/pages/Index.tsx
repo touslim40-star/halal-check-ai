@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import AppHeader from "@/components/AppHeader";
 import ImageUpload from "@/components/ImageUpload";
 import AnalyzingState from "@/components/AnalyzingState";
@@ -16,7 +16,7 @@ const Index = () => {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
 
-  const analyzeImage = async (imageBase64: string) => {
+  const analyzeImage = useCallback(async (imageBase64: string) => {
     setAppState("analyzing");
 
     try {
@@ -27,10 +27,10 @@ const Index = () => {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      // Ensure arrays exist
       const analysis: AnalysisResult = {
         product_name: data.product_name || "منتج غير معروف",
         overall_score: data.overall_score ?? 0,
+        halal_status: data.halal_status || "مشبوه",
         confidence: data.confidence,
         summary: data.summary || "",
         safe_ingredients: data.safe_ingredients || [],
@@ -44,35 +44,33 @@ const Index = () => {
       setResult(analysis);
       setAppState("results");
 
-      // Vibrate on harmful ingredients
       if (analysis.harmful_ingredients.length > 0 && navigator.vibrate) {
         navigator.vibrate([100, 50, 100]);
       }
 
-      toast.success(t("analyzing").replace("...", "") + " ✓");
+      toast.success(t("analysisComplete"));
     } catch (err: any) {
       console.error("Analysis error:", err);
       toast.error(t("errorAnalysis"));
       setAppState("idle");
     }
-  };
+  }, [t]);
 
-  const handleImageSelected = async (_file: File, preview: string) => {
+  const handleImageSelected = useCallback(async (_file: File, preview: string) => {
     setImagePreview(preview);
     await analyzeImage(preview);
-  };
+  }, [analyzeImage]);
 
-  const handleBarcodeScan = (barcode: string) => {
+  const handleBarcodeScan = useCallback((barcode: string) => {
     setAppState("idle");
     toast.info(`Barcode: ${barcode}`);
-    // For now show the barcode - could search a product DB
-  };
+  }, []);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setAppState("idle");
     setImagePreview("");
     setResult(null);
-  };
+  }, []);
 
   return (
     <div className="min-h-screen bg-background transition-colors">
