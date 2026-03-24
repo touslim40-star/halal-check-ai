@@ -23,7 +23,11 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) handleFile(file);
+    if (file) {
+      handleFile(file);
+      // Reset the input so the same file can be selected again
+      e.target.value = "";
+    }
   };
 
   return (

@@ -6,42 +6,45 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SYSTEM_PROMPT = `أنت خبير متقدم في تحليل مكونات المنتجات الغذائية والتجميلية. مهمتك:
+const SYSTEM_PROMPT = `أنت خبير في تحليل مكونات المنتجات الغذائية والتجميلية من منظور صحي وشرعي (حلال/حرام). مهمتك:
 
-1. فحص صورة المنتج واستخراج قائمة المكونات (OCR)
-2. تحليل كل مكون وتحديد:
-   - هل هو آمن أم ضار أم مشبوه
+1. استخراج المكونات من الصورة (OCR)
+2. تحليل كل مكون:
+   - حكمه الشرعي: حلال ✅ / حرام ❌ / مشبوه ⚠️
    - أصله: نباتي / حيواني / صناعي
-   - نسبة الثقة في الحكم (من 0 إلى 100)
-3. حساب درجة أمان إجمالية للمنتج (0-100)
-4. كشف أي ممارسات تسويقية خادعة
-5. اقتراح بدائل أفضل إن وجدت
+   - نسبة الثقة (0-100)
+3. حساب درجة أمان إجمالية (0-100)
+4. حكم شرعي نهائي للمنتج: "حلال" أو "حرام" أو "مشبوه"
+5. كشف الخداع التسويقي
+6. اقتراح بدائل حلال وصحية
 
-يجب أن يكون المخرج حصرياً JSON بالشكل التالي:
+أعد JSON فقط بهذا الشكل:
 {
-  "product_name": "اسم المنتج بالعربية",
+  "product_name": "اسم المنتج",
   "overall_score": 75,
+  "halal_status": "حلال",
   "confidence": 85,
-  "summary": "ملخص قصير بالعربية",
+  "summary": "ملخص قصير يشمل الحكم الشرعي والصحي",
   "safe_ingredients": [
-    {"name": "اسم المكون", "description": "وصف بالعربية", "severity": "safe", "origin": "نباتي", "confidence": 95}
+    {"name": "مكون", "description": "وصف قصير", "severity": "safe", "origin": "نباتي", "halal_status": "حلال", "confidence": 95}
   ],
   "harmful_ingredients": [
-    {"name": "اسم المكون", "description": "وصف بالعربية مع سبب الخطورة", "severity": "harmful", "origin": "صناعي", "confidence": 90}
+    {"name": "مكون", "description": "سبب الخطورة", "severity": "harmful", "origin": "حيواني", "halal_status": "حرام", "confidence": 90}
   ],
   "suspicious_ingredients": [
-    {"name": "اسم المكون", "description": "وصف بالعربية", "severity": "suspicious", "origin": "صناعي", "confidence": 70}
+    {"name": "مكون", "description": "سبب الشك", "severity": "suspicious", "origin": "صناعي", "halal_status": "مشبوه", "confidence": 70}
   ],
-  "marketing_notes": ["ملاحظة 1", "ملاحظة 2"],
-  "alternatives": ["بديل 1", "بديل 2"],
-  "health_warnings": ["تحذير صحي 1"]
+  "marketing_notes": ["ملاحظة"],
+  "alternatives": ["بديل حلال"],
+  "health_warnings": ["تحذير صحي"]
 }
 
-قواعد صارمة:
+قواعد:
 - جميع النصوص بالعربية
-- لا تضف أي نص خارج JSON
-- إذا لم تستطع قراءة المكونات، أعد JSON مع overall_score: 0 وsummary يوضح السبب
-- كن دقيقاً وعلمياً في تحليلك`;
+- لا نص خارج JSON
+- كن مختصراً ودقيقاً
+- halal_status إجباري لكل مكون وللمنتج ككل
+- إذا لم تستطع قراءة المكونات: overall_score: 0 وsummary يوضح السبب`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -76,7 +79,7 @@ serve(async (req) => {
           {
             role: "user",
             content: [
-              { type: "text", text: "حلل مكونات هذا المنتج من الصورة وأعد النتيجة كـ JSON فقط." },
+              { type: "text", text: "حلل هذا المنتج من الصورة. أعد JSON فقط." },
               {
                 type: "image_url",
                 image_url: { url: image_base64.startsWith("data:") ? image_base64 : `data:image/jpeg;base64,${image_base64}` }
@@ -91,6 +94,19 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error("AI Gateway error:", response.status, errorText);
+      
+      if (response.status === 429) {
+        return new Response(
+          JSON.stringify({ error: "تم تجاوز حد الطلبات، حاول بعد قليل" }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (response.status === 402) {
+        return new Response(
+          JSON.stringify({ error: "يرجى إضافة رصيد للاستمرار" }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
       throw new Error(`AI Gateway error: ${response.status}`);
     }
 
@@ -101,10 +117,8 @@ serve(async (req) => {
       throw new Error("No content in AI response");
     }
 
-    // Parse the JSON response
     let analysis;
     try {
-      // Remove markdown code blocks if present
       content = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
       analysis = JSON.parse(content);
     } catch {

@@ -1,4 +1,4 @@
-import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, ShieldX } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface Ingredient {
@@ -6,12 +6,14 @@ export interface Ingredient {
   description: string;
   severity?: "safe" | "harmful" | "suspicious";
   origin?: string;
+  halal_status?: string;
   confidence?: number;
 }
 
 export interface AnalysisResult {
   product_name: string;
   overall_score: number;
+  halal_status: string;
   confidence?: number;
   summary: string;
   safe_ingredients: Ingredient[];
@@ -40,6 +42,13 @@ const scoreBg = (score: number) => {
   return "bg-harmful/10";
 };
 
+const halalBadge = (status: string) => {
+  const s = status.toLowerCase();
+  if (s.includes("حلال") || s.includes("halal")) return { label: "✅ حلال", bg: "bg-safe/15 text-safe border-safe/30" };
+  if (s.includes("حرام") || s.includes("haram")) return { label: "❌ حرام", bg: "bg-harmful/15 text-harmful border-harmful/30" };
+  return { label: "⚠️ مشبوه", bg: "bg-suspicious/15 text-suspicious border-suspicious/30" };
+};
+
 const originLabel = (origin: string | undefined, t: (k: string) => string) => {
   if (!origin) return null;
   const lower = origin.toLowerCase();
@@ -57,6 +66,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 
   const Icon = config.icon;
   const origin = originLabel(ingredient.origin, t);
+  const halal = ingredient.halal_status ? halalBadge(ingredient.halal_status) : null;
 
   return (
     <div className={`rounded-xl p-3 ${config.bg} border ${config.border} transition-all`}>
@@ -65,6 +75,11 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-semibold text-sm text-foreground">{ingredient.name}</p>
+            {halal && (
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold border ${halal.bg}`}>
+                {halal.label}
+              </span>
+            )}
             {origin && (
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${origin.color}`}>
                 {origin.label}
@@ -72,7 +87,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
             )}
             {ingredient.confidence != null && (
               <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
-                {t("confidence")}: {ingredient.confidence}%
+                {ingredient.confidence}%
               </span>
             )}
           </div>
@@ -85,10 +100,11 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 
 const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps) => {
   const { t } = useLanguage();
+  const halal = halalBadge(result.halal_status);
 
   return (
     <div className="space-y-4 animate-fade-up">
-      {/* Header with image and score */}
+      {/* Header with image, score, and halal status */}
       <div className="rounded-2xl bg-card border overflow-hidden">
         <div className="flex items-center gap-4 p-4">
           <img src={imagePreview} alt="المنتج" className="w-16 h-16 rounded-xl object-cover border" />
@@ -104,6 +120,10 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
               <span className="text-[9px] text-muted-foreground">{result.confidence}%</span>
             )}
           </div>
+        </div>
+        {/* Halal status banner */}
+        <div className={`px-4 py-2.5 border-t flex items-center justify-center gap-2 ${halal.bg}`}>
+          <span className="font-bold text-sm">{t("halalVerdict")}: {halal.label}</span>
         </div>
       </div>
 
