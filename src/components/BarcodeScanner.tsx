@@ -11,10 +11,12 @@ interface BarcodeScannerProps {
 const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
   const { t } = useLanguage();
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const isRunningRef = useRef(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const scanner = new Html5Qrcode("barcode-reader");
+    const scannerId = "barcode-reader";
+    const scanner = new Html5Qrcode(scannerId);
     scannerRef.current = scanner;
 
     scanner
@@ -22,17 +24,24 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 250, height: 150 } },
         (decodedText) => {
-          scanner.stop().then(() => onScan(decodedText));
+          isRunningRef.current = false;
+          scanner.stop().then(() => onScan(decodedText)).catch(() => {});
         },
         () => {}
       )
+      .then(() => {
+        isRunningRef.current = true;
+      })
       .catch((err) => {
         console.error("Scanner error:", err);
         setError("لا يمكن الوصول للكاميرا");
       });
 
     return () => {
-      scanner.stop().catch(() => {});
+      if (isRunningRef.current) {
+        isRunningRef.current = false;
+        scanner.stop().catch(() => {});
+      }
     };
   }, [onScan]);
 
@@ -42,7 +51,13 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-foreground">{t("barcodeTitle")}</h3>
           <button
-            onClick={onClose}
+            onClick={() => {
+              if (isRunningRef.current && scannerRef.current) {
+                isRunningRef.current = false;
+                scannerRef.current.stop().catch(() => {});
+              }
+              onClose();
+            }}
             className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center"
           >
             <X className="w-4 h-4" />
