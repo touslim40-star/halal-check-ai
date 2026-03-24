@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from "react";
+import { Html5Qrcode } from "html5-qrcode";
+import { X } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+interface BarcodeScannerProps {
+  onScan: (barcode: string) => void;
+  onClose: () => void;
+}
+
+const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
+  const { t } = useLanguage();
+  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const scanner = new Html5Qrcode("barcode-reader");
+    scannerRef.current = scanner;
+
+    scanner
+      .start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        (decodedText) => {
+          scanner.stop().then(() => onScan(decodedText));
+        },
+        () => {}
+      )
+      .catch((err) => {
+        console.error("Scanner error:", err);
+        setError("لا يمكن الوصول للكاميرا");
+      });
+
+    return () => {
+      scanner.stop().catch(() => {});
+    };
+  }, [onScan]);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-background/95 flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-foreground">{t("barcodeTitle")}</h3>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="rounded-2xl overflow-hidden border bg-card">
+          <div id="barcode-reader" className="w-full" />
+        </div>
+        {error && (
+          <p className="text-harmful text-sm text-center mt-3">{error}</p>
+        )}
+        <p className="text-muted-foreground text-sm text-center mt-3">
+          {t("barcodeDesc")}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default BarcodeScanner;
