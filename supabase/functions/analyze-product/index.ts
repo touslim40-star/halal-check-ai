@@ -26,13 +26,13 @@ const SYSTEM_PROMPT = `أنت خبير في تحليل مكونات المنتج
   "confidence": 85,
   "summary": "ملخص قصير يشمل الحكم الشرعي والصحي",
   "safe_ingredients": [
-    {"name": "مكون", "description": "وصف قصير", "severity": "safe", "origin": "نباتي", "halal_status": "حلال", "confidence": 95}
+    {"name": "مكون", "description": "وصف قصير", "severity": "safe", "origin": "نباتي", "halal_status": "حلال", "confidence": 95, "e_number": "E100", "reason": "مادة طبيعية نباتية آمنة"}
   ],
   "harmful_ingredients": [
-    {"name": "مكون", "description": "سبب الخطورة", "severity": "harmful", "origin": "حيواني", "halal_status": "حرام", "confidence": 90}
+    {"name": "مكون", "description": "سبب الخطورة", "severity": "harmful", "origin": "حيواني", "halal_status": "حرام", "confidence": 90, "e_number": "E120", "reason": "مستخلص من حشرة القرمز وهو حيواني المصدر"}
   ],
   "suspicious_ingredients": [
-    {"name": "مكون", "description": "سبب الشك", "severity": "suspicious", "origin": "صناعي", "halal_status": "مشبوه", "confidence": 70}
+    {"name": "مكون", "description": "سبب الشك", "severity": "suspicious", "origin": "صناعي", "halal_status": "مشبوه", "confidence": 70, "e_number": "E471", "reason": "قد يكون من أصل حيواني أو نباتي حسب المصنع"}
   ],
   "marketing_notes": ["ملاحظة"],
   "alternatives": ["بديل حلال"],
@@ -44,6 +44,8 @@ const SYSTEM_PROMPT = `أنت خبير في تحليل مكونات المنتج
 - لا نص خارج JSON
 - كن مختصراً ودقيقاً
 - halal_status إجباري لكل مكون وللمنتج ككل
+- e_number إجباري إذا كان المكون له رمز E (مثل E471, E120)
+- reason إجباري: اشرح سبب الحكم بالتفصيل
 - إذا لم تستطع قراءة المكونات: overall_score: 0 وsummary يوضح السبب`;
 
 serve(async (req) => {
