@@ -1,5 +1,6 @@
-import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, ShieldX } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useState, useCallback } from "react";
 
 export interface Ingredient {
   name: string;
@@ -8,6 +9,8 @@ export interface Ingredient {
   origin?: string;
   halal_status?: string;
   confidence?: number;
+  e_number?: string;
+  reason?: string;
 }
 
 export interface AnalysisResult {
@@ -58,6 +61,7 @@ const originLabel = (origin: string | undefined, t: (k: string) => string) => {
 };
 
 const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string }) => {
+  const [expanded, setExpanded] = useState(false);
   const config = {
     safe: { icon: CheckCircle2, bg: "bg-safe/8", border: "border-safe/20", text: "text-safe" },
     harmful: { icon: AlertTriangle, bg: "bg-harmful/8", border: "border-harmful/20", text: "text-harmful" },
@@ -67,14 +71,23 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
   const Icon = config.icon;
   const origin = originLabel(ingredient.origin, t);
   const halal = ingredient.halal_status ? halalBadge(ingredient.halal_status) : null;
+  const hasDetails = ingredient.reason || ingredient.e_number;
 
   return (
-    <div className={`rounded-xl p-3 ${config.bg} border ${config.border} transition-all`}>
+    <div
+      className={`rounded-xl p-3 ${config.bg} border ${config.border} transition-all cursor-pointer active:scale-[0.99]`}
+      onClick={() => hasDetails && setExpanded(!expanded)}
+    >
       <div className="flex items-start gap-2">
         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${config.text}`} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-semibold text-sm text-foreground">{ingredient.name}</p>
+            {ingredient.e_number && (
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${config.bg} ${config.text} border ${config.border}`}>
+                {ingredient.e_number}
+              </span>
+            )}
             {halal && (
               <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold border ${halal.bg}`}>
                 {halal.label}
@@ -92,6 +105,18 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{ingredient.description}</p>
+          {expanded && ingredient.reason && (
+            <div className={`mt-2 pt-2 border-t ${config.border}`}>
+              <p className="text-xs font-medium text-foreground/80">
+                📋 {t("reasonLabel")}: {ingredient.reason}
+              </p>
+            </div>
+          )}
+          {hasDetails && (
+            <p className={`text-[10px] mt-1 ${config.text} opacity-60`}>
+              {expanded ? "▲" : "▼"} {t("knowMore")}
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -99,8 +124,33 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 };
 
 const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const halal = halalBadge(result.halal_status);
+
+  const speakResult = useCallback(() => {
+    if (!("speechSynthesis" in window)) return;
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    const halalText = result.halal_status.includes("حلال") ? t("voiceHalal") :
+                      result.halal_status.includes("حرام") ? t("voiceHaram") :
+                      t("voiceSuspicious");
+
+    const text = `${result.product_name}. ${halalText}. ${result.summary}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang === "ar" ? "ar-SA" : lang === "fr" ? "fr-FR" : "en-US";
+    utterance.rate = 0.9;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }, [result, isSpeaking, lang, t]);
 
   return (
     <div className="space-y-4 animate-fade-up">
@@ -122,8 +172,15 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
           </div>
         </div>
         {/* Halal status banner */}
-        <div className={`px-4 py-2.5 border-t flex items-center justify-center gap-2 ${halal.bg}`}>
+        <div className={`px-4 py-2.5 border-t flex items-center justify-between ${halal.bg}`}>
           <span className="font-bold text-sm">{t("halalVerdict")}: {halal.label}</span>
+          <button
+            onClick={speakResult}
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isSpeaking ? "bg-primary text-primary-foreground animate-pulse-soft" : "bg-background/50 text-foreground hover:bg-background/80"}`}
+            title={t("speakResult")}
+          >
+            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
         </div>
       </div>
 

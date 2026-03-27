@@ -75,7 +75,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background transition-colors">
       <AppHeader />
-      <main className="container max-w-lg pb-8 pt-6">
+      <main className="container max-w-lg pb-20 pt-6">
         {appState === "idle" && (
           <ImageUpload
             onImageSelected={handleImageSelected}
