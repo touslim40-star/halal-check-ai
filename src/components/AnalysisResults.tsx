@@ -1,6 +1,7 @@
 import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
+import ShareResults from "./ShareResults";
 
 export interface Ingredient {
   name: string;
@@ -284,6 +285,9 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
           <span className="text-xs font-medium text-muted-foreground">{t("disclaimer")}</span>
         </div>
       </div>
+
+      {/* Share */}
+      <ShareResults result={result} />
 
       {/* Reset button */}
       <button

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { ScanLine, BookOpen } from "lucide-react";
+import { ScanLine, BookOpen, ShieldQuestion } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const BottomNav = () => {
@@ -10,6 +10,7 @@ const BottomNav = () => {
   const tabs = [
     { path: "/", icon: ScanLine, label: t("navHome") },
     { path: "/education", icon: BookOpen, label: t("navEducation") },
+    { path: "/why-inspect", icon: ShieldQuestion, label: t("navWhy") },
   ];
 
   return (

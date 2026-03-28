@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index.tsx";
 import Education from "./pages/Education.tsx";
+import WhyInspect from "./pages/WhyInspect.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import BottomNav from "./components/BottomNav.tsx";
 
@@ -23,6 +24,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/education" element={<Education />} />
+              <Route path="/why-inspect" element={<WhyInspect />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <BottomNav />

@@ -1,6 +1,8 @@
 import { useState, useCallback } from "react";
 import AppHeader from "@/components/AppHeader";
+import HeroSection from "@/components/HeroSection";
 import ImageUpload from "@/components/ImageUpload";
+import ProductSearch from "@/components/ProductSearch";
 import AnalyzingState from "@/components/AnalyzingState";
 import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import BarcodeScanner from "@/components/BarcodeScanner";
@@ -72,16 +74,30 @@ const Index = () => {
     setResult(null);
   }, []);
 
+  const handleSearchResult = useCallback((product: any) => {
+    if (product.analysis_cache) {
+      setResult(product.analysis_cache as AnalysisResult);
+      setImagePreview(product.image_url || "");
+      setAppState("results");
+    } else {
+      toast.info(t("errorAnalysis"));
+    }
+  }, [t]);
+
   return (
     <div className="min-h-screen bg-background transition-colors">
       <AppHeader />
       <main className="container max-w-lg pb-20 pt-6">
         {appState === "idle" && (
-          <ImageUpload
-            onImageSelected={handleImageSelected}
-            onBarcodeClick={() => setAppState("barcode")}
-            isAnalyzing={false}
-          />
+          <div className="space-y-6">
+            <HeroSection />
+            <ProductSearch onProductFound={handleSearchResult} />
+            <ImageUpload
+              onImageSelected={handleImageSelected}
+              onBarcodeClick={() => setAppState("barcode")}
+              isAnalyzing={false}
+            />
+          </div>
         )}
         {appState === "barcode" && (
           <BarcodeScanner
