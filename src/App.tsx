@@ -1,37 +1,109 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
-import Index from "./pages/Index.tsx";
-import Education from "./pages/Education.tsx";
-import WhyInspect from "./pages/WhyInspect.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import BottomNav from "./components/BottomNav.tsx";
+import Index from "./pages/Index";
+import Education from "./pages/Education";
+import WhyInspect from "./pages/WhyInspect";
+import NotFound from "./pages/NotFound";
+import BottomNav from "./components/BottomNav";
+import CookieConsent from "./components/CookieConsent";
+import Footer from "./components/Footer";
+import IngredientPage from "./pages/IngredientPage";
+import IngredientsList from "./pages/IngredientsList";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfUse from "./pages/TermsOfUse";
+import AboutUs from "./pages/AboutUs";
+import ContactUs from "./pages/ContactUs";
+import FAQ from "./pages/FAQ";
+import Disclaimer from "./pages/Disclaimer";
+import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider>
-      <LanguageProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/education" element={<Education />} />
-              <Route path="/why-inspect" element={<WhyInspect />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-            <BottomNav />
-          </BrowserRouter>
-        </TooltipProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+    <HelmetProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/education" element={<Education />} />
+                <Route path="/تعليم" element={<Education />} />
+                <Route path="/why-inspect" element={<WhyInspect />} />
+                <Route path="/لماذا-الفحص" element={<WhyInspect />} />
+                
+                {/* Ingredient pages */}
+                <Route path="/قائمة-المكونات" element={<IngredientsList />} />
+                <Route path="/المضافات-الغذائية" element={<IngredientsList />} />
+                <Route path="/دليل-المضافات" element={<IngredientsList />} />
+                <Route path="/قائمة-E-numbers" element={<IngredientsList />} />
+                <Route path="/:slug" element={<IngredientPage />} />
+                
+                {/* Blog */}
+                <Route path="/مقالات" element={<Blog />} />
+                <Route path="/مدونة" element={<Blog />} />
+                <Route path="/مقالات/:slug" element={<BlogPost />} />
+                
+                {/* Legal & Info */}
+                <Route path="/سياسة-الخصوصية" element={<PrivacyPolicy />} />
+                <Route path="/شروط-الاستخدام" element={<TermsOfUse />} />
+                <Route path="/من-نحن" element={<AboutUs />} />
+                <Route path="/اتصل-بنا" element={<ContactUs />} />
+                <Route path="/الاسئلة-الشائعة" element={<FAQ />} />
+                <Route path="/مساعدة" element={<FAQ />} />
+                <Route path="/الدعم" element={<FAQ />} />
+                <Route path="/إخلاء-المسؤولية" element={<Disclaimer />} />
+                
+                {/* SEO aliases */}
+                <Route path="/افحص-الان" element={<Index />} />
+                <Route path="/فحص-منتج" element={<Index />} />
+                <Route path="/فحص-المنتجات" element={<Index />} />
+                <Route path="/تحليل-المكونات" element={<Index />} />
+                <Route path="/حلال-ام-حرام" element={<Index />} />
+                <Route path="/تحقق-من-منتج" element={<Index />} />
+                <Route path="/دليل-الحلال" element={<Education />} />
+                <Route path="/تعلم-الحلال" element={<Education />} />
+                <Route path="/اساسيات-الحلال" element={<Education />} />
+                <Route path="/شرح-المكونات" element={<Education />} />
+                <Route path="/كيف-تعرف-الحلال" element={<Education />} />
+                <Route path="/نصائح-الحلال" element={<Education />} />
+                <Route path="/دليل-الشراء" element={<Education />} />
+                <Route path="/غذاء-آمن" element={<Education />} />
+                <Route path="/دليل-المسلم" element={<Education />} />
+                <Route path="/التوعية-بالحلال" element={<Education />} />
+                <Route path="/كيف-تقرأ-المكونات" element={<Education />} />
+                <Route path="/قراءة-الملصقات" element={<Education />} />
+                <Route path="/تغذية-حلال" element={<Education />} />
+                <Route path="/سلامة-الغذاء" element={<Education />} />
+                <Route path="/الحلال-العالمي" element={<Education />} />
+                <Route path="/معايير-الحلال" element={<Education />} />
+                <Route path="/شهادات-الحلال" element={<Education />} />
+                <Route path="/علم-الحلال" element={<Education />} />
+                <Route path="/مكونات-حرام" element={<Education />} />
+                <Route path="/مكونات-مشكوك-فيها" element={<Education />} />
+                <Route path="/تحليل-الغذاء" element={<Education />} />
+                <Route path="/افضل-منتجات-حلال" element={<Education />} />
+                
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <Footer />
+              <BottomNav />
+              <CookieConsent />
+            </BrowserRouter>
+          </TooltipProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </HelmetProvider>
   </QueryClientProvider>
 );
 
