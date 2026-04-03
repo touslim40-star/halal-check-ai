@@ -6,14 +6,18 @@ import ProductSearch from "@/components/ProductSearch";
 import AnalyzingState from "@/components/AnalyzingState";
 import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import BarcodeScanner from "@/components/BarcodeScanner";
+import TrustSignals from "@/components/TrustSignals";
+import InstallPrompt from "@/components/InstallPrompt";
+import AdBanner from "@/components/AdBanner";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Helmet } from "react-helmet-async";
 
 type AppState = "idle" | "analyzing" | "results" | "barcode";
 
 const Index = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [appState, setAppState] = useState<AppState>("idle");
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -84,8 +88,24 @@ const Index = () => {
     }
   }, [t]);
 
+  const seoTitle = lang === "ar" ? "HalalCheck AI - فحص المنتجات الحلال بالذكاء الاصطناعي" :
+                   lang === "fr" ? "HalalCheck AI - Vérification halal par IA" :
+                   "HalalCheck AI - AI Halal Product Scanner";
+  const seoDesc = lang === "ar" ? "افحص أي منتج غذائي أو تجميلي في ثوانٍ. تحليل ذكي للمكونات بالذكاء الاصطناعي لمعرفة الحلال من الحرام." :
+                  lang === "fr" ? "Vérifiez tout produit alimentaire ou cosmétique en secondes. Analyse IA des ingrédients pour connaître le statut halal." :
+                  "Check any food or cosmetic product in seconds. AI-powered ingredient analysis for halal verification.";
+
   return (
     <div className="min-h-screen bg-background transition-colors">
+      <Helmet>
+        <title>{seoTitle}</title>
+        <meta name="description" content={seoDesc} />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDesc} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://halal-check-insight.lovable.app" />
+        <link rel="canonical" href="https://halal-check-insight.lovable.app" />
+      </Helmet>
       <AppHeader />
       <main className="container max-w-lg pb-20 pt-6">
         {appState === "idle" && (
@@ -97,6 +117,8 @@ const Index = () => {
               onBarcodeClick={() => setAppState("barcode")}
               isAnalyzing={false}
             />
+            <AdBanner slot="home-top" />
+            <TrustSignals />
           </div>
         )}
         {appState === "barcode" && (
@@ -110,6 +132,7 @@ const Index = () => {
           <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} />
         )}
       </main>
+      <InstallPrompt />
     </div>
   );
 };
