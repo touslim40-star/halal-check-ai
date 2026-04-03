@@ -1,76 +1,139 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { blogPosts } from "./Blog";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Tag, ArrowRight, Scan } from "lucide-react";
 import { Helmet } from "react-helmet-async";
+import AdBanner from "@/components/AdBanner";
 
 const blogContent: Record<string, { ar: string; fr: string; en: string }> = {
-  "اخطر-5-مكونات": {
-    ar: "1. **E120 (كارمين)**: صبغة حمراء من حشرة القرمز - حرام.\n\n2. **E471 (أحادي الجليسريد)**: قد يكون من شحم الخنزير - مشبوه.\n\n3. **E441 (جيلاتين)**: غالباً من الخنزير - حرام إلا إذا كان من مصدر حلال.\n\n4. **E904 (شيلاك)**: من حشرة اللك - حرام عند بعض العلماء.\n\n5. **E542 (فوسفات العظام)**: من عظام الحيوانات - حرام إذا كان من مصدر غير مذكى.\n\nتأكد دائماً من فحص المنتجات قبل شرائها باستخدام HalalCheck AI.",
-    fr: "1. **E120 (Carmin)**: Colorant rouge d'insecte - haram.\n\n2. **E471**: Peut provenir de graisse de porc - suspect.\n\n3. **E441 (Gélatine)**: Souvent de porc - haram sauf source halal.\n\n4. **E904 (Shellac)**: D'insecte - haram selon certains savants.\n\n5. **E542 (Phosphate d'os)**: D'os d'animaux - haram si non halal.",
-    en: "1. **E120 (Carmine)**: Red dye from insects - haram.\n\n2. **E471**: May come from pork fat - suspicious.\n\n3. **E441 (Gelatin)**: Often from pork - haram unless halal source.\n\n4. **E904 (Shellac)**: From insects - haram according to some scholars.\n\n5. **E542 (Bone Phosphate)**: From animal bones - haram if not halal-sourced."
+  "مكونات-خطيرة": {
+    ar: "أخطر 10 مكونات في المنتجات الغذائية:\n\n1. E471 - أحادي وثنائي الجليسريد: مستحلب قد يكون مشتقاً من شحم الخنزير.\n\n2. E120 - الكارمين: صبغة حمراء تُستخرج من حشرات القرمز.\n\n3. E441 - الجيلاتين: أكثر من 95% مصدره الخنزير.\n\n4. E904 - الشيلاك: من إفرازات حشرة اللك.\n\n5. E542 - فوسفات العظام: من عظام الحيوانات.\n\n6. الكحول المخفي في النكهات.\n\n7. الشحوم الحيوانية في البسكويت.\n\n8. E631 - محسن نكهة من اللحوم.\n\n9. L-Cysteine (E920) من شعر الإنسان.\n\n10. الأنفحة في صناعة الجبن.\n\nاستخدم HalalCheck AI لفحص أي منتج قبل شرائه!",
+    fr: "Les 10 ingrédients les plus dangereux: E471, E120, E441, E904, E542, alcool caché, graisses animales, E631, L-Cystéine, présure. Utilisez HalalCheck AI!",
+    en: "Top 10 dangerous ingredients: E471, E120, E441, E904, E542, hidden alcohol, animal fats, E631, L-Cysteine, rennet. Use HalalCheck AI!"
   },
-  "كيف-تقرأ-الملصقات": {
-    ar: "**الخطوة 1**: ابحث عن قائمة المكونات على العبوة.\n\n**الخطوة 2**: تحقق من أرقام E المشبوهة مثل E471 و E120.\n\n**الخطوة 3**: ابحث عن شهادة حلال معتمدة.\n\n**الخطوة 4**: استخدم HalalCheck AI لتحليل سريع ودقيق.\n\n**نصيحة**: كلمات مثل 'طبيعي' و'صحي' لا تعني بالضرورة حلال!",
-    fr: "**Étape 1**: Trouvez la liste des ingrédients sur l'emballage.\n\n**Étape 2**: Vérifiez les E-numbers suspects comme E471 et E120.\n\n**Étape 3**: Cherchez une certification halal reconnue.\n\n**Étape 4**: Utilisez HalalCheck AI pour une analyse rapide.\n\n**Conseil**: Les mots 'naturel' et 'sain' ne signifient pas halal !",
-    en: "**Step 1**: Find the ingredients list on the package.\n\n**Step 2**: Check for suspicious E-numbers like E471 and E120.\n\n**Step 3**: Look for certified halal labels.\n\n**Step 4**: Use HalalCheck AI for quick analysis.\n\n**Tip**: Words like 'natural' and 'healthy' don't necessarily mean halal!"
+  "قراءة-الملصقات": {
+    ar: "كيف تقرأ ملصقات المنتجات:\n\n1. المكونات مرتبة من الأكثر إلى الأقل وزناً.\n\n2. أرقام E-Numbers: E100-E199 ملونات، E200-E299 حافظة، E400-E499 مستحلبات.\n\n3. احذر من: 'نكهات طبيعية' و'مستحلب' و'جيلاتين' بدون تحديد.\n\n4. ابحث عن شعارات هيئات الحلال.\n\nالأسهل: صوّر المنتج بتطبيق HalalCheck AI!",
+    fr: "Comment lire les étiquettes: ordre des ingrédients, E-Numbers, mentions à surveiller. Utilisez HalalCheck AI!",
+    en: "How to read labels: ingredient order, E-Numbers, phrases to watch. Use HalalCheck AI!"
   },
-  "بدائل-حلال-للجيلاتين": {
-    ar: "**أجار أجار**: بديل نباتي من الأعشاب البحرية، مثالي للحلويات.\n\n**بكتين (E440)**: من الفواكه، يُستخدم في المربيات والجيلي.\n\n**كاراجينان (E407)**: من الأعشاب البحرية، يُستخدم في منتجات الألبان.\n\n**جيلاتين السمك**: بديل حلال مباشر للجيلاتين الحيواني.\n\n**نشا الذرة**: مُكثّف طبيعي للصلصات والحساء.",
-    fr: "**Agar-agar**: Alternative végétale d'algues marines.\n\n**Pectine (E440)**: Des fruits, utilisée dans les confitures.\n\n**Carraghénane (E407)**: D'algues, utilisé dans les produits laitiers.\n\n**Gélatine de poisson**: Alternative halal directe.\n\n**Amidon de maïs**: Épaississant naturel.",
-    en: "**Agar-agar**: Plant-based alternative from seaweed.\n\n**Pectin (E440)**: From fruits, used in jams and jelly.\n\n**Carrageenan (E407)**: From seaweed, used in dairy products.\n\n**Fish gelatin**: Direct halal alternative.\n\n**Cornstarch**: Natural thickener for sauces and soups."
+  "بدائل-حلال": {
+    ar: "أفضل البدائل الحلال:\n\nبدائل الجيلاتين: أجار أجار، بكتين (E440)، كاراجينان (E407).\n\nبدائل E471: ليسيثين الصويا (E322)، صمغ الزانثان.\n\nبدائل الكارمين: بيتا كاروتين (E160a)، بنجر أحمر (E162).\n\nاستخدم HalalCheck AI لفحص أي بديل!",
+    fr: "Alternatives halal: agar-agar, pectine, lécithine de soja. Vérifiez avec HalalCheck AI!",
+    en: "Halal alternatives: agar-agar, pectin, soy lecithin. Check with HalalCheck AI!"
+  },
+  "هل-e471-حلال-ام-حرام": {
+    ar: "E471 (أحادي وثنائي الجليسريد) من أكثر المضافات إثارة للجدل.\n\nالمشكلة: يمكن أن يكون من مصدر نباتي (زيت النخيل) أو حيواني (شحم الخنزير).\n\nالملصقات لا توضح المصدر عادةً.\n\nالحل: ابحث عن شهادة حلال أو استخدم HalalCheck AI.\n\nالبدائل: ليسيثين الصويا (E322)، صمغ الزانثان.",
+    fr: "E471 peut être d'origine végétale ou animale. Vérifiez avec HalalCheck AI!",
+    en: "E471 can be plant or animal-based. Check with HalalCheck AI!"
+  },
+  "الجيلاتين-الحقيقة": {
+    ar: "95% من الجيلاتين التجاري مصدره الخنزير.\n\nيوجد في: حلويات Haribo، الزبادي، الكبسولات الدوائية، الجيلي.\n\nبدائل حلال: أجار أجار، بكتين، كاراجينان، جيلاتين السمك.\n\nابحث عن 'جيلاتين حلال' أو 'جيلاتين بقري' على العبوة.",
+    fr: "95% de la gélatine vient du porc. Alternatives: agar-agar, pectine, gélatine de poisson.",
+    en: "95% of gelatin is from pork. Alternatives: agar-agar, pectin, fish gelatin."
+  },
+  "خداع-تسويقي": {
+    ar: "5 حيل تسويقية:\n\n1. 'طبيعي 100%': لا تعني حلال.\n\n2. 'بدون مواد حافظة': قد يحتوي مكونات حيوانية.\n\n3. 'صحي': قد يكون مليئاً بالسكر.\n\n4. 'نكهة طبيعية': قد تحتوي كحول.\n\n5. 'عضوي': لا علاقة له بالحلال.\n\nHalalCheck AI يكشف هذه الحيل فوراً!",
+    fr: "5 pièges marketing: 'naturel', 'sans conservateurs', 'sain', 'arôme naturel', 'bio'. HalalCheck AI détecte tout!",
+    en: "5 marketing tricks: 'natural', 'preservative-free', 'healthy', 'natural flavor', 'organic'. HalalCheck AI detects them!"
   },
   "e-numbers-الدليل-الشامل": {
-    ar: "**ما هي أرقام E؟** هي رموز تُعطى للمضافات الغذائية المعتمدة في الاتحاد الأوروبي.\n\n**E100-E199**: ملونات غذائية\n**E200-E299**: مواد حافظة\n**E300-E399**: مضادات أكسدة ومنظمات حموضة\n**E400-E499**: مستحلبات ومثبتات\n**E500-E599**: منظمات حموضة ومواد مضادة للتكتل\n\n**القاعدة الذهبية**: ليست كل أرقام E ضارة أو حرام. الكثير منها آمن وحلال تماماً مثل E100 (كركمين) و E330 (حمض الستريك).",
-    fr: "**Que sont les E-numbers ?** Codes attribués aux additifs alimentaires approuvés par l'UE.\n\n**E100-E199**: Colorants\n**E200-E299**: Conservateurs\n**E300-E399**: Antioxydants\n**E400-E499**: Émulsifiants\n\n**Règle d'or**: Tous les E-numbers ne sont pas nocifs. Beaucoup sont sûrs et halal comme E100 et E330.",
-    en: "**What are E-numbers?** Codes given to EU-approved food additives.\n\n**E100-E199**: Colorants\n**E200-E299**: Preservatives\n**E300-E399**: Antioxidants\n**E400-E499**: Emulsifiers\n\n**Golden rule**: Not all E-numbers are harmful. Many are safe and halal like E100 (curcumin) and E330 (citric acid)."
+    ar: "أرقام E هي رموز المضافات الغذائية:\n\nE100-E199: ملونات\nE200-E299: مواد حافظة\nE300-E399: مضادات أكسدة\nE400-E499: مستحلبات ومثبتات\n\nليست كل أرقام E ضارة. E100 (كركمين) و E330 (حمض الستريك) حلال وآمنة تماماً.\n\nالمشبوهة: E471, E322\nالحرام: E120, E441, E904",
+    fr: "E-numbers: E100-E199 colorants, E200-E299 conservateurs, E400-E499 émulsifiants. Pas tous nocifs!",
+    en: "E-numbers: E100-E199 colorants, E200-E299 preservatives, E400-E499 emulsifiers. Not all harmful!"
   }
 };
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const navigate = useNavigate();
 
   const post = blogPosts.find((p) => p.slug === slug);
-  const content = slug ? blogContent[slug] : undefined;
+  const content = slug ? blogContent[slug]?.[lang] : undefined;
 
-  if (!post || !content) {
+  if (!post) {
     return (
       <div className="min-h-screen bg-background">
         <AppHeader />
         <main className="container max-w-lg py-12 text-center">
-          <p className="text-muted-foreground">{isAr ? "المقال غير موجود" : "Article not found"}</p>
-          <Link to="/مقالات" className="text-primary underline mt-4 block">{isAr ? "العودة للمقالات" : "Back to articles"}</Link>
+          <p className="text-muted-foreground">{lang === "ar" ? "المقال غير موجود" : "Article not found"}</p>
+          <Link to="/مقالات" className="text-primary underline mt-4 block">←</Link>
         </main>
       </div>
     );
   }
 
+  const text = content || post.excerpt[lang];
+  const related = blogPosts.filter(a => a.slug !== slug).slice(0, 3);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background transition-colors">
       <Helmet>
         <title>{post.title[lang]} | HalalCheck AI</title>
         <meta name="description" content={post.excerpt[lang]} />
       </Helmet>
       <AppHeader />
-      <main className="container max-w-lg pb-24 pt-6 space-y-5">
-        <Link to="/مقالات" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+      <main className="container max-w-lg pb-20 pt-6 space-y-4">
+        <button onClick={() => navigate("/مقالات")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4" />
-          {isAr ? "المقالات" : lang === "fr" ? "Articles" : "Articles"}
-        </Link>
-        <h1 className="text-lg font-bold text-foreground">{post.title[lang]}</h1>
-        <div className="rounded-2xl bg-card border p-5 prose prose-sm max-w-none">
-          {content[lang].split("\n\n").map((para, i) => (
-            <p key={i} className="text-sm text-muted-foreground leading-relaxed mb-3" dangerouslySetInnerHTML={{ __html: para.replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>') }} />
+          {lang === "ar" ? "المقالات" : "Articles"}
+        </button>
+
+        <div>
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+              <Tag className="w-2.5 h-2.5 inline me-0.5" />{post.category[lang]}
+            </span>
+            <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+              <Clock className="w-2.5 h-2.5" /> {post.readTime}
+            </span>
+            <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
+              <Calendar className="w-2.5 h-2.5" /> {post.date}
+            </span>
+          </div>
+          <h1 className="text-xl font-bold text-foreground">{post.title[lang]}</h1>
+        </div>
+
+        <AdBanner slot="article-top" />
+
+        <div className="rounded-2xl bg-card border p-4">
+          {text.split("\n\n").map((para, i) => (
+            <p key={i} className="text-sm text-muted-foreground leading-relaxed mb-3"
+              dangerouslySetInnerHTML={{ __html: para.replace(/\*\*(.*?)\*\*/g, '<strong class="text-foreground">$1</strong>') }} />
           ))}
         </div>
-        <div className="rounded-2xl bg-primary/10 border border-primary/20 p-5 text-center">
-          <Link to="/" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground font-bold text-sm">
-            {isAr ? "افحص منتجك الآن" : lang === "fr" ? "Vérifiez votre produit" : "Check your product now"}
-          </Link>
+
+        <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 p-4 text-center">
+          <Scan className="w-8 h-8 text-primary mx-auto mb-2" />
+          <p className="font-bold text-sm text-foreground mb-2">
+            {lang === "ar" ? "افحص منتجك الآن" : lang === "fr" ? "Vérifiez votre produit" : "Check your product now"}
+          </p>
+          <button onClick={() => navigate("/")}
+            className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 active:scale-[0.97] transition-all">
+            {lang === "ar" ? "ابدأ الفحص →" : lang === "fr" ? "Commencer →" : "Start Scanning →"}
+          </button>
         </div>
+
+        {related.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="font-bold text-sm text-foreground">
+              {lang === "ar" ? "مقالات ذات صلة" : lang === "fr" ? "Articles connexes" : "Related Articles"}
+            </h3>
+            {related.map(a => (
+              <Link key={a.slug} to={`/مقالات/${a.slug}`} className="block rounded-xl bg-card border p-3 hover:border-primary/30 transition-all">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">{a.image}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-foreground line-clamp-1">{a.title[lang]}</p>
+                    <p className="text-[11px] text-muted-foreground line-clamp-1">{a.excerpt[lang]}</p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-primary shrink-0" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
