@@ -107,18 +107,20 @@ const Index = () => {
         <link rel="canonical" href="https://halal-check-insight.lovable.app" />
       </Helmet>
       <AppHeader />
-      <main className="container max-w-lg pb-20 pt-6">
+      <main className="container max-w-lg pb-24 pt-6 px-4">
         {appState === "idle" && (
           <div className="space-y-6">
             <HeroSection />
+            <AdBanner slot="home-top" size="medium" />
             <ProductSearch onProductFound={handleSearchResult} />
             <ImageUpload
               onImageSelected={handleImageSelected}
               onBarcodeClick={() => setAppState("barcode")}
               isAnalyzing={false}
             />
-            <AdBanner slot="home-top" />
+            <AdBanner slot="home-mid" size="large" />
             <TrustSignals />
+            <AdBanner slot="home-bottom" size="medium" />
           </div>
         )}
         {appState === "barcode" && (

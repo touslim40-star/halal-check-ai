@@ -25,7 +25,6 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
     const file = e.target.files?.[0];
     if (file) {
       handleFile(file);
-      // Reset the input so the same file can be selected again
       e.target.value = "";
     }
   };
@@ -33,37 +32,39 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
   return (
     <div className="animate-fade-up" style={{ animationDelay: "0.1s" }}>
       <div className="rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-8 text-center transition-colors hover:border-primary/50">
-        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-          <ImageIcon className="w-8 h-8 text-primary" />
+        <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+          <ImageIcon className="w-10 h-10 text-primary" />
         </div>
-        <p className="text-foreground font-semibold mb-1">{t("uploadTitle")}</p>
-        <p className="text-muted-foreground text-sm mb-6">{t("uploadDesc")}</p>
+        <p className="text-lg text-foreground font-bold mb-1">{t("uploadTitle")}</p>
+        <p className="text-muted-foreground text-base mb-6">{t("uploadDesc")}</p>
 
         <div className="flex flex-col gap-3">
+          {/* Camera + Upload row */}
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => cameraInputRef.current?.click()}
               disabled={isAnalyzing}
-              className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-medium text-sm transition-all hover:opacity-90 active:scale-[0.97] disabled:opacity-50"
+              className="flex items-center gap-2.5 px-6 py-4 rounded-xl bg-primary text-primary-foreground font-bold text-base transition-all hover:opacity-90 active:scale-[0.97] disabled:opacity-50 shadow-lg"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="w-5 h-5" />
               {t("takePhoto")}
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={isAnalyzing}
-              className="flex items-center gap-2 px-5 py-3 rounded-xl bg-secondary text-secondary-foreground font-medium text-sm transition-all hover:bg-secondary/80 active:scale-[0.97] disabled:opacity-50"
+              className="flex items-center gap-2.5 px-6 py-4 rounded-xl bg-secondary text-secondary-foreground font-bold text-base transition-all hover:bg-secondary/80 active:scale-[0.97] disabled:opacity-50 shadow-lg"
             >
-              <Upload className="w-4 h-4" />
+              <Upload className="w-5 h-5" />
               {t("uploadImage")}
             </button>
           </div>
+          {/* Barcode button - prominent */}
           <button
             onClick={onBarcodeClick}
             disabled={isAnalyzing}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl border-2 border-primary/20 text-primary font-medium text-sm transition-all hover:bg-primary/5 active:scale-[0.97] disabled:opacity-50 mx-auto"
+            className="flex items-center gap-2.5 px-6 py-4 rounded-xl border-2 border-primary/30 bg-primary/5 text-primary font-bold text-base transition-all hover:bg-primary/10 active:scale-[0.97] disabled:opacity-50 mx-auto shadow-md"
           >
-            <ScanBarcode className="w-4 h-4" />
+            <ScanBarcode className="w-5 h-5" />
             {t("scanBarcode")}
           </button>
         </div>
