@@ -25,7 +25,7 @@ const HeroSection = () => {
       title: "Sachez ce que vous mangez en secondes",
       subtitle: "Photographiez → Nous analysons → Résultat halal instantané",
       cta: "Commencer l'analyse ↓",
-      trust: "Utilisé par des milliers de musulmans quotidiennement",
+      trust: "Utilisé par des milliers de musulmans",
       free: "100% gratuit",
       fast: "Résultat en 3 sec",
     },
@@ -43,56 +43,56 @@ const HeroSection = () => {
   const c = content[lang];
 
   return (
-    <div className="rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-5 text-center animate-fade-up space-y-4">
+    <div className="rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-6 text-center animate-fade-up space-y-5">
       {/* Badge */}
-      <span className="inline-block text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
+      <span className="inline-block text-sm font-semibold text-primary bg-primary/10 px-4 py-1.5 rounded-full">
         {c.badge}
       </span>
 
       {/* Icon */}
-      <div className="w-16 h-16 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto">
-        <Shield className="w-8 h-8 text-primary" />
+      <div className="w-20 h-20 rounded-2xl bg-primary/15 flex items-center justify-center mx-auto">
+        <Shield className="w-10 h-10 text-primary" />
       </div>
 
       {/* Title */}
       <div>
-        <h1 className="text-xl font-bold text-foreground mb-1">{c.title}</h1>
-        <p className="text-sm text-muted-foreground">{c.subtitle}</p>
+        <h1 className="text-2xl font-bold text-foreground mb-2">{c.title}</h1>
+        <p className="text-base text-muted-foreground leading-relaxed">{c.subtitle}</p>
       </div>
 
       {/* Steps */}
-      <div className="flex items-center justify-center gap-2">
+      <div className="flex items-center justify-center gap-3 flex-wrap">
         {steps.map((step, i) => (
-          <div key={i} className="flex items-center gap-1.5">
-            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-              <step.icon className="w-4 h-4 text-primary" />
+          <div key={i} className="flex items-center gap-2">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+              <step.icon className="w-5 h-5 text-primary" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">{step.label}</span>
+            <span className="text-sm text-muted-foreground font-medium">{step.label}</span>
             {i < steps.length - 1 && (
-              <span className="text-muted-foreground/40 text-xs mx-1">→</span>
+              <span className="text-muted-foreground/40 text-sm mx-1">→</span>
             )}
           </div>
         ))}
       </div>
 
       {/* Trust badges */}
-      <div className="flex items-center justify-center gap-3 flex-wrap">
-        <span className="text-[11px] text-safe font-medium flex items-center gap-1">
-          <Sparkles className="w-3 h-3" /> {c.free}
+      <div className="flex items-center justify-center gap-4 flex-wrap">
+        <span className="text-sm text-safe font-semibold flex items-center gap-1.5">
+          <Sparkles className="w-4 h-4" /> {c.free}
         </span>
         <span className="text-muted-foreground/30">•</span>
-        <span className="text-[11px] text-primary font-medium flex items-center gap-1">
-          <ScanLine className="w-3 h-3" /> {c.fast}
+        <span className="text-sm text-primary font-semibold flex items-center gap-1.5">
+          <ScanLine className="w-4 h-4" /> {c.fast}
         </span>
         <span className="text-muted-foreground/30">•</span>
-        <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
-          <Users className="w-3 h-3" /> {c.trust}
+        <span className="text-sm text-muted-foreground font-semibold flex items-center gap-1.5">
+          <Users className="w-4 h-4" /> {c.trust}
         </span>
       </div>
 
       {/* CTA Arrow */}
-      <div className="pt-1">
-        <ArrowDown className="w-5 h-5 text-primary/50 mx-auto animate-bounce" />
+      <div className="pt-2">
+        <ArrowDown className="w-6 h-6 text-primary/50 mx-auto animate-bounce" />
       </div>
     </div>
   );

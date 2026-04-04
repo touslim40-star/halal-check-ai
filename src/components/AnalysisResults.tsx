@@ -2,6 +2,7 @@ import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
+import AdBanner from "./AdBanner";
 
 export interface Ingredient {
   name: string;
@@ -41,9 +42,9 @@ const scoreColor = (score: number) => {
 };
 
 const scoreBg = (score: number) => {
-  if (score >= 70) return "bg-safe/10";
-  if (score >= 40) return "bg-suspicious/10";
-  return "bg-harmful/10";
+  if (score >= 70) return "bg-safe/10 border-safe/30";
+  if (score >= 40) return "bg-suspicious/10 border-suspicious/30";
+  return "bg-harmful/10 border-harmful/30";
 };
 
 const halalBadge = (status: string) => {
@@ -76,45 +77,45 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 
   return (
     <div
-      className={`rounded-xl p-3 ${config.bg} border ${config.border} transition-all cursor-pointer active:scale-[0.99]`}
+      className={`rounded-xl p-4 ${config.bg} border ${config.border} transition-all cursor-pointer active:scale-[0.99]`}
       onClick={() => hasDetails && setExpanded(!expanded)}
     >
-      <div className="flex items-start gap-2">
-        <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${config.text}`} />
+      <div className="flex items-start gap-3">
+        <Icon className={`w-5 h-5 mt-0.5 shrink-0 ${config.text}`} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="font-semibold text-sm text-foreground">{ingredient.name}</p>
+            <p className="font-bold text-base text-foreground">{ingredient.name}</p>
             {ingredient.e_number && (
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${config.bg} ${config.text} border ${config.border}`}>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${config.bg} ${config.text} border ${config.border}`}>
                 {ingredient.e_number}
               </span>
             )}
             {halal && (
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold border ${halal.bg}`}>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-bold border ${halal.bg}`}>
                 {halal.label}
               </span>
             )}
             {origin && (
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${origin.color}`}>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${origin.color}`}>
                 {origin.label}
               </span>
             )}
             {ingredient.confidence != null && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
-                {ingredient.confidence}%
+              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
+                🎯 {ingredient.confidence}%
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{ingredient.description}</p>
+          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{ingredient.description}</p>
           {expanded && ingredient.reason && (
-            <div className={`mt-2 pt-2 border-t ${config.border}`}>
-              <p className="text-xs font-medium text-foreground/80">
+            <div className={`mt-3 pt-3 border-t ${config.border}`}>
+              <p className="text-sm font-medium text-foreground/80">
                 📋 {t("reasonLabel")}: {ingredient.reason}
               </p>
             </div>
           )}
           {hasDetails && (
-            <p className={`text-[10px] mt-1 ${config.text} opacity-60`}>
+            <p className={`text-xs mt-1.5 ${config.text} opacity-60 font-medium`}>
               {expanded ? "▲" : "▼"} {t("knowMore")}
             </p>
           )}
@@ -154,33 +155,45 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
   }, [result, isSpeaking, lang, t]);
 
   return (
-    <div className="space-y-4 animate-fade-up">
+    <div className="space-y-5 animate-fade-up">
       {/* Header with image, score, and halal status */}
-      <div className="rounded-2xl bg-card border overflow-hidden">
-        <div className="flex items-center gap-4 p-4">
-          <img src={imagePreview} alt="المنتج" className="w-16 h-16 rounded-xl object-cover border" />
+      <div className="rounded-2xl bg-card border overflow-hidden shadow-lg">
+        <div className="flex items-center gap-4 p-5">
+          {imagePreview && (
+            <img src={imagePreview} alt="المنتج" className="w-20 h-20 rounded-xl object-cover border-2" />
+          )}
           <div className="flex-1 min-w-0">
-            <h2 className="font-bold text-foreground truncate">{result.product_name}</h2>
-            <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{result.summary}</p>
-          </div>
-          <div className={`w-14 h-14 rounded-xl ${scoreBg(result.overall_score)} flex flex-col items-center justify-center shrink-0`}>
-            <span className={`text-xl font-bold ${scoreColor(result.overall_score)}`}>
-              {result.overall_score}
-            </span>
-            {result.confidence != null && (
-              <span className="text-[9px] text-muted-foreground">{result.confidence}%</span>
-            )}
+            <h2 className="font-bold text-lg text-foreground truncate">{result.product_name}</h2>
+            <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{result.summary}</p>
           </div>
         </div>
+        {/* Score + Confidence bar */}
+        <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.overall_score)} flex items-center justify-between`}>
+          <div className="text-center">
+            <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "درجة الأمان" : "Safety Score"}</p>
+            <span className={`text-3xl font-black ${scoreColor(result.overall_score)}`}>
+              {result.overall_score}
+            </span>
+            <span className="text-lg text-muted-foreground">/100</span>
+          </div>
+          {result.confidence != null && (
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "نسبة الثقة" : "Confidence"}</p>
+              <span className={`text-3xl font-black ${scoreColor(result.confidence)}`}>
+                {result.confidence}%
+              </span>
+            </div>
+          )}
+        </div>
         {/* Halal status banner */}
-        <div className={`px-4 py-2.5 border-t flex items-center justify-between ${halal.bg}`}>
-          <span className="font-bold text-sm">{t("halalVerdict")}: {halal.label}</span>
+        <div className={`px-5 py-4 border-t flex items-center justify-between ${halal.bg}`}>
+          <span className="font-bold text-lg">{t("halalVerdict")}: {halal.label}</span>
           <button
             onClick={speakResult}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isSpeaking ? "bg-primary text-primary-foreground animate-pulse-soft" : "bg-background/50 text-foreground hover:bg-background/80"}`}
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isSpeaking ? "bg-primary text-primary-foreground animate-pulse-soft" : "bg-background/50 text-foreground hover:bg-background/80"}`}
             title={t("speakResult")}
           >
-            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {isSpeaking ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
           </button>
         </div>
       </div>
@@ -188,11 +201,11 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
       {/* Harmful */}
       {result.harmful_ingredients.length > 0 && (
         <div className="animate-fade-up" style={{ animationDelay: "0.1s" }}>
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldAlert className="w-4 h-4 text-harmful" />
-            <h3 className="font-bold text-sm text-harmful">{t("harmfulTitle")} ({result.harmful_ingredients.length})</h3>
+          <div className="flex items-center gap-2 mb-3">
+            <ShieldAlert className="w-5 h-5 text-harmful" />
+            <h3 className="font-bold text-base text-harmful">{t("harmfulTitle")} ({result.harmful_ingredients.length})</h3>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {result.harmful_ingredients.map((ing, i) => (
               <IngredientCard key={i} ingredient={ing} type="harmful" t={t} />
             ))}
@@ -200,14 +213,17 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
         </div>
       )}
 
+      {/* Ad after harmful */}
+      <AdBanner slot="results-mid" size="medium" />
+
       {/* Suspicious */}
       {result.suspicious_ingredients.length > 0 && (
         <div className="animate-fade-up" style={{ animationDelay: "0.2s" }}>
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldQuestion className="w-4 h-4 text-suspicious" />
-            <h3 className="font-bold text-sm text-suspicious">{t("suspiciousTitle")} ({result.suspicious_ingredients.length})</h3>
+          <div className="flex items-center gap-2 mb-3">
+            <ShieldQuestion className="w-5 h-5 text-suspicious" />
+            <h3 className="font-bold text-base text-suspicious">{t("suspiciousTitle")} ({result.suspicious_ingredients.length})</h3>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {result.suspicious_ingredients.map((ing, i) => (
               <IngredientCard key={i} ingredient={ing} type="suspicious" t={t} />
             ))}
@@ -218,11 +234,11 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
       {/* Safe */}
       {result.safe_ingredients.length > 0 && (
         <div className="animate-fade-up" style={{ animationDelay: "0.3s" }}>
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldCheck className="w-4 h-4 text-safe" />
-            <h3 className="font-bold text-sm text-safe">{t("safeTitle")} ({result.safe_ingredients.length})</h3>
+          <div className="flex items-center gap-2 mb-3">
+            <ShieldCheck className="w-5 h-5 text-safe" />
+            <h3 className="font-bold text-base text-safe">{t("safeTitle")} ({result.safe_ingredients.length})</h3>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {result.safe_ingredients.map((ing, i) => (
               <IngredientCard key={i} ingredient={ing} type="safe" t={t} />
             ))}
@@ -232,14 +248,14 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
 
       {/* Health warnings */}
       {result.health_warnings && result.health_warnings.length > 0 && (
-        <div className="animate-fade-up rounded-2xl bg-harmful/5 border border-harmful/20 p-4" style={{ animationDelay: "0.35s" }}>
-          <div className="flex items-center gap-2 mb-2">
-            <Heart className="w-4 h-4 text-harmful" />
-            <h3 className="font-bold text-sm text-harmful">{t("healthWarnings")}</h3>
+        <div className="animate-fade-up rounded-2xl bg-harmful/5 border border-harmful/20 p-5" style={{ animationDelay: "0.35s" }}>
+          <div className="flex items-center gap-2 mb-3">
+            <Heart className="w-5 h-5 text-harmful" />
+            <h3 className="font-bold text-base text-harmful">{t("healthWarnings")}</h3>
           </div>
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {result.health_warnings.map((w, i) => (
-              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2 leading-relaxed">
                 <span className="text-harmful mt-1">•</span>{w}
               </li>
             ))}
@@ -249,11 +265,11 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
 
       {/* Marketing notes */}
       {result.marketing_notes && result.marketing_notes.length > 0 && (
-        <div className="animate-fade-up rounded-2xl bg-suspicious/5 border border-suspicious/20 p-4" style={{ animationDelay: "0.4s" }}>
-          <h3 className="font-bold text-sm text-suspicious mb-2">{t("marketingNotes")}</h3>
-          <ul className="space-y-1">
+        <div className="animate-fade-up rounded-2xl bg-suspicious/5 border border-suspicious/20 p-5" style={{ animationDelay: "0.4s" }}>
+          <h3 className="font-bold text-base text-suspicious mb-3">{t("marketingNotes")}</h3>
+          <ul className="space-y-2">
             {result.marketing_notes.map((note, i) => (
-              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2 leading-relaxed">
                 <span className="text-suspicious mt-1">•</span>{note}
               </li>
             ))}
@@ -263,14 +279,14 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
 
       {/* Alternatives */}
       {result.alternatives && result.alternatives.length > 0 && (
-        <div className="animate-fade-up rounded-2xl bg-safe/5 border border-safe/20 p-4" style={{ animationDelay: "0.45s" }}>
-          <div className="flex items-center gap-2 mb-2">
-            <Lightbulb className="w-4 h-4 text-safe" />
-            <h3 className="font-bold text-sm text-safe">{t("alternatives")}</h3>
+        <div className="animate-fade-up rounded-2xl bg-safe/5 border border-safe/20 p-5" style={{ animationDelay: "0.45s" }}>
+          <div className="flex items-center gap-2 mb-3">
+            <Lightbulb className="w-5 h-5 text-safe" />
+            <h3 className="font-bold text-base text-safe">{t("alternatives")}</h3>
           </div>
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {result.alternatives.map((alt, i) => (
-              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2 leading-relaxed">
                 <span className="text-safe mt-1">•</span>{alt}
               </li>
             ))}
@@ -278,11 +294,14 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
         </div>
       )}
 
+      {/* Ad bottom */}
+      <AdBanner slot="results-bottom" size="large" />
+
       {/* Disclaimer */}
-      <div className="animate-fade-up rounded-xl bg-muted/50 border p-3 text-center" style={{ animationDelay: "0.5s" }}>
-        <div className="flex items-center justify-center gap-1.5 mb-1">
-          <Info className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground">{t("disclaimer")}</span>
+      <div className="animate-fade-up rounded-xl bg-muted/50 border p-4 text-center" style={{ animationDelay: "0.5s" }}>
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <Info className="w-4 h-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-muted-foreground">{t("disclaimer")}</span>
         </div>
       </div>
 
@@ -292,9 +311,9 @@ const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps
       {/* Reset button */}
       <button
         onClick={onReset}
-        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-secondary text-secondary-foreground font-medium text-sm transition-all hover:bg-secondary/80 active:scale-[0.98]"
+        className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-secondary text-secondary-foreground font-bold text-base transition-all hover:bg-secondary/80 active:scale-[0.98] shadow-lg"
       >
-        <RotateCcw className="w-4 h-4" />
+        <RotateCcw className="w-5 h-5" />
         {t("analyzeAnother")}
       </button>
     </div>

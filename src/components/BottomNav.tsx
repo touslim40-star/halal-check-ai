@@ -3,7 +3,7 @@ import { ScanLine, BookOpen, ShieldQuestion, FileText, LayoutGrid } from "lucide
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const BottomNav = () => {
-  const { t, lang } = useLanguage();
+  const { lang } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -24,20 +24,20 @@ const BottomNav = () => {
   ];
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-50 bg-card/90 backdrop-blur-md border-t safe-bottom">
-      <div className="container max-w-lg flex items-center justify-around py-2">
+    <nav className="fixed bottom-0 inset-x-0 z-50 bg-card/95 backdrop-blur-md border-t safe-bottom">
+      <div className="container max-w-lg flex items-center justify-around py-2.5">
         {tabs.map((tab) => {
           const active = location.pathname === tab.path;
           return (
             <button
               key={tab.path}
               onClick={() => navigate(tab.path)}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all ${
-                active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+              className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition-all ${
+                active ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <tab.icon className={`w-5 h-5 ${active ? "text-primary" : ""}`} />
-              <span className="text-[9px] font-medium">{tab.label}</span>
+              <tab.icon className={`w-6 h-6 ${active ? "text-primary" : ""}`} />
+              <span className="text-[11px] font-semibold">{tab.label}</span>
             </button>
           );
         })}
