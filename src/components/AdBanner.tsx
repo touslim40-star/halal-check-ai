@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AdBannerProps {
@@ -6,28 +7,44 @@ interface AdBannerProps {
   size?: "small" | "medium" | "large";
 }
 
+declare global {
+  interface Window {
+    adsbygoogle: any[];
+  }
+}
+
 const AdBanner = ({ slot = "auto", className = "", size = "medium" }: AdBannerProps) => {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
+  const adRef = useRef<HTMLDivElement>(null);
+  const pushed = useRef(false);
 
-  const sizeClasses = {
-    small: "p-4 min-h-[60px]",
-    medium: "p-6 min-h-[100px]",
-    large: "p-8 min-h-[250px]",
+  const sizeStyles: Record<string, { minHeight: string }> = {
+    small: { minHeight: "60px" },
+    medium: { minHeight: "100px" },
+    large: { minHeight: "250px" },
   };
 
+  useEffect(() => {
+    if (pushed.current) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      pushed.current = true;
+    } catch {
+      // AdSense not loaded yet
+    }
+  }, []);
+
   return (
-    <div className={`rounded-2xl border border-dashed border-muted-foreground/20 bg-muted/30 flex items-center justify-center ${sizeClasses[size]} ${className}`}>
-      <div className="text-center">
-        <p className="text-xs text-muted-foreground/60 mb-1">
-          {isAr ? "مساحة إعلانية" : "Ad Space"}
-        </p>
-        <p className="text-[10px] text-muted-foreground/40">
-          {isAr ? "إعلانك هنا — تواصل معنا" : "Your Ad Here — Contact Us"}
-        </p>
-      </div>
-      {/* Google AdSense will be inserted here when approved */}
-      {/* <ins className="adsbygoogle" style={{ display: "block" }} data-ad-client="ca-pub-XXXXX" data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins> */}
+    <div ref={adRef} className={`flex items-center justify-center ${className}`} style={sizeStyles[size]}>
+      <ins
+        className="adsbygoogle"
+        style={{ display: "block", width: "100%" }}
+        data-ad-client="ca-pub-9605556702873360"
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
     </div>
   );
 };
