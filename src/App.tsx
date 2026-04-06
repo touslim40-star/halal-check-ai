@@ -23,6 +23,11 @@ import FAQ from "./pages/FAQ";
 import Disclaimer from "./pages/Disclaimer";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import Auth from "./pages/Auth";
+import Pricing from "./pages/Pricing";
+import Gamification from "./pages/Gamification";
+import ScanHistory from "./pages/ScanHistory";
+import Community from "./pages/Community";
 
 const queryClient = new QueryClient();
 
@@ -63,6 +68,16 @@ const App = () => (
                 <Route path="/مساعدة" element={<FAQ />} />
                 <Route path="/الدعم" element={<FAQ />} />
                 <Route path="/إخلاء-المسؤولية" element={<Disclaimer />} />
+                
+                {/* Auth & User */}
+                <Route path="/تسجيل-الدخول" element={<Auth />} />
+                <Route path="/انشاء-حساب" element={<Auth />} />
+                <Route path="/الاشتراك" element={<Pricing />} />
+                <Route path="/النقاط" element={<Gamification />} />
+                <Route path="/سجل-الفحص" element={<ScanHistory />} />
+                <Route path="/المفضلة" element={<ScanHistory />} />
+                <Route path="/المجتمع" element={<Community />} />
+                <Route path="/لوحة-التحكم" element={<Gamification />} />
                 
                 {/* SEO aliases */}
                 <Route path="/افحص-الان" element={<Index />} />

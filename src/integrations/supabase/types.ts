@@ -14,6 +14,149 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          description_ar: string | null
+          icon: string | null
+          id: string
+          name: string
+          name_ar: string
+          points_reward: number | null
+          requirement_type: string
+          requirement_value: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          description_ar?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          name_ar: string
+          points_reward?: number | null
+          requirement_type: string
+          requirement_value?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          description_ar?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          name_ar?: string
+          points_reward?: number | null
+          requirement_type?: string
+          requirement_value?: number | null
+        }
+        Relationships: []
+      }
+      community_products: {
+        Row: {
+          barcode: string | null
+          brand: string | null
+          created_at: string | null
+          halal_votes: number | null
+          haram_votes: number | null
+          id: string
+          image_url: string | null
+          product_name: string
+          status: string | null
+          suspicious_votes: number | null
+          user_id: string
+        }
+        Insert: {
+          barcode?: string | null
+          brand?: string | null
+          created_at?: string | null
+          halal_votes?: number | null
+          haram_votes?: number | null
+          id?: string
+          image_url?: string | null
+          product_name: string
+          status?: string | null
+          suspicious_votes?: number | null
+          user_id: string
+        }
+        Update: {
+          barcode?: string | null
+          brand?: string | null
+          created_at?: string | null
+          halal_votes?: number | null
+          haram_votes?: number | null
+          id?: string
+          image_url?: string | null
+          product_name?: string
+          status?: string | null
+          suspicious_votes?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      community_votes: {
+        Row: {
+          created_at: string | null
+          id: string
+          product_id: string
+          user_id: string
+          vote: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          product_id: string
+          user_id: string
+          vote: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          product_id?: string
+          user_id?: string
+          vote?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_votes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "community_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      favorites: {
+        Row: {
+          created_at: string | null
+          halal_status: string | null
+          id: string
+          image_url: string | null
+          product_name: string
+          result_data: Json | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          halal_status?: string | null
+          id?: string
+          image_url?: string | null
+          product_name: string
+          result_data?: Json | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          halal_status?: string | null
+          id?: string
+          image_url?: string | null
+          product_name?: string
+          result_data?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           analysis_cache: Json | null
@@ -50,6 +193,140 @@ export type Database = {
           ingredients_text?: string | null
           name?: string
           updated_at?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          country: string | null
+          created_at: string | null
+          display_name: string | null
+          id: string
+          subscription_tier: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          id?: string
+          subscription_tier?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          country?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          id?: string
+          subscription_tier?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scan_history: {
+        Row: {
+          created_at: string | null
+          halal_status: string | null
+          id: string
+          image_url: string | null
+          overall_score: number | null
+          product_name: string
+          result_data: Json | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          halal_status?: string | null
+          id?: string
+          image_url?: string | null
+          overall_score?: number | null
+          product_name: string
+          result_data?: Json | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          halal_status?: string | null
+          id?: string
+          image_url?: string | null
+          overall_score?: number | null
+          product_name?: string
+          result_data?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_achievements: {
+        Row: {
+          achievement_id: string
+          earned_at: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          earned_at?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          earned_at?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_points: {
+        Row: {
+          created_at: string | null
+          id: string
+          last_active_date: string | null
+          level: number | null
+          points: number | null
+          streak_days: number | null
+          total_scans: number | null
+          total_shares: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          last_active_date?: string | null
+          level?: number | null
+          points?: number | null
+          streak_days?: number | null
+          total_scans?: number | null
+          total_shares?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          last_active_date?: string | null
+          level?: number | null
+          points?: number | null
+          streak_days?: number | null
+          total_scans?: number | null
+          total_shares?: number | null
+          updated_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }
