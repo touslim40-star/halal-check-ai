@@ -23,6 +23,11 @@ import FAQ from "./pages/FAQ";
 import Disclaimer from "./pages/Disclaimer";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import Auth from "./pages/Auth";
+import Pricing from "./pages/Pricing";
+import Gamification from "./pages/Gamification";
+import ScanHistory from "./pages/ScanHistory";
+import Community from "./pages/Community";
 
 const queryClient = new QueryClient();
 
