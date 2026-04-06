@@ -69,6 +69,16 @@ const App = () => (
                 <Route path="/الدعم" element={<FAQ />} />
                 <Route path="/إخلاء-المسؤولية" element={<Disclaimer />} />
                 
+                {/* Auth & User */}
+                <Route path="/تسجيل-الدخول" element={<Auth />} />
+                <Route path="/انشاء-حساب" element={<Auth />} />
+                <Route path="/الاشتراك" element={<Pricing />} />
+                <Route path="/النقاط" element={<Gamification />} />
+                <Route path="/سجل-الفحص" element={<ScanHistory />} />
+                <Route path="/المفضلة" element={<ScanHistory />} />
+                <Route path="/المجتمع" element={<Community />} />
+                <Route path="/لوحة-التحكم" element={<Gamification />} />
+                
                 {/* SEO aliases */}
                 <Route path="/افحص-الان" element={<Index />} />
                 <Route path="/فحص-منتج" element={<Index />} />
