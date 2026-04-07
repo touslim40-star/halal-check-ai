@@ -2,10 +2,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Crown, Zap } from "lucide-react";
+import { Check, Crown, Zap, Loader2 } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const freeFeatures = [
   { ar: "فحص 5 منتجات يومياً", en: "5 scans per day" },
@@ -38,9 +41,73 @@ const premiumFeatures = [
 
 const Pricing = () => {
   const { lang } = useLanguage();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [subscriptionEnd, setSubscriptionEnd] = useState<string | null>(null);
+  const [user, setUser] = useState<any>(null);
 
-  const handleSubscribe = () => {
-    toast.info(lang === "ar" ? "قريباً! سيتم تفعيل الدفع" : "Coming soon! Payment will be enabled");
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+      if (user) checkSubscription();
+    };
+    checkAuth();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true") {
+      toast.success(lang === "ar" ? "تم الاشتراك بنجاح! 🎉" : "Subscription successful! 🎉");
+      setTimeout(() => checkSubscription(), 2000);
+    }
+  }, []);
+
+  const checkSubscription = async () => {
+    try {
+      const { data, error } = await supabase.functions.invoke("check-subscription");
+      if (!error && data) {
+        setSubscribed(data.subscribed);
+        setSubscriptionEnd(data.subscription_end);
+      }
+    } catch (e) {
+      console.error("Check subscription error:", e);
+    }
+  };
+
+  const handleSubscribe = async () => {
+    if (!user) {
+      toast.info(lang === "ar" ? "يجب تسجيل الدخول أولاً" : "Please login first");
+      navigate("/تسجيل-الدخول");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout");
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (e: any) {
+      toast.error(e.message || "Error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleManage = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("customer-portal");
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (e: any) {
+      toast.error(e.message || "Error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -57,11 +124,16 @@ const Pricing = () => {
           <p className="text-muted-foreground">
             {lang === "ar" ? "ابدأ مجاناً أو احصل على كل المميزات" : "Start free or get all features"}
           </p>
+          {subscribed && (
+            <Badge className="mt-2 bg-green-500 text-white">
+              {lang === "ar" ? "✅ أنت مشترك Premium" : "✅ You are Premium"}
+            </Badge>
+          )}
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Free */}
-          <Card className="border-2">
+          <Card className={`border-2 ${!subscribed ? "border-primary" : ""}`}>
             <CardHeader className="text-center">
               <Zap className="h-10 w-10 mx-auto text-primary mb-2" />
               <CardTitle className="text-xl">{lang === "ar" ? "مجاني" : "Free"}</CardTitle>
@@ -77,17 +149,19 @@ const Pricing = () => {
                   </li>
                 ))}
               </ul>
-              <Button variant="outline" className="w-full mt-6" onClick={() => window.location.href = "/"}>
+              <Button variant="outline" className="w-full mt-6" onClick={() => navigate("/")}>
                 {lang === "ar" ? "ابدأ مجاناً" : "Start Free"}
               </Button>
             </CardContent>
           </Card>
 
           {/* Premium */}
-          <Card className="border-2 border-primary relative overflow-hidden">
+          <Card className={`border-2 relative overflow-hidden ${subscribed ? "border-green-500" : "border-primary"}`}>
             <div className="absolute top-0 end-0">
               <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-primary">
-                {lang === "ar" ? "الأفضل" : "Best Value"}
+                {subscribed
+                  ? (lang === "ar" ? "خطتك الحالية" : "Your Plan")
+                  : (lang === "ar" ? "الأفضل" : "Best Value")}
               </Badge>
             </div>
             <CardHeader className="text-center">
@@ -97,6 +171,11 @@ const Pricing = () => {
                 $1<span className="text-base font-normal text-muted-foreground">/{lang === "ar" ? "شهر" : "mo"}</span>
               </div>
               <p className="text-sm text-muted-foreground">{lang === "ar" ? "كل المميزات" : "All features"}</p>
+              {subscriptionEnd && (
+                <p className="text-xs text-green-600 mt-1">
+                  {lang === "ar" ? "ينتهي في: " : "Ends: "}{new Date(subscriptionEnd).toLocaleDateString()}
+                </p>
+              )}
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
@@ -107,10 +186,17 @@ const Pricing = () => {
                   </li>
                 ))}
               </ul>
-              <Button className="w-full mt-6 gap-2" onClick={handleSubscribe}>
-                <Crown className="h-4 w-4" />
-                {lang === "ar" ? "اشترك الآن - $1/شهر" : "Subscribe - $1/mo"}
-              </Button>
+              {subscribed ? (
+                <Button className="w-full mt-6 gap-2" variant="outline" onClick={handleManage} disabled={loading}>
+                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {lang === "ar" ? "إدارة الاشتراك" : "Manage Subscription"}
+                </Button>
+              ) : (
+                <Button className="w-full mt-6 gap-2" onClick={handleSubscribe} disabled={loading}>
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crown className="h-4 w-4" />}
+                  {lang === "ar" ? "اشترك الآن - $1/شهر" : "Subscribe - $1/mo"}
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
