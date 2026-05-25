@@ -1,1 +1,4 @@
 project_id = "wyyzmcyjayqgnulraoio"
+
+[functions.chat-mohammed-ai]
+verify_jwt = false
