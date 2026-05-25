@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { ScanLine, BookOpen, ShieldQuestion, FileText, LayoutGrid } from "lucide-react";
+import { ScanLine, BookOpen, Bot, FileText, LayoutGrid } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const BottomNav = () => {
@@ -8,17 +8,17 @@ const BottomNav = () => {
   const navigate = useNavigate();
 
   const labels = {
-    ar: { scan: "الفحص", learn: "تعليم", why: "لماذا؟", blog: "مقالات", ingredients: "المكونات" },
-    fr: { scan: "Analyse", learn: "Éducation", why: "Pourquoi?", blog: "Blog", ingredients: "Ingrédients" },
-    en: { scan: "Scan", learn: "Learn", why: "Why?", blog: "Blog", ingredients: "Ingredients" },
+    ar: { scan: "الفحص", ai: "محمد AI", learn: "تعليم", blog: "مقالات", ingredients: "المكونات" },
+    fr: { scan: "Analyse", ai: "Mohammed AI", learn: "Éducation", blog: "Blog", ingredients: "Ingrédients" },
+    en: { scan: "Scan", ai: "Mohammed AI", learn: "Learn", blog: "Blog", ingredients: "Ingredients" },
   };
 
   const l = labels[lang];
 
   const tabs = [
     { path: "/", icon: ScanLine, label: l.scan },
+    { path: "/محمد-ai", icon: Bot, label: l.ai },
     { path: "/education", icon: BookOpen, label: l.learn },
-    { path: "/why-inspect", icon: ShieldQuestion, label: l.why },
     { path: "/مقالات", icon: FileText, label: l.blog },
     { path: "/قائمة-المكونات", icon: LayoutGrid, label: l.ingredients },
   ];

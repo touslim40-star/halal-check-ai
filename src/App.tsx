@@ -28,6 +28,7 @@ import Pricing from "./pages/Pricing";
 import Gamification from "./pages/Gamification";
 import ScanHistory from "./pages/ScanHistory";
 import Community from "./pages/Community";
+import MohammedAI from "./pages/MohammedAI";
 
 const queryClient = new QueryClient();
 
@@ -77,6 +78,9 @@ const App = () => (
                 <Route path="/سجل-الفحص" element={<ScanHistory />} />
                 <Route path="/المفضلة" element={<ScanHistory />} />
                 <Route path="/المجتمع" element={<Community />} />
+                <Route path="/محمد-ai" element={<MohammedAI />} />
+                <Route path="/مساعد-ذكي" element={<MohammedAI />} />
+                <Route path="/chat" element={<MohammedAI />} />
                 <Route path="/لوحة-التحكم" element={<Gamification />} />
                 
                 {/* SEO aliases */}

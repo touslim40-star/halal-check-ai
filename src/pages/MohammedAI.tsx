@@ -1,0 +1,179 @@
+import { useState, useRef, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
+import ReactMarkdown from "react-markdown";
+import { Send, Bot, Loader2, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import AppHeader from "@/components/AppHeader";
+import { toast } from "sonner";
+
+type Msg = { role: "user" | "assistant"; content: string };
+
+const SUGGESTIONS = [
+  "هل منتج Nutella حلال؟",
+  "ما معنى E471؟",
+  "هل يوجد جيلاتين في الجلي؟",
+  "اقترح بدائل حلال للجبن الفرنسي",
+];
+
+const WELCOME =
+  "أهلًا 👋 أنا **محمد AI** 🤖\n\nأرسل لي اسم المنتج أو صورة المكونات وسأحلله لك فورًا.\nيمكنك أيضًا سؤالي عن أي رمز E أو مكون مشبوه.";
+
+const MohammedAI = () => {
+  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: WELCOME }]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const send = async (text: string) => {
+    const content = text.trim();
+    if (!content || loading) return;
+    const userMsg: Msg = { role: "user", content };
+    const next = [...messages, userMsg];
+    setMessages(next);
+    setInput("");
+    setLoading(true);
+
+    try {
+      const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-mohammed-ai`;
+      const resp = await fetch(CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          messages: next.filter((_, i) => !(i === 0 && messages[0].role === "assistant")).map(m => ({ role: m.role, content: m.content })),
+        }),
+      });
+
+      if (resp.status === 429) { toast.error("تم تجاوز حد الطلبات، حاول بعد قليل"); setLoading(false); return; }
+      if (resp.status === 402) { toast.error("يرجى إضافة رصيد للاستمرار"); setLoading(false); return; }
+      if (!resp.ok || !resp.body) throw new Error("stream failed");
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let acc = "";
+      setMessages(prev => [...prev, { role: "assistant", content: "" }]);
+
+      let done = false;
+      while (!done) {
+        const { done: d, value } = await reader.read();
+        if (d) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, nl);
+          buf = buf.slice(nl + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const j = line.slice(6).trim();
+          if (j === "[DONE]") { done = true; break; }
+          try {
+            const p = JSON.parse(j);
+            const c = p.choices?.[0]?.delta?.content;
+            if (c) {
+              acc += c;
+              setMessages(prev => prev.map((m, i) => i === prev.length - 1 ? { ...m, content: acc } : m));
+            }
+          } catch {
+            buf = line + "\n" + buf;
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("حدث خطأ، حاول مرة أخرى");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Helmet>
+        <title>محمد AI — مساعد الحلال الذكي | HalalCheck</title>
+        <meta name="description" content="تحدث مع محمد AI، مساعدك الذكي لتحليل المنتجات ومعرفة الحلال من الحرام فورًا." />
+      </Helmet>
+      <AppHeader />
+      <main className="container max-w-lg flex-1 flex flex-col pt-4 pb-32 px-4">
+        <div className="flex items-center gap-3 mb-4 p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border">
+          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+            <Bot className="w-7 h-7 text-primary" />
+          </div>
+          <div>
+            <h1 className="font-bold text-lg flex items-center gap-1">محمد AI <Sparkles className="w-4 h-4 text-primary" /></h1>
+            <p className="text-xs text-muted-foreground">مساعدك الذكي لتحليل المنتجات</p>
+          </div>
+        </div>
+
+        <div className="flex-1 space-y-4">
+          {messages.map((m, i) => (
+            <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                m.role === "user"
+                  ? "bg-primary text-primary-foreground rounded-br-sm"
+                  : "bg-card border rounded-bl-sm"
+              }`}>
+                {m.role === "assistant" ? (
+                  <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-headings:my-2">
+                    <ReactMarkdown>{m.content || "…"}</ReactMarkdown>
+                  </div>
+                ) : (
+                  <p className="whitespace-pre-wrap text-sm">{m.content}</p>
+                )}
+              </div>
+            </div>
+          ))}
+          {loading && messages[messages.length - 1]?.role === "user" && (
+            <div className="flex justify-start">
+              <div className="bg-card border rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                <span className="text-sm text-muted-foreground">محمد AI يحلل...</span>
+              </div>
+            </div>
+          )}
+          <div ref={endRef} />
+        </div>
+
+        {messages.length <= 1 && (
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            {SUGGESTIONS.map(s => (
+              <button
+                key={s}
+                onClick={() => send(s)}
+                className="text-xs text-right p-3 rounded-xl border bg-card hover:bg-accent/10 transition-colors"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+      </main>
+
+      <div className="fixed bottom-16 inset-x-0 z-40 bg-background/95 backdrop-blur border-t">
+        <div className="container max-w-lg p-3 flex gap-2">
+          <Input
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && send(input)}
+            placeholder="اسأل محمد AI عن أي منتج..."
+            disabled={loading}
+            className="rounded-full"
+          />
+          <Button onClick={() => send(input)} disabled={loading || !input.trim()} size="icon" className="rounded-full shrink-0">
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MohammedAI;
