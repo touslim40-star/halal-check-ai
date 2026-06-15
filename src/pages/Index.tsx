@@ -114,11 +114,30 @@ const Index = () => {
         {appState === "idle" && (
           <div className="space-y-6">
             <HeroSection />
+
+            {/* Big primary CTA — opens full-screen scanner (Google Lens style) */}
+            <button
+              onClick={() => setAppState("scan-barcode")}
+              className="group relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-emerald-600 text-primary-foreground p-6 shadow-xl active:scale-[0.98] transition"
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
+              <div className="relative flex items-center gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
+                  <ScanLine className="w-8 h-8" />
+                </div>
+                <div className="text-start flex-1">
+                  <div className="text-xl font-extrabold">SCAN NOW</div>
+                  <div className="text-sm opacity-90">باركود · صورة · فوري</div>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-white text-primary font-black text-2xl flex items-center justify-center shadow-lg group-active:scale-90 transition">›</div>
+              </div>
+            </button>
+
             <AdBanner slot="home-top" size="medium" />
             <ProductSearch onProductFound={handleSearchResult} />
             <ImageUpload
               onImageSelected={handleImageSelected}
-              onBarcodeClick={() => setAppState("barcode")}
+              onBarcodeClick={() => setAppState("scan-barcode")}
               isAnalyzing={false}
             />
             <AdBanner slot="home-mid" size="large" />
@@ -126,9 +145,11 @@ const Index = () => {
             <AdBanner slot="home-bottom" size="medium" />
           </div>
         )}
-        {appState === "barcode" && (
-          <BarcodeScanner
-            onScan={handleBarcodeScan}
+        {(appState === "scan-barcode" || appState === "scan-photo") && (
+          <ScanScreen
+            initialMode={appState === "scan-photo" ? "photo" : "barcode"}
+            onBarcode={handleBarcodeScan}
+            onPhoto={handleImageSelected}
             onClose={() => setAppState("idle")}
           />
         )}
@@ -136,6 +157,7 @@ const Index = () => {
         {appState === "results" && result && (
           <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} />
         )}
+
       </main>
       <InstallPrompt />
     </div>
