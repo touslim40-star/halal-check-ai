@@ -29,6 +29,10 @@ import Gamification from "./pages/Gamification";
 import ScanHistory from "./pages/ScanHistory";
 import Community from "./pages/Community";
 import MohammedAI from "./pages/MohammedAI";
+import IslamicServices from "./pages/IslamicServices";
+import HalalDirectory from "./pages/HalalDirectory";
+import DailyRewards from "./pages/DailyRewards";
+import MoreHub from "./pages/MoreHub";
 
 const queryClient = new QueryClient();
 
@@ -82,6 +86,16 @@ const App = () => (
                 <Route path="/مساعد-ذكي" element={<MohammedAI />} />
                 <Route path="/chat" element={<MohammedAI />} />
                 <Route path="/لوحة-التحكم" element={<Gamification />} />
+                <Route path="/خدمات-إسلامية" element={<IslamicServices />} />
+                <Route path="/مواقيت-الصلاة" element={<IslamicServices />} />
+                <Route path="/القبلة" element={<IslamicServices />} />
+                <Route path="/أذكار" element={<IslamicServices />} />
+                <Route path="/دليل-الحلال-حولك" element={<HalalDirectory />} />
+                <Route path="/مطاعم-حلال" element={<HalalDirectory />} />
+                <Route path="/المكافآت" element={<DailyRewards />} />
+                <Route path="/التحديات" element={<DailyRewards />} />
+                <Route path="/عجلة-الحظ" element={<DailyRewards />} />
+                <Route path="/المزيد" element={<MoreHub />} />
                 
                 {/* SEO aliases */}
                 <Route path="/افحص-الان" element={<Index />} />
