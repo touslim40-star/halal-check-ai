@@ -5,7 +5,7 @@ import ImageUpload from "@/components/ImageUpload";
 import ProductSearch from "@/components/ProductSearch";
 import AnalyzingState from "@/components/AnalyzingState";
 import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
-import BarcodeScanner from "@/components/BarcodeScanner";
+import ScanScreen from "@/components/ScanScreen";
 import TrustSignals from "@/components/TrustSignals";
 import InstallPrompt from "@/components/InstallPrompt";
 import AdBanner from "@/components/AdBanner";
@@ -13,8 +13,10 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Helmet } from "react-helmet-async";
+import { ScanLine } from "lucide-react";
 
-type AppState = "idle" | "analyzing" | "results" | "barcode";
+type AppState = "idle" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
+
 
 const Index = () => {
   const { t, lang } = useLanguage();
