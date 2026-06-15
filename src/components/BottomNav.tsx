@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { ScanLine, BookOpen, Bot, FileText, LayoutGrid } from "lucide-react";
+import { ScanLine, Bot, Moon, Gift, Grid3x3 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const BottomNav = () => {
@@ -8,9 +8,9 @@ const BottomNav = () => {
   const navigate = useNavigate();
 
   const labels = {
-    ar: { scan: "الفحص", ai: "محمد AI", learn: "تعليم", blog: "مقالات", ingredients: "المكونات" },
-    fr: { scan: "Analyse", ai: "Mohammed AI", learn: "Éducation", blog: "Blog", ingredients: "Ingrédients" },
-    en: { scan: "Scan", ai: "Mohammed AI", learn: "Learn", blog: "Blog", ingredients: "Ingredients" },
+    ar: { scan: "الفحص", ai: "محمد AI", islam: "إسلامي", rewards: "مكافآت", more: "المزيد" },
+    fr: { scan: "Analyse", ai: "Mohammed AI", islam: "Islam", rewards: "Récomp.", more: "Plus" },
+    en: { scan: "Scan", ai: "Mohammed AI", islam: "Islamic", rewards: "Rewards", more: "More" },
   };
 
   const l = labels[lang];
@@ -18,9 +18,9 @@ const BottomNav = () => {
   const tabs = [
     { path: "/", icon: ScanLine, label: l.scan },
     { path: "/محمد-ai", icon: Bot, label: l.ai },
-    { path: "/education", icon: BookOpen, label: l.learn },
-    { path: "/مقالات", icon: FileText, label: l.blog },
-    { path: "/قائمة-المكونات", icon: LayoutGrid, label: l.ingredients },
+    { path: "/خدمات-إسلامية", icon: Moon, label: l.islam },
+    { path: "/المكافآت", icon: Gift, label: l.rewards },
+    { path: "/المزيد", icon: Grid3x3, label: l.more },
   ];
 
   return (
