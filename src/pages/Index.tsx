@@ -74,6 +74,7 @@ const Index = () => {
     toast.info(`Barcode: ${barcode}`);
   }, []);
 
+
   const handleReset = useCallback(() => {
     setAppState("idle");
     setImagePreview("");
