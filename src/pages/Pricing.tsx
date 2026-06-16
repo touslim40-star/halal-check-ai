@@ -11,7 +11,18 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { TIERS } from "@/lib/pricing";
 
-const plans = [
+type Plan = {
+  id: string;
+  icon: any;
+  iconColor: string;
+  name: { ar: string; en: string };
+  price: string;
+  period: { ar: string; en: string };
+  badge?: { ar: string; en: string };
+  features: ReadonlyArray<{ ar: string; en: string }>;
+};
+
+const plans: ReadonlyArray<Plan> = [
   {
     id: "free",
     icon: Zap,
@@ -65,7 +76,7 @@ const plans = [
       { ar: "🌟 ميزات حصرية مبكرة", en: "🌟 Beta features" },
     ],
   },
-] as const;
+];
 
 const Pricing = () => {
   const { lang } = useLanguage();
