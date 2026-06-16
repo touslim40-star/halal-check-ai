@@ -169,3 +169,23 @@
   animation: scanline 2.2s ease-in-out infinite alternate;
 }
 
+/* Premium glassmorphism utilities */
+.glass {
+  @apply backdrop-blur-xl bg-white/60 dark:bg-white/5 border border-white/30 dark:border-white/10;
+}
+.glass-strong {
+  @apply backdrop-blur-2xl bg-white/80 dark:bg-white/10 border border-white/40 dark:border-white/15 shadow-xl;
+}
+.gradient-primary-text {
+  @apply bg-gradient-to-r from-primary via-emerald-500 to-purple-500 bg-clip-text text-transparent;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+
