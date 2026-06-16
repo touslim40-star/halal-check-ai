@@ -157,6 +157,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          link: string | null
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          link?: string | null
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          link?: string | null
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           analysis_cache: Json | null
@@ -258,6 +291,30 @@ export type Database = {
           overall_score?: number | null
           product_name?: string
           result_data?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      scan_limits: {
+        Row: {
+          count: number
+          created_at: string
+          id: string
+          scan_date: string
+          user_id: string
+        }
+        Insert: {
+          count?: number
+          created_at?: string
+          id?: string
+          scan_date?: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          created_at?: string
+          id?: string
+          scan_date?: string
           user_id?: string
         }
         Relationships: []
