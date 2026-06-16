@@ -3,6 +3,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language, languageNames } from "@/i18n/translations";
 import { useState, useRef, useEffect } from "react";
+import NotificationBell from "@/components/NotificationBell";
 
 const AppHeader = () => {
   const { theme, toggleTheme } = useTheme();
@@ -36,6 +37,8 @@ const AppHeader = () => {
         </div>
 
         <div className="flex items-center gap-1">
+          <NotificationBell />
+
           {/* Language selector */}
           <div className="relative" ref={menuRef}>
             <button
