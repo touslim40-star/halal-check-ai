@@ -2,59 +2,85 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Crown, Zap, Loader2 } from "lucide-react";
+import { Check, Crown, Zap, Loader2, Sparkles } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { TIERS } from "@/lib/pricing";
 
-const freeFeatures = [
-  { ar: "فحص 5 منتجات يومياً", en: "5 scans per day" },
-  { ar: "نتائج أساسية", en: "Basic results" },
-  { ar: "قاعدة بيانات عالمية", en: "Global database" },
-  { ar: "محرك بحث سريع", en: "Fast search" },
-  { ar: "مكتبة المكونات", en: "Ingredients library" },
-  { ar: "مشاركة النتائج", en: "Share results" },
-  { ar: "دعم متعدد اللغات", en: "Multi-language" },
-];
-
-const premiumFeatures = [
-  { ar: "🚀 فحص غير محدود", en: "🚀 Unlimited scans" },
-  { ar: "⚡ سرعة فائقة في التحليل", en: "⚡ Ultra-fast analysis" },
-  { ar: "🧠 دقة أعلى باستخدام AI متطور", en: "🧠 Higher AI accuracy" },
-  { ar: "📊 نتائج مفصلة مع شرح كامل", en: "📊 Detailed results" },
-  { ar: "📈 نسبة الثقة لكل نتيجة", en: "📈 Confidence scores" },
-  { ar: "🔍 كشف المكونات المشبوهة بدقة", en: "🔍 Suspicious detection" },
-  { ar: "📜 سجل كامل غير محدود", en: "📜 Unlimited history" },
-  { ar: "❤️ حفظ بدون حدود", en: "❤️ Unlimited favorites" },
-  { ar: "🔔 تنبيهات ذكية", en: "🔔 Smart alerts" },
-  { ar: "🚫 بدون إعلانات", en: "🚫 No ads" },
-  { ar: "☁️ مزامنة عبر الأجهزة", en: "☁️ Cross-device sync" },
-  { ar: "🎯 اقتراح بدائل حلال", en: "🎯 Halal alternatives" },
-  { ar: "🧾 تقارير PDF", en: "🧾 PDF reports" },
-  { ar: "📦 فحص الباركود فائق السرعة", en: "📦 Fast barcode scan" },
-  { ar: "🏆 أولوية في السيرفر", en: "🏆 Server priority" },
-  { ar: "🔥 الوصول المبكر للميزات", en: "🔥 Early access" },
-];
+const plans = [
+  {
+    id: "free",
+    icon: Zap,
+    iconColor: "text-primary",
+    name: { ar: "مجاني", en: "Free" },
+    price: "$0",
+    period: { ar: "للأبد", en: "Forever" },
+    features: [
+      { ar: "5 فحوصات يومياً", en: "5 scans/day" },
+      { ar: "نتائج أساسية", en: "Basic results" },
+      { ar: "قاعدة بيانات عالمية", en: "Global database" },
+      { ar: "مكتبة المكونات", en: "Ingredients library" },
+      { ar: "مع إعلانات", en: "With ads" },
+    ],
+  },
+  {
+    id: "premium",
+    icon: Crown,
+    iconColor: "text-yellow-500",
+    name: { ar: "بريميوم", en: "Premium" },
+    price: "$9.99",
+    period: { ar: "/سنة", en: "/year" },
+    badge: { ar: "الأكثر شعبية", en: "Most Popular" },
+    features: [
+      { ar: "🚀 فحص غير محدود", en: "🚀 Unlimited scans" },
+      { ar: "🧠 تحليل AI متطور", en: "🧠 Advanced AI" },
+      { ar: "📊 نتائج مفصلة", en: "📊 Detailed results" },
+      { ar: "📜 سجل كامل", en: "📜 Full history" },
+      { ar: "❤️ حفظ غير محدود", en: "❤️ Unlimited favorites" },
+      { ar: "🚫 بدون إعلانات", en: "🚫 No ads" },
+      { ar: "🎨 ثيمات مميزة", en: "🎨 Premium themes" },
+      { ar: "🔥 الوصول المبكر", en: "🔥 Early access" },
+    ],
+  },
+  {
+    id: "vip",
+    icon: Sparkles,
+    iconColor: "text-purple-500",
+    name: { ar: "VIP", en: "VIP" },
+    price: "$29.99",
+    period: { ar: "/سنة", en: "/year" },
+    badge: { ar: "الأفضل", en: "Best Value" },
+    features: [
+      { ar: "✨ كل مميزات Premium", en: "✨ All Premium features" },
+      { ar: "🤖 مساعد AI شخصي", en: "🤖 Personal AI assistant" },
+      { ar: "📈 تقارير متقدمة", en: "📈 Advanced reports" },
+      { ar: "🏆 شارة VIP", en: "🏆 VIP badge" },
+      { ar: "⚡ دعم فوري", en: "⚡ Priority support" },
+      { ar: "🎁 محتوى حصري", en: "🎁 Exclusive content" },
+      { ar: "📦 تنزيل تقارير PDF", en: "📦 PDF reports" },
+      { ar: "🌟 ميزات حصرية مبكرة", en: "🌟 Beta features" },
+    ],
+  },
+] as const;
 
 const Pricing = () => {
   const { lang } = useLanguage();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState<string | null>(null);
+  const [currentTier, setCurrentTier] = useState<string>("free");
   const [subscriptionEnd, setSubscriptionEnd] = useState<string | null>(null);
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-    const checkAuth = async () => {
+    (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       setUser(user);
       if (user) checkSubscription();
-    };
-    checkAuth();
-
+    })();
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
       toast.success(lang === "ar" ? "تم الاشتراك بنجاح! 🎉" : "Subscription successful! 🎉");
@@ -64,142 +90,148 @@ const Pricing = () => {
 
   const checkSubscription = async () => {
     try {
-      const { data, error } = await supabase.functions.invoke("check-subscription");
-      if (!error && data) {
-        setSubscribed(data.subscribed);
+      const { data } = await supabase.functions.invoke("check-subscription");
+      if (data) {
+        setCurrentTier(data.tier || "free");
         setSubscriptionEnd(data.subscription_end);
       }
-    } catch (e) {
-      console.error("Check subscription error:", e);
-    }
+    } catch (e) { console.error(e); }
   };
 
-  const handleSubscribe = async () => {
+  const handleSubscribe = async (tier: string) => {
     if (!user) {
       toast.info(lang === "ar" ? "يجب تسجيل الدخول أولاً" : "Please login first");
       navigate("/تسجيل-الدخول");
       return;
     }
-
-    setLoading(true);
+    setLoading(tier);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout");
+      const { data, error } = await supabase.functions.invoke("create-checkout", { body: { tier } });
       if (error) throw error;
-      if (data?.url) {
-        window.open(data.url, "_blank");
-      }
+      if (data?.url) window.open(data.url, "_blank");
     } catch (e: any) {
       toast.error(e.message || "Error");
     } finally {
-      setLoading(false);
+      setLoading(null);
     }
   };
 
   const handleManage = async () => {
-    setLoading(true);
+    setLoading("manage");
     try {
       const { data, error } = await supabase.functions.invoke("customer-portal");
       if (error) throw error;
-      if (data?.url) {
-        window.open(data.url, "_blank");
-      }
+      if (data?.url) window.open(data.url, "_blank");
     } catch (e: any) {
       toast.error(e.message || "Error");
     } finally {
-      setLoading(false);
+      setLoading(null);
     }
   };
 
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>{lang === "ar" ? "الاشتراك المميز - HalalCheck AI" : "Premium - HalalCheck AI"}</title>
+        <title>{lang === "ar" ? "الاشتراكات المميزة - HalalCheck AI" : "Premium Plans - HalalCheck AI"}</title>
       </Helmet>
       <AppHeader />
-      <main className="container max-w-4xl py-8 px-4 pb-24">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">
-            {lang === "ar" ? "اختر خطتك" : "Choose Your Plan"}
+      <main className="container max-w-6xl py-8 px-4 pb-24">
+        <div className="text-center mb-8 animate-fade-in">
+          <Badge variant="secondary" className="mb-3">{lang === "ar" ? "🌟 خطط احترافية" : "🌟 Pro Plans"}</Badge>
+          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+            {lang === "ar" ? "اختر خطتك المثالية" : "Choose Your Perfect Plan"}
           </h1>
           <p className="text-muted-foreground">
-            {lang === "ar" ? "ابدأ مجاناً أو احصل على كل المميزات" : "Start free or get all features"}
+            {lang === "ar" ? "وفّر أكثر من 90% مع الاشتراك السنوي" : "Save 90%+ with yearly plans"}
           </p>
-          {subscribed && (
-            <Badge className="mt-2 bg-green-500 text-white">
-              {lang === "ar" ? "✅ أنت مشترك Premium" : "✅ You are Premium"}
+          {currentTier !== "free" && (
+            <Badge className="mt-3 bg-green-500 text-white">
+              {lang === "ar" ? `✅ أنت ${currentTier === "vip" ? "VIP" : "Premium"} حالياً` : `✅ You are ${currentTier.toUpperCase()}`}
             </Badge>
           )}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Free */}
-          <Card className={`border-2 ${!subscribed ? "border-primary" : ""}`}>
-            <CardHeader className="text-center">
-              <Zap className="h-10 w-10 mx-auto text-primary mb-2" />
-              <CardTitle className="text-xl">{lang === "ar" ? "مجاني" : "Free"}</CardTitle>
-              <div className="text-3xl font-bold mt-2">$0</div>
-              <p className="text-sm text-muted-foreground">{lang === "ar" ? "للأبد" : "Forever"}</p>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-3">
-                {freeFeatures.map((f, i) => (
-                  <li key={i} className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-primary flex-shrink-0" />
-                    {lang === "ar" ? f.ar : f.en}
-                  </li>
-                ))}
-              </ul>
-              <Button variant="outline" className="w-full mt-6" onClick={() => navigate("/")}>
-                {lang === "ar" ? "ابدأ مجاناً" : "Start Free"}
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Premium */}
-          <Card className={`border-2 relative overflow-hidden ${subscribed ? "border-green-500" : "border-primary"}`}>
-            <div className="absolute top-0 end-0">
-              <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-primary">
-                {subscribed
-                  ? (lang === "ar" ? "خطتك الحالية" : "Your Plan")
-                  : (lang === "ar" ? "الأفضل" : "Best Value")}
-              </Badge>
-            </div>
-            <CardHeader className="text-center">
-              <Crown className="h-10 w-10 mx-auto text-yellow-500 mb-2" />
-              <CardTitle className="text-xl">{lang === "ar" ? "بريميوم" : "Premium"}</CardTitle>
-              <div className="text-3xl font-bold mt-2">
-                $1<span className="text-base font-normal text-muted-foreground">/{lang === "ar" ? "شهر" : "mo"}</span>
-              </div>
-              <p className="text-sm text-muted-foreground">{lang === "ar" ? "كل المميزات" : "All features"}</p>
-              {subscriptionEnd && (
-                <p className="text-xs text-green-600 mt-1">
-                  {lang === "ar" ? "ينتهي في: " : "Ends: "}{new Date(subscriptionEnd).toLocaleDateString()}
-                </p>
-              )}
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2">
-                {premiumFeatures.map((f, i) => (
-                  <li key={i} className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-primary flex-shrink-0" />
-                    {lang === "ar" ? f.ar : f.en}
-                  </li>
-                ))}
-              </ul>
-              {subscribed ? (
-                <Button className="w-full mt-6 gap-2" variant="outline" onClick={handleManage} disabled={loading}>
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {lang === "ar" ? "إدارة الاشتراك" : "Manage Subscription"}
-                </Button>
-              ) : (
-                <Button className="w-full mt-6 gap-2" onClick={handleSubscribe} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crown className="h-4 w-4" />}
-                  {lang === "ar" ? "اشترك الآن - $1/شهر" : "Subscribe - $1/mo"}
-                </Button>
-              )}
-            </CardContent>
-          </Card>
+        <div className="grid md:grid-cols-3 gap-6">
+          {plans.map((plan, idx) => {
+            const Icon = plan.icon;
+            const isCurrent = currentTier === plan.id;
+            const isFeatured = plan.id === "premium";
+            return (
+              <Card
+                key={plan.id}
+                className={`relative overflow-hidden backdrop-blur-xl border-2 transition-all hover:scale-105 hover:shadow-2xl animate-fade-in ${
+                  isCurrent ? "border-green-500 shadow-green-500/20 shadow-xl" :
+                  isFeatured ? "border-primary shadow-primary/20 shadow-xl md:scale-105" :
+                  "border-border"
+                }`}
+                style={{ animationDelay: `${idx * 100}ms` }}
+              >
+                {plan.badge && !isCurrent && (
+                  <div className="absolute top-0 end-0">
+                    <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-gradient-to-r from-primary to-purple-500">
+                      {lang === "ar" ? plan.badge.ar : plan.badge.en}
+                    </Badge>
+                  </div>
+                )}
+                {isCurrent && (
+                  <div className="absolute top-0 end-0">
+                    <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-green-500">
+                      {lang === "ar" ? "خطتك" : "Your Plan"}
+                    </Badge>
+                  </div>
+                )}
+                <CardHeader className="text-center">
+                  <Icon className={`h-12 w-12 mx-auto mb-2 ${plan.iconColor}`} />
+                  <CardTitle className="text-2xl">{lang === "ar" ? plan.name.ar : plan.name.en}</CardTitle>
+                  <div className="mt-2">
+                    <span className="text-4xl font-bold">{plan.price}</span>
+                    <span className="text-sm text-muted-foreground">{lang === "ar" ? plan.period.ar : plan.period.en}</span>
+                  </div>
+                  {subscriptionEnd && isCurrent && (
+                    <p className="text-xs text-green-600 mt-1">
+                      {lang === "ar" ? "ينتهي: " : "Ends: "}{new Date(subscriptionEnd).toLocaleDateString()}
+                    </p>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2 mb-6 min-h-[280px]">
+                    {plan.features.map((f, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <Check className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                        <span>{lang === "ar" ? f.ar : f.en}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {plan.id === "free" ? (
+                    <Button variant="outline" className="w-full" onClick={() => navigate("/")}>
+                      {lang === "ar" ? "ابدأ مجاناً" : "Start Free"}
+                    </Button>
+                  ) : isCurrent ? (
+                    <Button variant="outline" className="w-full gap-2" onClick={handleManage} disabled={loading === "manage"}>
+                      {loading === "manage" && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {lang === "ar" ? "إدارة الاشتراك" : "Manage"}
+                    </Button>
+                  ) : (
+                    <Button
+                      className={`w-full gap-2 ${isFeatured ? "bg-gradient-to-r from-primary to-purple-500 hover:opacity-90" : ""}`}
+                      onClick={() => handleSubscribe(plan.id)}
+                      disabled={loading === plan.id}
+                    >
+                      {loading === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crown className="h-4 w-4" />}
+                      {lang === "ar" ? "اشترك الآن" : "Subscribe"}
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
+
+        <p className="text-center text-xs text-muted-foreground mt-8">
+          {lang === "ar"
+            ? "🔒 دفع آمن عبر Stripe • إلغاء في أي وقت • ضمان استرداد المال"
+            : "🔒 Secure payment via Stripe • Cancel anytime • Money-back guarantee"}
+        </p>
       </main>
     </div>
   );
