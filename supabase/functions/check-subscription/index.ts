@@ -7,12 +7,15 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+const PRODUCT_TO_TIER: Record<string, string> = {
+  prod_UiKabtjeoAOfiv: "premium",
+  prod_UiKaQ4hr7Xv0EQ: "vip",
+};
 
-  const supabaseClient = createClient(
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     { auth: { persistSession: false } }
@@ -20,62 +23,51 @@ serve(async (req) => {
 
   try {
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
+    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY missing");
 
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("No authorization header");
-
+    if (!authHeader) throw new Error("No auth header");
     const token = authHeader.replace("Bearer ", "");
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-    if (userError) throw new Error(`Auth error: ${userError.message}`);
+
+    const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+    if (userErr) throw new Error(userErr.message);
     const user = userData.user;
-    if (!user?.email) throw new Error("User not authenticated");
+    if (!user?.email) throw new Error("Not authenticated");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
 
     if (customers.data.length === 0) {
-      return new Response(JSON.stringify({ subscribed: false }), {
+      return new Response(JSON.stringify({ subscribed: false, tier: "free", subscription_end: null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
-        status: 200,
       });
     }
 
-    const customerId = customers.data[0].id;
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
+    const subs = await stripe.subscriptions.list({
+      customer: customers.data[0].id,
       status: "active",
       limit: 1,
     });
 
-    const hasActiveSub = subscriptions.data.length > 0;
-    let subscriptionEnd = null;
-
-    if (hasActiveSub) {
-      const subscription = subscriptions.data[0];
-      subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
-
-      // Update profile subscription tier
-      await supabaseClient
-        .from("profiles")
-        .update({ subscription_tier: "premium" })
-        .eq("user_id", user.id);
-    } else {
-      await supabaseClient
-        .from("profiles")
-        .update({ subscription_tier: "free" })
-        .eq("user_id", user.id);
+    if (subs.data.length === 0) {
+      await supabase.from("profiles").update({ subscription_tier: "free" }).eq("user_id", user.id);
+      return new Response(JSON.stringify({ subscribed: false, tier: "free", subscription_end: null }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    return new Response(JSON.stringify({
-      subscribed: hasActiveSub,
-      subscription_end: subscriptionEnd,
-    }), {
+    const sub = subs.data[0];
+    const productId = sub.items.data[0].price.product as string;
+    const tier = PRODUCT_TO_TIER[productId] || "premium";
+    const subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
+
+    await supabase.from("profiles").update({ subscription_tier: tier }).eq("user_id", user.id);
+
+    return new Response(JSON.stringify({ subscribed: true, tier, subscription_end: subscriptionEnd }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
     });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+  } catch (error: any) {
+    return new Response(JSON.stringify({ error: error.message, subscribed: false, tier: "free" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });
