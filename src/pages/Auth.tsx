@@ -83,6 +83,19 @@ const Auth = () => {
           </p>
         </CardHeader>
         <CardContent>
+          {!isLogin && referralCode && (
+            <div className="mb-4 rounded-xl bg-primary/10 border border-primary/20 p-3 flex items-center gap-2">
+              <Gift className="w-5 h-5 text-primary shrink-0" />
+              <div className="text-xs">
+                <div className="font-semibold">
+                  {lang === "ar" ? `كود الدعوة: ${referralCode}` : `Referral: ${referralCode}`}
+                </div>
+                <div className="text-muted-foreground">
+                  {lang === "ar" ? "صديقك سيحصل على 50 نقطة" : "Your friend gets 50 points"}
+                </div>
+              </div>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div className="relative">
