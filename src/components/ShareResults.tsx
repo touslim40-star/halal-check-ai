@@ -1,7 +1,9 @@
-import { Share2, MessageCircle, Facebook, Twitter, Copy, Check } from "lucide-react";
+import { Share2, MessageCircle, Facebook, Twitter, Copy, Check, Sparkles } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { AnalysisResult } from "./AnalysisResults";
 import { useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface ShareResultsProps {
   result: AnalysisResult;
@@ -35,23 +37,46 @@ const ShareResults = ({ result }: ShareResultsProps) => {
     return lines.join("\n");
   }, [result, t, lang]);
 
+  const awardPoints = useCallback(async (platform: string) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.rpc("award_share_points", {
+        _product_name: result.product_name,
+        _platform: platform,
+      });
+      const res = data as any;
+      if (res && res.awarded) {
+        toast.success(
+          lang === "ar" ? `🎉 +${res.points} نقاط مكافأة!` :
+          lang === "fr" ? `🎉 +${res.points} points gagnés !` :
+          `🎉 +${res.points} points earned!`
+        );
+      }
+    } catch (e) { console.error(e); }
+  }, [result.product_name, lang]);
+
   const shareWhatsApp = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(getShareText())}`, "_blank");
+    awardPoints("whatsapp");
   };
 
   const shareFacebook = () => {
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(appUrl)}&quote=${encodeURIComponent(getShareText())}`, "_blank");
+    awardPoints("facebook");
   };
 
   const shareTwitter = () => {
     const text = `${result.product_name}: ${result.halal_status} | ${result.summary.slice(0, 100)}... 🔍 ${appUrl}`;
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
+    awardPoints("twitter");
   };
 
   const shareNative = async () => {
     if (navigator.share) {
       try {
         await navigator.share({ title: "HalalCheck AI", text: getShareText(), url: appUrl });
+        awardPoints("native");
       } catch { /* cancelled */ }
     }
   };
@@ -59,6 +84,7 @@ const ShareResults = ({ result }: ShareResultsProps) => {
   const copyResult = async () => {
     await navigator.clipboard.writeText(getShareText());
     setCopied(true);
+    awardPoints("copy");
     setTimeout(() => setCopied(false), 2000);
   };
 
