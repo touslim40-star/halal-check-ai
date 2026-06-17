@@ -1,22 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Mail, Lock, User, ArrowRight, Gift } from "lucide-react";
 
 const Auth = () => {
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [referralCode, setReferralCode] = useState("");
+
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (ref) {
+      setReferralCode(ref.toUpperCase());
+      setIsLogin(false);
+      try { localStorage.setItem("hc_ref", ref.toUpperCase()); } catch {}
+    } else {
+      try {
+        const stored = localStorage.getItem("hc_ref");
+        if (stored) setReferralCode(stored);
+      } catch {}
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,11 +49,16 @@ const Auth = () => {
           email,
           password,
           options: {
-            data: { display_name: name },
+            data: {
+              display_name: name,
+              referred_by: referralCode || null,
+              preferred_language: lang,
+            },
             emailRedirectTo: window.location.origin,
           },
         });
         if (error) throw error;
+        try { localStorage.removeItem("hc_ref"); } catch {}
         toast.success(lang === "ar" ? "تم إنشاء الحساب! تحقق من بريدك الإلكتروني." : "Account created! Check your email.");
       }
     } catch (err: any) {
@@ -62,6 +83,19 @@ const Auth = () => {
           </p>
         </CardHeader>
         <CardContent>
+          {!isLogin && referralCode && (
+            <div className="mb-4 rounded-xl bg-primary/10 border border-primary/20 p-3 flex items-center gap-2">
+              <Gift className="w-5 h-5 text-primary shrink-0" />
+              <div className="text-xs">
+                <div className="font-semibold">
+                  {lang === "ar" ? `كود الدعوة: ${referralCode}` : `Referral: ${referralCode}`}
+                </div>
+                <div className="text-muted-foreground">
+                  {lang === "ar" ? "صديقك سيحصل على 50 نقطة" : "Your friend gets 50 points"}
+                </div>
+              </div>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div className="relative">

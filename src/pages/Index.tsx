@@ -9,6 +9,8 @@ import ScanScreen from "@/components/ScanScreen";
 import TrustSignals from "@/components/TrustSignals";
 import InstallPrompt from "@/components/InstallPrompt";
 import AdBanner from "@/components/AdBanner";
+import IngredientTextInput from "@/components/IngredientTextInput";
+import ReferralCard from "@/components/ReferralCard";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -59,6 +61,39 @@ const Index = () => {
       toast.success(t("analysisComplete"));
     } catch (err: any) {
       console.error("Analysis error:", err);
+      toast.error(t("errorAnalysis"));
+      setAppState("idle");
+    }
+  }, [t]);
+
+  const analyzeText = useCallback(async (ingredients_text: string, product_name: string) => {
+    setImagePreview("");
+    setAppState("analyzing");
+    try {
+      const { data, error } = await supabase.functions.invoke("analyze-product", {
+        body: { ingredients_text, product_name },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const analysis: AnalysisResult = {
+        product_name: data.product_name || product_name || "منتج",
+        overall_score: data.overall_score ?? 0,
+        halal_status: data.halal_status || "مشبوه",
+        confidence: data.confidence,
+        summary: data.summary || "",
+        safe_ingredients: data.safe_ingredients || [],
+        harmful_ingredients: data.harmful_ingredients || [],
+        suspicious_ingredients: data.suspicious_ingredients || [],
+        marketing_notes: data.marketing_notes || [],
+        alternatives: data.alternatives || [],
+        health_warnings: data.health_warnings || [],
+      };
+      setResult(analysis);
+      setAppState("results");
+      if (analysis.harmful_ingredients.length > 0 && navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      toast.success(t("analysisComplete"));
+    } catch (err: any) {
+      console.error("Text analysis error:", err);
       toast.error(t("errorAnalysis"));
       setAppState("idle");
     }
@@ -140,6 +175,8 @@ const Index = () => {
               onBarcodeClick={() => setAppState("scan-barcode")}
               isAnalyzing={false}
             />
+            <IngredientTextInput onAnalyze={analyzeText} />
+            <ReferralCard />
             <AdBanner slot="home-mid" size="large" />
             <TrustSignals />
             <AdBanner slot="home-bottom" size="medium" />

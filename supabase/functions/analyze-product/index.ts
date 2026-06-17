@@ -8,15 +8,10 @@ const corsHeaders = {
 
 const SYSTEM_PROMPT = `أنت خبير في تحليل مكونات المنتجات الغذائية والتجميلية من منظور صحي وشرعي (حلال/حرام). مهمتك:
 
-1. استخراج المكونات من الصورة (OCR)
-2. تحليل كل مكون:
-   - حكمه الشرعي: حلال ✅ / حرام ❌ / مشبوه ⚠️
-   - أصله: نباتي / حيواني / صناعي
-   - نسبة الثقة (0-100)
-3. حساب درجة أمان إجمالية (0-100)
-4. حكم شرعي نهائي للمنتج: "حلال" أو "حرام" أو "مشبوه"
-5. كشف الخداع التسويقي
-6. اقتراح بدائل حلال وصحية
+1. استخراج المكونات (من الصورة OCR أو من النص المُدخل)
+2. تحليل كل مكون: حكمه الشرعي (حلال/حرام/مشبوه)، أصله، نسبة الثقة
+3. حساب درجة أمان إجمالية (0-100) وحكم نهائي
+4. كشف الخداع التسويقي واقتراح بدائل
 
 أعد JSON فقط بهذا الشكل:
 {
@@ -24,29 +19,16 @@ const SYSTEM_PROMPT = `أنت خبير في تحليل مكونات المنتج
   "overall_score": 75,
   "halal_status": "حلال",
   "confidence": 85,
-  "summary": "ملخص قصير يشمل الحكم الشرعي والصحي",
-  "safe_ingredients": [
-    {"name": "مكون", "description": "وصف قصير", "severity": "safe", "origin": "نباتي", "halal_status": "حلال", "confidence": 95, "e_number": "E100", "reason": "مادة طبيعية نباتية آمنة"}
-  ],
-  "harmful_ingredients": [
-    {"name": "مكون", "description": "سبب الخطورة", "severity": "harmful", "origin": "حيواني", "halal_status": "حرام", "confidence": 90, "e_number": "E120", "reason": "مستخلص من حشرة القرمز وهو حيواني المصدر"}
-  ],
-  "suspicious_ingredients": [
-    {"name": "مكون", "description": "سبب الشك", "severity": "suspicious", "origin": "صناعي", "halal_status": "مشبوه", "confidence": 70, "e_number": "E471", "reason": "قد يكون من أصل حيواني أو نباتي حسب المصنع"}
-  ],
-  "marketing_notes": ["ملاحظة"],
-  "alternatives": ["بديل حلال"],
-  "health_warnings": ["تحذير صحي"]
+  "summary": "ملخص قصير",
+  "safe_ingredients": [{"name":"","description":"","severity":"safe","origin":"","halal_status":"حلال","confidence":95,"e_number":"","reason":""}],
+  "harmful_ingredients": [{"name":"","description":"","severity":"harmful","origin":"","halal_status":"حرام","confidence":90,"e_number":"","reason":""}],
+  "suspicious_ingredients": [{"name":"","description":"","severity":"suspicious","origin":"","halal_status":"مشبوه","confidence":70,"e_number":"","reason":""}],
+  "marketing_notes": [],
+  "alternatives": [],
+  "health_warnings": []
 }
 
-قواعد:
-- جميع النصوص بالعربية
-- لا نص خارج JSON
-- كن مختصراً ودقيقاً
-- halal_status إجباري لكل مكون وللمنتج ككل
-- e_number إجباري إذا كان المكون له رمز E (مثل E471, E120)
-- reason إجباري: اشرح سبب الحكم بالتفصيل
-- إذا لم تستطع قراءة المكونات: overall_score: 0 وsummary يوضح السبب`;
+قواعد: عربية فقط، JSON فقط، halal_status إجباري، e_number إذا وُجد، reason مفصّل.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -54,18 +36,30 @@ serve(async (req) => {
   }
 
   try {
-    const { image_base64 } = await req.json();
+    const body = await req.json();
+    const { image_base64, ingredients_text, product_name } = body;
 
-    if (!image_base64) {
+    if (!image_base64 && !ingredients_text) {
       return new Response(
-        JSON.stringify({ error: "لم يتم إرسال صورة" }),
+        JSON.stringify({ error: "أرسل صورة أو نص المكونات" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY not configured");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+    let userContent: any;
+    if (image_base64) {
+      userContent = [
+        { type: "text", text: "حلل هذا المنتج من الصورة. أعد JSON فقط." },
+        {
+          type: "image_url",
+          image_url: { url: image_base64.startsWith("data:") ? image_base64 : `data:image/jpeg;base64,${image_base64}` }
+        }
+      ];
+    } else {
+      userContent = `حلل قائمة المكونات التالية${product_name ? ` لمنتج "${product_name}"` : ""}. أعد JSON فقط:\n\n${ingredients_text}`;
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -78,16 +72,7 @@ serve(async (req) => {
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: "حلل هذا المنتج من الصورة. أعد JSON فقط." },
-              {
-                type: "image_url",
-                image_url: { url: image_base64.startsWith("data:") ? image_base64 : `data:image/jpeg;base64,${image_base64}` }
-              }
-            ]
-          }
+          { role: "user", content: userContent }
         ],
         response_format: { type: "json_object" },
       }),
@@ -96,45 +81,31 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error("AI Gateway error:", response.status, errorText);
-      
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "تم تجاوز حد الطلبات، حاول بعد قليل" }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "تم تجاوز حد الطلبات، حاول بعد قليل" }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "يرجى إضافة رصيد للاستمرار" }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "يرجى إضافة رصيد للاستمرار" }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       throw new Error(`AI Gateway error: ${response.status}`);
     }
 
     const data = await response.json();
     let content = data.choices?.[0]?.message?.content;
+    if (!content) throw new Error("No content in AI response");
 
-    if (!content) {
-      throw new Error("No content in AI response");
-    }
-
-    let analysis;
-    try {
-      content = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-      analysis = JSON.parse(content);
-    } catch {
-      console.error("Failed to parse AI response:", content);
-      throw new Error("Invalid JSON from AI");
-    }
+    content = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    const analysis = JSON.parse(content);
 
     return new Response(JSON.stringify(analysis), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Error:", error.message);
+    console.error("Error:", (error as Error).message);
     return new Response(
-      JSON.stringify({ error: error.message || "حدث خطأ في التحليل" }),
+      JSON.stringify({ error: (error as Error).message || "حدث خطأ في التحليل" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

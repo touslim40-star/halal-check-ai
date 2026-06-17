@@ -236,6 +236,9 @@ export type Database = {
           created_at: string | null
           display_name: string | null
           id: string
+          preferred_language: string | null
+          referral_code: string | null
+          referred_by: string | null
           subscription_tier: string | null
           updated_at: string | null
           user_id: string
@@ -246,6 +249,9 @@ export type Database = {
           created_at?: string | null
           display_name?: string | null
           id?: string
+          preferred_language?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           subscription_tier?: string | null
           updated_at?: string | null
           user_id: string
@@ -256,9 +262,36 @@ export type Database = {
           created_at?: string | null
           display_name?: string | null
           id?: string
+          preferred_language?: string | null
+          referral_code?: string | null
+          referred_by?: string | null
           subscription_tier?: string | null
           updated_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          points_awarded: number
+          referred_user_id: string
+          referrer_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          points_awarded?: number
+          referred_user_id: string
+          referrer_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          points_awarded?: number
+          referred_user_id?: string
+          referrer_id?: string
         }
         Relationships: []
       }
@@ -315,6 +348,33 @@ export type Database = {
           created_at?: string
           id?: string
           scan_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      share_logs: {
+        Row: {
+          created_at: string
+          id: string
+          platform: string
+          points_awarded: number
+          product_name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          platform: string
+          points_awarded?: number
+          product_name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          platform?: string
+          points_awarded?: number
+          product_name?: string
           user_id?: string
         }
         Relationships: []
@@ -392,7 +452,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      award_share_points: {
+        Args: { _platform: string; _product_name: string }
+        Returns: Json
+      }
+      generate_referral_code: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never
