@@ -1,10 +1,14 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const MAX_B64_LEN = 2 * 1024 * 1024; // ~1.5 MB decoded
+const MAX_TEXT_LEN = 8000;
 
 const SYSTEM_PROMPT = `أنت خبير في تحليل مكونات المنتجات الغذائية والتجميلية من منظور صحي وشرعي (حلال/حرام). مهمتك:
 
@@ -36,6 +40,24 @@ serve(async (req) => {
   }
 
   try {
+    // --- Auth check ---
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+    );
+    const { data: userData, error: userErr } = await supabase.auth.getUser(
+      authHeader.replace("Bearer ", "")
+    );
+    if (userErr || !userData?.user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const body = await req.json();
     const { image_base64, ingredients_text, product_name } = body;
 
@@ -46,8 +68,30 @@ serve(async (req) => {
       );
     }
 
+    if (image_base64 !== undefined) {
+      if (typeof image_base64 !== "string" || image_base64.length > MAX_B64_LEN) {
+        return new Response(
+          JSON.stringify({ error: "الصورة كبيرة جدًا" }),
+          { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+    if (ingredients_text !== undefined) {
+      if (typeof ingredients_text !== "string" || ingredients_text.length > MAX_TEXT_LEN) {
+        return new Response(
+          JSON.stringify({ error: "النص طويل جدًا" }),
+          { status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+    const safeProductName = typeof product_name === "string" ? product_name.slice(0, 200) : "";
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+    if (!LOVABLE_API_KEY) {
+      console.error("LOVABLE_API_KEY not configured");
+      return new Response(JSON.stringify({ error: "حدث خطأ في الخدمة" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     let userContent: any;
     if (image_base64) {
@@ -59,7 +103,7 @@ serve(async (req) => {
         }
       ];
     } else {
-      userContent = `حلل قائمة المكونات التالية${product_name ? ` لمنتج "${product_name}"` : ""}. أعد JSON فقط:\n\n${ingredients_text}`;
+      userContent = `حلل قائمة المكونات التالية${safeProductName ? ` لمنتج "${safeProductName}"` : ""}. أعد JSON فقط:\n\n${ingredients_text}`;
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -89,12 +133,17 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: "يرجى إضافة رصيد للاستمرار" }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-      throw new Error(`AI Gateway error: ${response.status}`);
+      return new Response(JSON.stringify({ error: "حدث خطأ في التحليل" }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const data = await response.json();
     let content = data.choices?.[0]?.message?.content;
-    if (!content) throw new Error("No content in AI response");
+    if (!content) {
+      console.error("No content in AI response");
+      return new Response(JSON.stringify({ error: "حدث خطأ في التحليل" }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     content = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
     const analysis = JSON.parse(content);
@@ -103,9 +152,9 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Error:", (error as Error).message);
+    console.error("[analyze-product] error:", (error as Error).message);
     return new Response(
-      JSON.stringify({ error: (error as Error).message || "حدث خطأ في التحليل" }),
+      JSON.stringify({ error: "حدث خطأ في التحليل" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
