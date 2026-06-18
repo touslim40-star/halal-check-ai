@@ -59,14 +59,22 @@ const DailyRewards = () => {
     const lastSpin = localStorage.getItem("dr_spin");
     if (lastSpin === new Date().toDateString()) return toast.error("استخدمت العجلة اليوم! عد غداً 🎲");
     setSpinning(true);
-    const idx = Math.floor(Math.random() * WHEEL_PRIZES.length);
-    const newRot = rotation + 360 * 5 + (360 - idx * (360 / WHEEL_PRIZES.length));
+    const n = WHEEL_PRIZES.length;
+    const slice = 360 / n;
+    const idx = Math.floor(Math.random() * n);
+    // Pointer is at top (0deg). Center of slice idx must end exactly under pointer.
+    const targetAngle = 360 - (idx * slice + slice / 2);
+    const currentMod = ((rotation % 360) + 360) % 360;
+    const delta = (targetAngle - currentMod + 360) % 360;
+    const newRot = rotation + 360 * 6 + delta;
     setRotation(newRot);
+    try { navigator.vibrate?.([50, 30, 50]); } catch {}
     setTimeout(() => {
       setSpinning(false);
+      try { navigator.vibrate?.(200); } catch {}
       addPoints(WHEEL_PRIZES[idx].points, `🎉 ربحت: ${WHEEL_PRIZES[idx].label}`);
       localStorage.setItem("dr_spin", new Date().toDateString());
-    }, 3500);
+    }, 3600);
   };
 
   const completeChallenge = (id: number, reward: number) => {

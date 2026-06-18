@@ -278,6 +278,7 @@ export type Database = {
           points_awarded: number
           referred_user_id: string
           referrer_id: string
+          rewarded: boolean
         }
         Insert: {
           created_at?: string
@@ -285,6 +286,7 @@ export type Database = {
           points_awarded?: number
           referred_user_id: string
           referrer_id: string
+          rewarded?: boolean
         }
         Update: {
           created_at?: string
@@ -292,6 +294,7 @@ export type Database = {
           points_awarded?: number
           referred_user_id?: string
           referrer_id?: string
+          rewarded?: boolean
         }
         Relationships: []
       }
@@ -475,6 +478,7 @@ export type Database = {
       }
     }
     Functions: {
+      award_referral_if_eligible: { Args: never; Returns: Json }
       award_share_points: {
         Args: { _platform: string; _product_name: string }
         Returns: Json
