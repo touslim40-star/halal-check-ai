@@ -148,6 +148,18 @@ serve(async (req) => {
     content = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
     const analysis = JSON.parse(content);
 
+    // Award referral bonus to referrer if this is the user's first real scan
+    try {
+      const userClient = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+        { global: { headers: { Authorization: authHeader } } }
+      );
+      await userClient.rpc("award_referral_if_eligible");
+    } catch (e) {
+      console.error("[analyze-product] referral award error:", (e as Error).message);
+    }
+
     return new Response(JSON.stringify(analysis), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
