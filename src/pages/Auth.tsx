@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -7,10 +7,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Mail, Lock, User, ArrowRight, Gift } from "lucide-react";
+import { Mail, Lock, User, ArrowRight, Gift, Loader2 } from "lucide-react";
+
+const friendlyError = (msg: string, lang: string) => {
+  const m = msg.toLowerCase();
+  if (lang === "ar") {
+    if (m.includes("invalid login") || m.includes("invalid_credentials")) return "البريد أو كلمة المرور غير صحيحة";
+    if (m.includes("email not confirmed")) return "يرجى تأكيد بريدك أولاً";
+    if (m.includes("already registered") || m.includes("user already")) return "هذا الحساب موجود مسبقاً، سجّل دخول";
+    if (m.includes("password") && m.includes("6")) return "كلمة المرور يجب أن تكون 6 أحرف على الأقل";
+    if (m.includes("rate limit")) return "محاولات كثيرة، حاول لاحقاً";
+    if (m.includes("network") || m.includes("fetch")) return "تحقق من الاتصال بالإنترنت";
+    return "حدث خطأ، حاول مرة أخرى";
+  }
+  return msg;
+};
 
 const Auth = () => {
-  const { t, lang } = useLanguage();
+  const { lang } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(true);
@@ -19,6 +33,25 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [referralCode, setReferralCode] = useState("");
+  const submittingRef = useRef(false);
+  const redirectedRef = useRef(false);
+
+  // Auto-redirect if already signed in + listen for new sessions
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session && !redirectedRef.current) {
+        redirectedRef.current = true;
+        navigate("/", { replace: true });
+      }
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session && !redirectedRef.current) {
+        redirectedRef.current = true;
+        navigate("/", { replace: true });
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
 
   useEffect(() => {
     const ref = searchParams.get("ref");
@@ -36,21 +69,25 @@ const Auth = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success(lang === "ar" ? "تم تسجيل الدخول بنجاح!" : "Logged in successfully!");
-        navigate("/");
+        if (data.session) {
+          toast.success(lang === "ar" ? "تم تسجيل الدخول ✔️" : "Logged in ✔️");
+          // onAuthStateChange will redirect
+        }
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: {
-              display_name: name,
+              display_name: name || email.split("@")[0],
               referred_by: referralCode || null,
               preferred_language: lang,
             },
@@ -59,11 +96,23 @@ const Auth = () => {
         });
         if (error) throw error;
         try { localStorage.removeItem("hc_ref"); } catch {}
-        toast.success(lang === "ar" ? "تم إنشاء الحساب! تحقق من بريدك الإلكتروني." : "Account created! Check your email.");
+
+        if (data.session) {
+          // Auto-confirmed: signed in immediately
+          toast.success(lang === "ar" ? "تم إنشاء الحساب ✔️" : "Account created ✔️");
+        } else {
+          // Email confirmation required
+          toast.success(
+            lang === "ar"
+              ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
+              : "Account created! Check your email to confirm 📧"
+          );
+        }
       }
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(friendlyError(err?.message || "Error", lang));
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
@@ -91,7 +140,9 @@ const Auth = () => {
                   {lang === "ar" ? `كود الدعوة: ${referralCode}` : `Referral: ${referralCode}`}
                 </div>
                 <div className="text-muted-foreground">
-                  {lang === "ar" ? "صديقك سيحصل على 50 نقطة" : "Your friend gets 50 points"}
+                  {lang === "ar"
+                    ? "صديقك يحصل على 50 نقطة بعد أول فحص لك"
+                    : "Your friend earns 50 pts after your first scan"}
                 </div>
               </div>
             </div>
@@ -112,6 +163,7 @@ const Auth = () => {
               <Mail className="absolute top-3 start-3 h-4 w-4 text-muted-foreground" />
               <Input
                 type="email"
+                autoComplete="email"
                 placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email"}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -123,6 +175,7 @@ const Auth = () => {
               <Lock className="absolute top-3 start-3 h-4 w-4 text-muted-foreground" />
               <Input
                 type="password"
+                autoComplete={isLogin ? "current-password" : "new-password"}
                 placeholder={lang === "ar" ? "كلمة المرور" : "Password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -132,7 +185,9 @@ const Auth = () => {
               />
             </div>
             <Button type="submit" className="w-full gap-2" disabled={loading}>
-              {loading ? "..." : (
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
                 <>
                   {isLogin ? (lang === "ar" ? "دخول" : "Sign In") : (lang === "ar" ? "إنشاء" : "Sign Up")}
                   <ArrowRight className="h-4 w-4" />
@@ -148,6 +203,7 @@ const Auth = () => {
             type="button"
             variant="outline"
             className="w-full gap-2"
+            disabled={loading}
             onClick={async () => {
               const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
               if (result.error) toast.error(result.error.message || "Google sign-in failed");
@@ -160,6 +216,7 @@ const Auth = () => {
             type="button"
             variant="outline"
             className="w-full gap-2 mt-2 bg-black text-white hover:bg-black/90 hover:text-white"
+            disabled={loading}
             onClick={async () => {
               const result = await lovable.auth.signInWithOAuth("apple", { redirect_uri: window.location.origin });
               if (result.error) toast.error(result.error.message || "Apple sign-in failed");
@@ -170,6 +227,7 @@ const Auth = () => {
           </Button>
           <div className="mt-4 text-center">
             <button
+              type="button"
               onClick={() => setIsLogin(!isLogin)}
               className="text-sm text-primary hover:underline"
             >
