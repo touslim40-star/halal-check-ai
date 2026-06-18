@@ -49,7 +49,8 @@ serve(async (req) => {
       status: 200,
     });
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    console.error("[create-checkout] error:", error?.message);
+    return new Response(JSON.stringify({ error: "Unable to start checkout" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });

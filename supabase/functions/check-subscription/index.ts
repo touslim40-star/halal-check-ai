@@ -67,7 +67,8 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message, subscribed: false, tier: "free" }), {
+    console.error("[check-subscription] error:", error?.message);
+    return new Response(JSON.stringify({ error: "Unable to check subscription", subscribed: false, tier: "free" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });
