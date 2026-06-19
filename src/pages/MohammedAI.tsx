@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
-import { Send, Bot, Loader2, Sparkles } from "lucide-react";
+import { Send, Bot, Loader2, Sparkles, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AppHeader from "@/components/AppHeader";
@@ -23,11 +23,59 @@ const MohammedAI = () => {
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: WELCOME }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceOn, setVoiceOn] = useState<boolean>(() => localStorage.getItem("mohammedai-voice") === "1");
   const endRef = useRef<HTMLDivElement>(null);
+  const recogRef = useRef<any>(null);
+  const lastSpokenRef = useRef<string>("");
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    localStorage.setItem("mohammedai-voice", voiceOn ? "1" : "0");
+    if (!voiceOn) window.speechSynthesis?.cancel();
+  }, [voiceOn]);
+
+  // Auto-speak the latest assistant message when voice is on
+  useEffect(() => {
+    if (!voiceOn || loading) return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return;
+    const plain = last.content.replace(/[*_`#>\-]/g, "").trim();
+    if (!plain || plain === lastSpokenRef.current) return;
+    lastSpokenRef.current = plain;
+    try {
+      const u = new SpeechSynthesisUtterance(plain.slice(0, 500));
+      const html = document.documentElement.lang || "ar";
+      u.lang = html === "ar" ? "ar-SA" : html === "fr" ? "fr-FR" : "en-US";
+      u.rate = 1;
+      window.speechSynthesis?.cancel();
+      window.speechSynthesis?.speak(u);
+    } catch {}
+  }, [messages, voiceOn, loading]);
+
+  const toggleMic = () => {
+    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { toast.error("متصفحك لا يدعم التعرف الصوتي"); return; }
+    if (listening) { recogRef.current?.stop(); return; }
+    const r = new SR();
+    const html = document.documentElement.lang || "ar";
+    r.lang = html === "ar" ? "ar-SA" : html === "fr" ? "fr-FR" : "en-US";
+    r.interimResults = false;
+    r.continuous = false;
+    r.onresult = (e: any) => {
+      const txt = e.results?.[0]?.[0]?.transcript || "";
+      if (txt) { setInput(txt); send(txt); }
+    };
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    recogRef.current = r;
+    setListening(true);
+    try { r.start(); } catch { setListening(false); }
+  };
+
 
   const send = async (text: string) => {
     const content = text.trim();
@@ -107,11 +155,19 @@ const MohammedAI = () => {
           <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
             <Bot className="w-7 h-7 text-primary" />
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <h1 className="font-bold text-lg flex items-center gap-1">محمد AI <Sparkles className="w-4 h-4 text-primary" /></h1>
-            <p className="text-xs text-muted-foreground">مساعدك الذكي لتحليل المنتجات</p>
+            <p className="text-xs text-muted-foreground">مساعدك الذكي · تحدث معه بصوتك</p>
           </div>
+          <button
+            onClick={() => setVoiceOn(v => !v)}
+            aria-label="تبديل الصوت"
+            className={`w-10 h-10 rounded-full flex items-center justify-center border transition ${voiceOn ? "bg-primary text-primary-foreground" : "bg-card"}`}
+          >
+            {voiceOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          </button>
         </div>
+
 
         <div className="flex-1 space-y-4">
           {messages.map((m, i) => (
