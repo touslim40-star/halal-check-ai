@@ -223,10 +223,21 @@ const MohammedAI = () => {
             disabled={loading}
             className="rounded-full"
           />
+          <Button
+            onClick={toggleMic}
+            disabled={loading}
+            size="icon"
+            variant={listening ? "destructive" : "outline"}
+            className="rounded-full shrink-0"
+            aria-label="إدخال صوتي"
+          >
+            {listening ? <MicOff className="w-4 h-4 animate-pulse" /> : <Mic className="w-4 h-4" />}
+          </Button>
           <Button onClick={() => send(input)} disabled={loading || !input.trim()} size="icon" className="rounded-full shrink-0">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </Button>
         </div>
+
       </div>
     </div>
   );
