@@ -11,6 +11,7 @@ import InstallPrompt from "@/components/InstallPrompt";
 import AdBanner from "@/components/AdBanner";
 import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
+import PremiumBanner from "@/components/PremiumBanner";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -149,6 +150,8 @@ const Index = () => {
         {appState === "idle" && (
           <div className="space-y-6">
             <HeroSection />
+            <PremiumBanner />
+
 
             {/* Big primary CTA — opens full-screen scanner (Google Lens style) */}
             <button
