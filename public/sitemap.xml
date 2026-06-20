@@ -23,4 +23,8 @@
   <url><loc>https://halal-check-insight.lovable.app/%D9%87%D9%84-%D8%A7%D9%84%D8%AC%D9%8A%D9%84%D8%A7%D8%AA%D9%8A%D9%86-%D8%AD%D9%84%D8%A7%D9%84</loc><priority>0.8</priority></url>
   <url><loc>https://halal-check-insight.lovable.app/%D9%87%D9%84-e120-%D8%AD%D9%84%D8%A7%D9%84</loc><priority>0.8</priority></url>
   <url><loc>https://halal-check-insight.lovable.app/%D9%87%D9%84-e322-%D8%AD%D9%84%D8%A7%D9%84</loc><priority>0.8</priority></url>
+  <url><loc>https://halal-check-insight.lovable.app/search</loc><priority>0.95</priority><changefreq>daily</changefreq></url>
+  <url><loc>https://halal-check-insight.lovable.app/halal-search</loc><priority>0.9</priority></url>
+  <url><loc>https://halal-check-insight.lovable.app/recherche-halal</loc><priority>0.9</priority></url>
+  <url><loc>https://halal-check-insight.lovable.app/%D9%85%D8%AD%D8%B1%D9%83-%D8%A7%D9%84%D8%A8%D8%AD%D8%AB-%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84</loc><priority>0.9</priority></url>
 </urlset>
