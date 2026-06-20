@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
 import ImageUpload from "@/components/ImageUpload";
@@ -172,6 +173,20 @@ const Index = () => {
             </button>
 
             <AdBanner slot="home-top" size="medium" />
+            <Link to="/search" className="block rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 active:scale-[0.98] transition">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-xl">🌍</div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-sm text-foreground">
+                    {lang === "ar" ? "محرك البحث الحلال العالمي" : lang === "fr" ? "Moteur de recherche Halal mondial" : "Global Halal Search Engine"}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {lang === "ar" ? "منتجات · مكونات · شركات" : lang === "fr" ? "Produits · Ingrédients · Marques" : "Products · Ingredients · Brands"}
+                  </p>
+                </div>
+                <span className="text-primary font-bold">›</span>
+              </div>
+            </Link>
             <ProductSearch onProductFound={handleSearchResult} />
             <ImageUpload
               onImageSelected={handleImageSelected}

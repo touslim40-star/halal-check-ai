@@ -33,6 +33,7 @@ import IslamicServices from "./pages/IslamicServices";
 import HalalDirectory from "./pages/HalalDirectory";
 import DailyRewards from "./pages/DailyRewards";
 import MoreHub from "./pages/MoreHub";
+import HalalSearch from "./pages/HalalSearch";
 
 const queryClient = new QueryClient();
 
@@ -97,6 +98,13 @@ const App = () => (
                 <Route path="/عجلة-الحظ" element={<DailyRewards />} />
                 <Route path="/المزيد" element={<MoreHub />} />
                 
+                {/* Global Halal Search Engine */}
+                <Route path="/search" element={<HalalSearch />} />
+                <Route path="/halal-search" element={<HalalSearch />} />
+                <Route path="/recherche-halal" element={<HalalSearch />} />
+                <Route path="/محرك-البحث-الحلال" element={<HalalSearch />} />
+                <Route path="/بحث-حلال" element={<HalalSearch />} />
+
                 {/* SEO aliases */}
                 <Route path="/افحص-الان" element={<Index />} />
                 <Route path="/فحص-منتج" element={<Index />} />
