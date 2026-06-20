@@ -139,7 +139,7 @@ const ShareResults = ({ result }: ShareResultsProps) => {
       </div>
       {/* Watermark */}
       <p className="text-[9px] text-center text-muted-foreground/50">
-        HalalCheck AI — halal-check-insight.lovable.app
+        HalalCheck AI
       </p>
     </div>
   );
