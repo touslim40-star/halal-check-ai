@@ -33,6 +33,7 @@ import IslamicServices from "./pages/IslamicServices";
 import HalalDirectory from "./pages/HalalDirectory";
 import DailyRewards from "./pages/DailyRewards";
 import MoreHub from "./pages/MoreHub";
+import HalalSearch from "./pages/HalalSearch";
 
 const queryClient = new QueryClient();
 
