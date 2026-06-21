@@ -72,9 +72,18 @@ const Blog = () => {
   const title = lang === "ar" ? "مقالات ودليل الحلال" : lang === "fr" ? "Articles et guide halal" : "Articles & Halal Guide";
   const desc = lang === "ar" ? "مقالات تعليمية حول المكونات الحلال والحرام" : lang === "fr" ? "Articles éducatifs sur les ingrédients halal/haram" : "Educational articles about halal/haram ingredients";
 
+  const url = "https://halal-check-insight.lovable.app/مقالات";
   return (
     <div className="min-h-screen bg-background transition-colors">
-      <Helmet><title>{title} | HalalCheck AI</title><meta name="description" content={desc} /></Helmet>
+      <Helmet>
+        <title>{title} | HalalCheck AI</title>
+        <meta name="description" content={desc} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={`${title} | HalalCheck AI`} />
+        <meta property="og:description" content={desc} />
+        <meta property="og:url" content={url} />
+        <meta property="og:type" content="website" />
+      </Helmet>
       <AppHeader />
       <main className="container max-w-lg pb-20 pt-6 space-y-4">
         <div className="text-center mb-4">

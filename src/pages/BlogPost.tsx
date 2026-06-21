@@ -67,11 +67,36 @@ const BlogPost = () => {
   const text = content || post.excerpt[lang];
   const related = blogPosts.filter(a => a.slug !== slug).slice(0, 3);
 
+  const url = `https://halal-check-insight.lovable.app/مقالات/${post.slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title[lang],
+    description: post.excerpt[lang],
+    datePublished: post.date,
+    dateModified: post.date,
+    author: { "@type": "Organization", name: "HalalCheck AI" },
+    publisher: {
+      "@type": "Organization",
+      name: "HalalCheck AI",
+      logo: { "@type": "ImageObject", url: "https://halal-check-insight.lovable.app/favicon.svg" },
+    },
+    mainEntityOfPage: url,
+    inLanguage: lang,
+  };
   return (
     <div className="min-h-screen bg-background transition-colors">
       <Helmet>
         <title>{post.title[lang]} | HalalCheck AI</title>
         <meta name="description" content={post.excerpt[lang]} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={post.title[lang]} />
+        <meta property="og:description" content={post.excerpt[lang]} />
+        <meta property="og:url" content={url} />
+        <meta property="og:type" content="article" />
+        <meta property="article:published_time" content={post.date} />
+        <meta property="article:section" content={post.category[lang]} />
+        <script type="application/ld+json">{JSON.stringify(articleJsonLd)}</script>
       </Helmet>
       <AppHeader />
       <main className="container max-w-lg pb-20 pt-6 space-y-4">
