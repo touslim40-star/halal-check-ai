@@ -144,6 +144,14 @@ const Pricing = () => {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>{lang === "ar" ? "الاشتراكات المميزة - HalalCheck AI" : "Premium Plans - HalalCheck AI"}</title>
+        <meta name="description" content={lang === "ar"
+          ? "خطط HalalCheck AI المميزة: فحص غير محدود، تحليل متقدم بالذكاء الاصطناعي، بدون إعلانات. ابدأ مجاناً أو ترقَّ إلى Premium بسعر مناسب."
+          : "HalalCheck AI premium plans: unlimited scans, advanced AI analysis, ad-free experience. Start free or upgrade to Premium."} />
+        <link rel="canonical" href="https://halal-check-insight.lovable.app/الاشتراك" />
+        <meta property="og:title" content={lang === "ar" ? "الاشتراكات المميزة - HalalCheck AI" : "Premium Plans - HalalCheck AI"} />
+        <meta property="og:description" content={lang === "ar" ? "خطط مميزة لفحص غير محدود وميزات حصرية." : "Premium plans for unlimited scans and exclusive features."} />
+        <meta property="og:url" content="https://halal-check-insight.lovable.app/الاشتراك" />
+        <meta property="og:type" content="website" />
       </Helmet>
       <AppHeader />
       <main className="container max-w-6xl py-8 px-4 pb-24">

@@ -30,9 +30,34 @@ const FAQ = () => {
     { q: "Can I scan a barcode?", a: "Yes, you can scan barcodes to get product information directly." },
   ];
 
+  const description = isAr
+    ? "إجابات على الأسئلة الشائعة حول HalalCheck AI: كيف يعمل الفحص، دقة النتائج، اللغات المدعومة، ومسح الباركود."
+    : isFr
+    ? "Réponses aux questions fréquentes sur HalalCheck AI : fonctionnement, précision, langues supportées et scan de codes-barres."
+    : "Frequently asked questions about HalalCheck AI: how scanning works, accuracy, supported languages, and barcode features.";
+  const url = "https://halal-check-insight.lovable.app/الاسئلة-الشائعة";
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map(f => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <Helmet><title>{title} | HalalCheck AI</title></Helmet>
+      <Helmet>
+        <title>{title} | HalalCheck AI</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={`${title} | HalalCheck AI`} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
+      </Helmet>
       <AppHeader />
       <main className="container max-w-lg pb-24 pt-6 space-y-5">
         <h1 className="text-xl font-bold text-foreground text-center">❓ {title}</h1>

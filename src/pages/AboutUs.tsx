@@ -16,9 +16,24 @@ const AboutUs = () => {
     { icon: Heart, title: isAr ? "مجاني" : isFr ? "Gratuit" : "Free", desc: isAr ? "التطبيق مجاني بالكامل لجميع المستخدمين" : isFr ? "L'application est entièrement gratuite" : "The app is completely free for all users" },
   ];
 
+  const description = isAr
+    ? "تعرّف على HalalCheck AI: تطبيق ذكي مجاني لفحص مكونات المنتجات الغذائية والتجميلية وتحديد حكمها الشرعي بالعربية والفرنسية والإنجليزية."
+    : isFr
+    ? "Découvrez HalalCheck AI : application intelligente et gratuite pour vérifier les ingrédients halal des produits alimentaires et cosmétiques."
+    : "Learn about HalalCheck AI: a free smart app to check halal status of food and cosmetic ingredients in Arabic, French and English.";
+  const url = "https://halal-check-insight.lovable.app/من-نحن";
+
   return (
     <div className="min-h-screen bg-background">
-      <Helmet><title>{title} | HalalCheck AI</title></Helmet>
+      <Helmet>
+        <title>{title} | HalalCheck AI</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:title" content={`${title} | HalalCheck AI`} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:type" content="website" />
+      </Helmet>
       <AppHeader />
       <main className="container max-w-lg pb-24 pt-6 space-y-5">
         <div className="text-center">

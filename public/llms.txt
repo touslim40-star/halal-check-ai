@@ -1,0 +1,35 @@
+# HalalCheck AI
+
+> AI-powered halal scanner and global halal search engine. Instantly check if any food, cosmetic, ingredient, brand or E-number is Halal, Haram, or Doubtful — in Arabic, French and English.
+
+HalalCheck AI helps Muslims worldwide verify products through barcode scanning, photo analysis of ingredient lists, a global halal search engine, and an Arabic AI assistant (Mohammed AI). Free, fast, accurate.
+
+## Pages
+
+- [Home](/): Scan products, search halal items, and get instant AI verdicts.
+- [Global Halal Search Engine](/search): Search products, ingredients, brands across local DB + Open Food Facts.
+- [Mohammed AI Assistant](/chat): Arabic AI halal chat assistant.
+- [Education](/education): Learn how to identify halal/haram ingredients.
+- [Why Inspect](/why-inspect): Why checking product ingredients matters.
+- [Ingredients & E-Numbers Guide](/قائمة-المكونات): Complete database of food additives and their halal status.
+- [Blog](/مقالات): Educational articles on halal living.
+- [FAQ](/الاسئلة-الشائعة): Common questions about the app.
+- [Pricing](/الاشتراك): Free and premium plans.
+- [About Us](/من-نحن): Our mission and team.
+- [Community](/المجتمع): User-contributed halal product database.
+- [Islamic Services](/خدمات-إسلامية): Prayer times, Qibla direction, daily azkar.
+- [Halal Directory](/دليل-الحلال-حولك): Halal restaurants near you.
+
+## Popular Ingredient Pages
+
+- [Is E471 Halal?](/هل-e471-حلال)
+- [Is Gelatin Halal?](/هل-الجيلاتين-حلال)
+- [Is E120 Halal?](/هل-e120-حلال)
+- [Is E322 Halal?](/هل-e322-حلال)
+
+## Optional
+
+- [Contact](/اتصل-بنا)
+- [Privacy Policy](/سياسة-الخصوصية)
+- [Terms of Use](/شروط-الاستخدام)
+- [Disclaimer](/إخلاء-المسؤولية)
