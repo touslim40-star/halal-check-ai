@@ -25,11 +25,22 @@ const Gamification = () => {
 
     const [achievementsRes, leaderboardRes] = await Promise.all([
       supabase.from("achievements").select("*"),
-      supabase.from("user_points").select("*, profiles(display_name)").order("points", { ascending: false }).limit(10),
+      supabase.from("user_points").select("*").order("points", { ascending: false }).limit(10),
     ]);
 
     setAchievements(achievementsRes.data || []);
-    setLeaderboard(leaderboardRes.data || []);
+
+    const lb = leaderboardRes.data || [];
+    const ids = lb.map((u: any) => u.user_id).filter(Boolean);
+    let nameMap: Record<string, string> = {};
+    if (ids.length) {
+      const { data: profs } = await supabase
+        .from("public_profiles")
+        .select("user_id, display_name")
+        .in("user_id", ids);
+      (profs || []).forEach((p: any) => { if (p.user_id) nameMap[p.user_id] = p.display_name; });
+    }
+    setLeaderboard(lb.map((u: any) => ({ ...u, profiles: { display_name: nameMap[u.user_id] } })));
 
     if (user) {
       const [pointsRes, userAchRes] = await Promise.all([
