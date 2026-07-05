@@ -28,6 +28,26 @@ const Index = () => {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
 
+  const logScanAndReward = useCallback(async (analysis: AnalysisResult) => {
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const uid = userData.user?.id;
+      if (!uid) return;
+      await supabase.from("scan_history").insert({
+        user_id: uid,
+        product_name: analysis.product_name,
+        halal_status: analysis.halal_status,
+        overall_score: analysis.overall_score,
+        summary: analysis.summary,
+      } as any);
+      // Award referral to the inviter once the invited user completes their first scan.
+      await supabase.rpc("award_referral_if_eligible");
+    } catch (e) {
+      console.warn("scan log/reward skipped", e);
+    }
+  }, []);
+
+
   const analyzeImage = useCallback(async (imageBase64: string) => {
     setAppState("analyzing");
 
@@ -61,12 +81,13 @@ const Index = () => {
       }
 
       toast.success(t("analysisComplete"));
+      logScanAndReward(analysis);
     } catch (err: any) {
       console.error("Analysis error:", err);
       toast.error(t("errorAnalysis"));
       setAppState("idle");
     }
-  }, [t]);
+  }, [t, logScanAndReward]);
 
   const analyzeText = useCallback(async (ingredients_text: string, product_name: string) => {
     setImagePreview("");
@@ -94,12 +115,13 @@ const Index = () => {
       setAppState("results");
       if (analysis.harmful_ingredients.length > 0 && navigator.vibrate) navigator.vibrate([100, 50, 100]);
       toast.success(t("analysisComplete"));
+      logScanAndReward(analysis);
     } catch (err: any) {
       console.error("Text analysis error:", err);
       toast.error(t("errorAnalysis"));
       setAppState("idle");
     }
-  }, [t]);
+  }, [t, logScanAndReward]);
 
   const handleImageSelected = useCallback(async (_file: File, preview: string) => {
     setImagePreview(preview);
