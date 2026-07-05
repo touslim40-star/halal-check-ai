@@ -115,12 +115,13 @@ const Index = () => {
       setAppState("results");
       if (analysis.harmful_ingredients.length > 0 && navigator.vibrate) navigator.vibrate([100, 50, 100]);
       toast.success(t("analysisComplete"));
+      logScanAndReward(analysis);
     } catch (err: any) {
       console.error("Text analysis error:", err);
       toast.error(t("errorAnalysis"));
       setAppState("idle");
     }
-  }, [t]);
+  }, [t, logScanAndReward]);
 
   const handleImageSelected = useCallback(async (_file: File, preview: string) => {
     setImagePreview(preview);
