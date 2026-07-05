@@ -67,27 +67,42 @@ const Auth = () => {
     }
   }, [searchParams]);
 
+  const handleForgot = async () => {
+    const target = email.trim();
+    if (!target) {
+      toast.error(lang === "ar" ? "أدخل بريدك أولاً" : "Enter your email first");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) toast.error(friendlyError(error.message, lang));
+    else toast.success(lang === "ar" ? "تم إرسال رابط الإعادة إلى بريدك 📧" : "Reset link sent 📧");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submittingRef.current) return;
     submittingRef.current = true;
     setLoading(true);
 
+    const cleanEmail = email.trim().toLowerCase();
     try {
       if (isLogin) {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
         if (data.session) {
           toast.success(lang === "ar" ? "تم تسجيل الدخول ✔️" : "Logged in ✔️");
-          // onAuthStateChange will redirect
         }
       } else {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: cleanEmail,
           password,
           options: {
             data: {
-              display_name: name || email.split("@")[0],
+              display_name: name.trim() || cleanEmail.split("@")[0],
               referred_by: referralCode || null,
               preferred_language: lang,
             },
@@ -98,10 +113,8 @@ const Auth = () => {
         try { localStorage.removeItem("hc_ref"); } catch {}
 
         if (data.session) {
-          // Auto-confirmed: signed in immediately
           toast.success(lang === "ar" ? "تم إنشاء الحساب ✔️" : "Account created ✔️");
         } else {
-          // Email confirmation required
           toast.success(
             lang === "ar"
               ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
@@ -116,6 +129,7 @@ const Auth = () => {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
