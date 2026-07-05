@@ -79,6 +79,8 @@ const App = () => (
                 {/* Auth & User */}
                 <Route path="/تسجيل-الدخول" element={<Auth />} />
                 <Route path="/انشاء-حساب" element={<Auth />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/اعادة-كلمة-المرور" element={<ResetPassword />} />
                 <Route path="/الاشتراك" element={<Pricing />} />
                 <Route path="/النقاط" element={<Gamification />} />
                 <Route path="/سجل-الفحص" element={<ScanHistory />} />
