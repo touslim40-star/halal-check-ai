@@ -81,6 +81,7 @@ const Index = () => {
       }
 
       toast.success(t("analysisComplete"));
+      logScanAndReward(analysis);
     } catch (err: any) {
       console.error("Analysis error:", err);
       toast.error(t("errorAnalysis"));
