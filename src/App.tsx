@@ -34,6 +34,7 @@ import HalalDirectory from "./pages/HalalDirectory";
 import DailyRewards from "./pages/DailyRewards";
 import MoreHub from "./pages/MoreHub";
 import HalalSearch from "./pages/HalalSearch";
+import ResetPassword from "./pages/ResetPassword";
 
 const queryClient = new QueryClient();
 
