@@ -87,7 +87,7 @@ const Index = () => {
       toast.error(t("errorAnalysis"));
       setAppState("idle");
     }
-  }, [t]);
+  }, [t, logScanAndReward]);
 
   const analyzeText = useCallback(async (ingredients_text: string, product_name: string) => {
     setImagePreview("");
