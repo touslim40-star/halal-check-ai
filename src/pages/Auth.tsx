@@ -67,27 +67,42 @@ const Auth = () => {
     }
   }, [searchParams]);
 
+  const handleForgot = async () => {
+    const target = email.trim();
+    if (!target) {
+      toast.error(lang === "ar" ? "أدخل بريدك أولاً" : "Enter your email first");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) toast.error(friendlyError(error.message, lang));
+    else toast.success(lang === "ar" ? "تم إرسال رابط الإعادة إلى بريدك 📧" : "Reset link sent 📧");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submittingRef.current) return;
     submittingRef.current = true;
     setLoading(true);
 
+    const cleanEmail = email.trim().toLowerCase();
     try {
       if (isLogin) {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
         if (data.session) {
           toast.success(lang === "ar" ? "تم تسجيل الدخول ✔️" : "Logged in ✔️");
-          // onAuthStateChange will redirect
         }
       } else {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: cleanEmail,
           password,
           options: {
             data: {
-              display_name: name || email.split("@")[0],
+              display_name: name.trim() || cleanEmail.split("@")[0],
               referred_by: referralCode || null,
               preferred_language: lang,
             },
@@ -98,10 +113,8 @@ const Auth = () => {
         try { localStorage.removeItem("hc_ref"); } catch {}
 
         if (data.session) {
-          // Auto-confirmed: signed in immediately
           toast.success(lang === "ar" ? "تم إنشاء الحساب ✔️" : "Account created ✔️");
         } else {
-          // Email confirmation required
           toast.success(
             lang === "ar"
               ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
@@ -116,6 +129,7 @@ const Auth = () => {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -215,7 +229,7 @@ const Auth = () => {
           <Button
             type="button"
             variant="outline"
-            className="w-full gap-2 mt-2 bg-black text-white hover:bg-black/90 hover:text-white"
+            className="w-full gap-2 mt-2 bg-foreground text-background hover:bg-foreground/90 hover:text-background"
             disabled={loading}
             onClick={async () => {
               const result = await lovable.auth.signInWithOAuth("apple", { redirect_uri: window.location.origin });
@@ -225,7 +239,19 @@ const Auth = () => {
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
             {lang === "ar" ? "متابعة مع Apple" : "Continue with Apple"}
           </Button>
+          {isLogin && (
+            <div className="mt-3 text-center">
+              <button
+                type="button"
+                onClick={handleForgot}
+                className="text-xs text-muted-foreground hover:text-primary hover:underline"
+              >
+                {lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}
+              </button>
+            </div>
+          )}
           <div className="mt-4 text-center">
+
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
