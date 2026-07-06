@@ -89,13 +89,16 @@ const Auth = () => {
     setLoading(true);
 
     const cleanEmail = email.trim().toLowerCase();
+    const successMsg =
+      lang === "ar" ? "✅ تم إنشاء حسابك وحفظه بأمان في السحابة."
+      : lang === "fr" ? "✅ Votre compte a été créé et sauvegardé en toute sécurité dans le cloud."
+      : "✅ Your account has been successfully created and securely saved in the cloud.";
+
     try {
       if (isLogin) {
         const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
-        if (data.session) {
-          toast.success(lang === "ar" ? "تم تسجيل الدخول ✔️" : "Logged in ✔️");
-        }
+        if (data.session) toast.success(successMsg);
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
@@ -113,12 +116,12 @@ const Auth = () => {
         try { localStorage.removeItem("hc_ref"); } catch {}
 
         if (data.session) {
-          toast.success(lang === "ar" ? "تم إنشاء الحساب ✔️" : "Account created ✔️");
+          toast.success(successMsg);
         } else {
           toast.success(
-            lang === "ar"
-              ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
-              : "Account created! Check your email to confirm 📧"
+            lang === "ar" ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
+            : lang === "fr" ? "Compte créé ! Vérifiez votre email pour confirmer 📧"
+            : "Account created! Check your email to confirm 📧"
           );
         }
       }
@@ -128,6 +131,16 @@ const Auth = () => {
       submittingRef.current = false;
       setLoading(false);
     }
+  };
+
+  const continueAsGuest = () => {
+    try { localStorage.setItem("hc_guest_mode", "1"); } catch {}
+    toast.info(
+      lang === "ar" ? "متابعة كضيف — لن يتم حفظ تقدمك بشكل دائم"
+      : lang === "fr" ? "Mode invité — votre progression ne sera pas sauvegardée"
+      : "Guest mode — your progress won't be permanently saved"
+    );
+    navigate("/", { replace: true });
   };
 
 
@@ -262,6 +275,28 @@ const Auth = () => {
                 : (lang === "ar" ? "لديك حساب؟ سجل دخول" : "Have account? Sign in")}
             </button>
           </div>
+
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+            <div className="relative flex justify-center text-xs"><span className="bg-card px-2 text-muted-foreground">{lang === "ar" ? "أو" : lang === "fr" ? "OU" : "OR"}</span></div>
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-muted-foreground hover:text-foreground"
+            onClick={continueAsGuest}
+            disabled={loading}
+          >
+            {lang === "ar" ? "متابعة بدون حساب" : lang === "fr" ? "Continuer sans compte" : "Continue without account"}
+          </Button>
+          <p className="text-xs text-center text-muted-foreground mt-2 px-2">
+            {lang === "ar"
+              ? "⚠️ في وضع الضيف لن يتم حفظ تقدمك أو إنجازاتك بشكل دائم"
+              : lang === "fr"
+              ? "⚠️ En mode invité, votre progression ne sera pas sauvegardée"
+              : "⚠️ In guest mode, your progress won't be permanently saved"}
+          </p>
         </CardContent>
       </Card>
     </div>
