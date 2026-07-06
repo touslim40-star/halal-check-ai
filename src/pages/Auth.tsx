@@ -275,6 +275,28 @@ const Auth = () => {
                 : (lang === "ar" ? "لديك حساب؟ سجل دخول" : "Have account? Sign in")}
             </button>
           </div>
+
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+            <div className="relative flex justify-center text-xs"><span className="bg-card px-2 text-muted-foreground">{lang === "ar" ? "أو" : lang === "fr" ? "OU" : "OR"}</span></div>
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-muted-foreground hover:text-foreground"
+            onClick={continueAsGuest}
+            disabled={loading}
+          >
+            {lang === "ar" ? "متابعة بدون حساب" : lang === "fr" ? "Continuer sans compte" : "Continue without account"}
+          </Button>
+          <p className="text-xs text-center text-muted-foreground mt-2 px-2">
+            {lang === "ar"
+              ? "⚠️ في وضع الضيف لن يتم حفظ تقدمك أو إنجازاتك بشكل دائم"
+              : lang === "fr"
+              ? "⚠️ En mode invité, votre progression ne sera pas sauvegardée"
+              : "⚠️ In guest mode, your progress won't be permanently saved"}
+          </p>
         </CardContent>
       </Card>
     </div>
