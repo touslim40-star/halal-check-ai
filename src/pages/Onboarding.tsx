@@ -1,0 +1,215 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { Language } from "@/i18n/translations";
+import { Button } from "@/components/ui/button";
+import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const ONBOARD_KEY = "hc_onboarded_v1";
+
+type Slide = {
+  icon: React.ComponentType<{ className?: string }>;
+  emoji: string;
+  gradient: string;
+  title: Record<Language, string>;
+  desc: Record<Language, string>;
+};
+
+const SLIDES: Slide[] = [
+  {
+    icon: ScanLine, emoji: "🧠",
+    gradient: "from-emerald-500 via-teal-500 to-cyan-500",
+    title: { ar: "فحص حلال بالذكاء الاصطناعي", fr: "Scanner Halal par IA", en: "AI-Powered Halal Scanner" },
+    desc: { ar: "افحص أي منتج فوراً واحصل على تحليل حلال دقيق مدعوم بالذكاء الاصطناعي.", fr: "Scannez n'importe quel produit et obtenez une analyse halal instantanée par IA.", en: "Scan any product instantly and get precise halal analysis powered by AI." },
+  },
+  {
+    icon: Camera, emoji: "📷",
+    gradient: "from-blue-500 via-indigo-500 to-purple-500",
+    title: { ar: "كاميرا ذكية للتحليل", fr: "Caméra intelligente", en: "Smart Camera Analysis" },
+    desc: { ar: "امسح الباركود، صوّر المكونات، وحلّل الصور بضغطة واحدة.", fr: "Scannez le code-barres, les ingrédients et analysez des photos.", en: "Scan barcodes, ingredients, and analyze photos in one tap." },
+  },
+  {
+    icon: Bot, emoji: "🤖",
+    gradient: "from-fuchsia-500 via-pink-500 to-rose-500",
+    title: { ar: "مساعد حلال شخصي", fr: "Assistant Halal personnel", en: "Personal Halal AI Assistant" },
+    desc: { ar: "اسأل، احصل على توصيات وشروحات مفصّلة من مساعدك الذكي.", fr: "Posez des questions, recevez des recommandations et explications.", en: "Ask questions, get recommendations and detailed explanations." },
+  },
+  {
+    icon: Gift, emoji: "🎁",
+    gradient: "from-amber-400 via-orange-500 to-red-500",
+    title: { ar: "مكافآت وإنجازات", fr: "Récompenses & Succès", en: "Rewards & Achievements" },
+    desc: { ar: "اكسب النقاط، افتح الشارات، وشارك في الفعاليات اليومية.", fr: "Gagnez des points, débloquez des badges et participez aux événements.", en: "Earn points, unlock badges, and join daily events." },
+  },
+  {
+    icon: Crown, emoji: "💎",
+    gradient: "from-yellow-400 via-amber-500 to-yellow-600",
+    title: { ar: "تجربة Premium فاخرة", fr: "Expérience Premium", en: "Premium Experience" },
+    desc: { ar: "فحوصات غير محدودة، ذكاء اصطناعي أسرع، وميزات حصرية.", fr: "Scans illimités, IA plus rapide, fonctionnalités exclusives.", en: "Unlimited scans, faster AI, and exclusive features." },
+  },
+  {
+    icon: Globe2, emoji: "🌍",
+    gradient: "from-emerald-600 via-green-500 to-lime-500",
+    title: { ar: "منظومة حلال عالمية", fr: "Écosystème Halal Mondial", en: "Global Halal Ecosystem" },
+    desc: { ar: "منتجات، متاجر، مطاعم، ومجتمع نابض بالحياة — كل هذا في مكان واحد.", fr: "Produits, marché, restaurants et communauté — tout au même endroit.", en: "Products, marketplace, restaurants, and a vibrant community — all in one place." },
+  },
+];
+
+const LANG_OPTIONS: { code: Language; native: string; english: string; flag: string }[] = [
+  { code: "ar", native: "العربية", english: "Arabic", flag: "🇸🇦" },
+  { code: "fr", native: "Français", english: "French", flag: "🇫🇷" },
+  { code: "en", native: "English", english: "English", flag: "🇬🇧" },
+];
+
+const Onboarding = () => {
+  const { lang, setLang } = useLanguage();
+  const navigate = useNavigate();
+  const [step, setStep] = useState<"lang" | "slides">("lang");
+  const [slideIdx, setSlideIdx] = useState(0);
+
+  const finish = () => {
+    try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {}
+    navigate("/تسجيل-الدخول", { replace: true });
+  };
+
+  // ---- Language step ----
+  if (step === "lang") {
+    return (
+      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-50 via-background to-teal-50 dark:from-emerald-950/40 dark:via-background dark:to-teal-950/40 flex flex-col items-center justify-center p-6 animate-fade-in">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-10">
+            <div className="text-6xl mb-4 animate-scale-in">🕌</div>
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+              HalalCheck AI
+            </h1>
+            <p className="text-muted-foreground mt-3 text-sm">
+              اختر اللغة · Choose language · Choisir la langue
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {LANG_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                onClick={() => setLang(opt.code)}
+                className={cn(
+                  "w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all hover-scale text-start",
+                  lang === opt.code
+                    ? "border-primary bg-primary/10 shadow-lg"
+                    : "border-border bg-card hover:border-primary/40"
+                )}
+              >
+                <span className="text-3xl">{opt.flag}</span>
+                <div className="flex-1">
+                  <div className="font-bold text-lg">{opt.native}</div>
+                  <div className="text-xs text-muted-foreground">{opt.english}</div>
+                </div>
+                {lang === opt.code && (
+                  <div className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center animate-scale-in">
+                    <Check className="w-4 h-4" />
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <Button
+            onClick={() => setStep("slides")}
+            className="w-full mt-8 h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
+            size="lg"
+          >
+            {lang === "ar" ? "متابعة" : lang === "fr" ? "Continuer" : "Continue"}
+            <ChevronRight className="w-5 h-5 ms-1 rtl:rotate-180" />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- Slides ----
+  const slide = SLIDES[slideIdx];
+  const Icon = slide.icon;
+  const isLast = slideIdx === SLIDES.length - 1;
+  const isRTL = lang === "ar";
+
+  const next = () => (isLast ? finish() : setSlideIdx((i) => i + 1));
+  const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
+
+  return (
+    <div className="min-h-[100dvh] bg-background flex flex-col p-6 animate-fade-in">
+      {/* Skip */}
+      <div className="flex justify-end">
+        <button
+          onClick={finish}
+          className="text-sm text-muted-foreground hover:text-foreground px-3 py-1 rounded-lg"
+        >
+          {lang === "ar" ? "تخطي" : lang === "fr" ? "Passer" : "Skip"}
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto w-full">
+        <div
+          key={slideIdx}
+          className={cn(
+            "w-40 h-40 rounded-[2rem] bg-gradient-to-br flex items-center justify-center shadow-2xl mb-10 animate-scale-in",
+            slide.gradient
+          )}
+        >
+          <Icon className="w-20 h-20 text-white drop-shadow-lg" />
+        </div>
+
+        <div key={`t-${slideIdx}`} className="text-center animate-fade-in">
+          <div className="text-4xl mb-3">{slide.emoji}</div>
+          <h2 className="text-2xl font-bold mb-4">{slide.title[lang]}</h2>
+          <p className="text-muted-foreground text-base leading-relaxed px-2">
+            {slide.desc[lang]}
+          </p>
+        </div>
+      </div>
+
+      {/* Progress dots */}
+      <div className="flex justify-center gap-2 mb-6">
+        {SLIDES.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setSlideIdx(i)}
+            aria-label={`Slide ${i + 1}`}
+            className={cn(
+              "h-2 rounded-full transition-all",
+              i === slideIdx ? "w-8 bg-primary" : "w-2 bg-muted"
+            )}
+          />
+        ))}
+      </div>
+
+      {/* Nav buttons */}
+      <div className="flex gap-3 max-w-md w-full mx-auto">
+        {slideIdx > 0 && (
+          <Button
+            onClick={prev}
+            variant="outline"
+            size="lg"
+            className="h-14 rounded-2xl px-5"
+            aria-label="Previous"
+          >
+            {isRTL ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
+          </Button>
+        )}
+        <Button
+          onClick={next}
+          size="lg"
+          className="flex-1 h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
+        >
+          {isLast
+            ? (lang === "ar" ? "ابدأ الآن 🚀" : lang === "fr" ? "Commencer 🚀" : "Get Started 🚀")
+            : (lang === "ar" ? "التالي" : lang === "fr" ? "Suivant" : "Next")}
+          {!isLast && (isRTL ? <ChevronLeft className="w-5 h-5 ms-1" /> : <ChevronRight className="w-5 h-5 ms-1" />)}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default Onboarding;
+export { ONBOARD_KEY };
