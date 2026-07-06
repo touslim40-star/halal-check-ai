@@ -89,13 +89,16 @@ const Auth = () => {
     setLoading(true);
 
     const cleanEmail = email.trim().toLowerCase();
+    const successMsg =
+      lang === "ar" ? "✅ تم إنشاء حسابك وحفظه بأمان في السحابة."
+      : lang === "fr" ? "✅ Votre compte a été créé et sauvegardé en toute sécurité dans le cloud."
+      : "✅ Your account has been successfully created and securely saved in the cloud.";
+
     try {
       if (isLogin) {
         const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
-        if (data.session) {
-          toast.success(lang === "ar" ? "تم تسجيل الدخول ✔️" : "Logged in ✔️");
-        }
+        if (data.session) toast.success(successMsg);
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
@@ -113,12 +116,12 @@ const Auth = () => {
         try { localStorage.removeItem("hc_ref"); } catch {}
 
         if (data.session) {
-          toast.success(lang === "ar" ? "تم إنشاء الحساب ✔️" : "Account created ✔️");
+          toast.success(successMsg);
         } else {
           toast.success(
-            lang === "ar"
-              ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
-              : "Account created! Check your email to confirm 📧"
+            lang === "ar" ? "تم إنشاء الحساب! تحقق من بريدك لتأكيد الحساب 📧"
+            : lang === "fr" ? "Compte créé ! Vérifiez votre email pour confirmer 📧"
+            : "Account created! Check your email to confirm 📧"
           );
         }
       }
@@ -128,6 +131,16 @@ const Auth = () => {
       submittingRef.current = false;
       setLoading(false);
     }
+  };
+
+  const continueAsGuest = () => {
+    try { localStorage.setItem("hc_guest_mode", "1"); } catch {}
+    toast.info(
+      lang === "ar" ? "متابعة كضيف — لن يتم حفظ تقدمك بشكل دائم"
+      : lang === "fr" ? "Mode invité — votre progression ne sera pas sauvegardée"
+      : "Guest mode — your progress won't be permanently saved"
+    );
+    navigate("/", { replace: true });
   };
 
 
