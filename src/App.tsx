@@ -35,6 +35,8 @@ import DailyRewards from "./pages/DailyRewards";
 import MoreHub from "./pages/MoreHub";
 import HalalSearch from "./pages/HalalSearch";
 import ResetPassword from "./pages/ResetPassword";
+import Onboarding from "./pages/Onboarding";
+import OnboardingGate from "./components/OnboardingGate";
 
 const queryClient = new QueryClient();
 
@@ -47,7 +49,9 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <OnboardingGate />
               <Routes>
+                <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/" element={<Index />} />
                 <Route path="/education" element={<Education />} />
                 <Route path="/تعليم" element={<Education />} />
