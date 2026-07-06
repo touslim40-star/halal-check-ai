@@ -78,7 +78,7 @@ const Gamification = () => {
                 <div>
                   <Star className="h-5 w-5 mx-auto text-yellow-500" />
                   <div className="font-bold">{userPoints.level}</div>
-                  <div className="text-xs text-muted-foreground">{lang === "ar" ? "المستوى" : "Level"}</div>
+                  <div className="text-xs text-muted-foreground">{lang === "ar" ? "الرتبة" : "HalalCheck Rank"}</div>
                 </div>
                 <div>
                   <Flame className="h-5 w-5 mx-auto text-orange-500" />
@@ -93,8 +93,8 @@ const Gamification = () => {
               </div>
               <div>
                 <div className="flex justify-between text-xs mb-1">
-                  <span>{lang === "ar" ? `المستوى ${userPoints.level}` : `Level ${userPoints.level}`}</span>
-                  <span>{lang === "ar" ? `المستوى ${userPoints.level + 1}` : `Level ${userPoints.level + 1}`}</span>
+                  <span>{lang === "ar" ? `الرتبة ${userPoints.level}` : `Rank ${userPoints.level}`}</span>
+                  <span>{lang === "ar" ? `الرتبة ${userPoints.level + 1}` : `Rank ${userPoints.level + 1}`}</span>
                 </div>
                 <Progress value={levelProgress} />
               </div>
@@ -172,7 +172,7 @@ const Gamification = () => {
                         {(u as any).profiles?.display_name || (lang === "ar" ? "مستخدم" : "User")}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {lang === "ar" ? `المستوى ${u.level}` : `Level ${u.level}`}
+                        {lang === "ar" ? `الرتبة ${u.level}` : `Rank ${u.level}`}
                       </div>
                     </div>
                     <Badge variant="secondary">{u.points} {lang === "ar" ? "نقطة" : "pts"}</Badge>
