@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { usePremium } from "@/hooks/usePremium";
 
 interface AdBannerProps {
   slot?: string;
@@ -15,9 +16,13 @@ declare global {
 
 const AdBanner = ({ slot = "auto", className = "", size = "medium" }: AdBannerProps) => {
   const { lang } = useLanguage();
+  const { isPremium } = usePremium();
   const isAr = lang === "ar";
   const adRef = useRef<HTMLDivElement>(null);
   const pushed = useRef(false);
+
+  // Premium gate: no ads for premium/vip subscribers
+  if (isPremium) return null;
 
   const sizeStyles: Record<string, { minHeight: string }> = {
     small: { minHeight: "60px" },
