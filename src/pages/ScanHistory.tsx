@@ -114,6 +114,40 @@ const ScanHistory = () => {
           </Button>
         </div>
 
+        {/* Premium PDF export */}
+        {items.length > 0 && (
+          isPremium ? (
+            <Button
+              onClick={exportPDF}
+              disabled={exporting}
+              className="w-full gap-2 mb-4 bg-gradient-to-r from-yellow-500 to-amber-500 text-white hover:opacity-90"
+            >
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" />
+                : exported ? <CheckCircle2 className="h-4 w-4" />
+                : <FileDown className="h-4 w-4" />}
+              {exporting
+                ? (lang === "ar" ? "جارٍ التصدير..." : "Exporting...")
+                : exported
+                  ? (lang === "ar" ? "تم التصدير — تصدير مرة أخرى" : "Exported — export again")
+                  : (lang === "ar" ? "📄 تصدير PDF" : "📄 Export PDF")}
+            </Button>
+          ) : (
+            <Link to="/pricing" className="block mb-4">
+              <div className="rounded-2xl border-2 border-dashed border-yellow-500/50 bg-yellow-500/5 p-4 flex items-center gap-3 hover:bg-yellow-500/10 transition">
+                <Crown className="h-6 w-6 text-yellow-500 shrink-0" />
+                <div className="flex-1 text-sm">
+                  <div className="font-semibold">
+                    {lang === "ar" ? "📄 تصدير PDF — Premium" : "📄 PDF Export — Premium"}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {lang === "ar" ? "احفظ سجلك كملف PDF منسّق. ترقية لتفعيل الميزة." : "Save your history as a PDF. Upgrade to unlock."}
+                  </div>
+                </div>
+              </div>
+            </Link>
+          )
+        )}
+
         {!loading && items.length === 0 && (
           <Card>
             <CardContent className="pt-6 text-center text-muted-foreground">
