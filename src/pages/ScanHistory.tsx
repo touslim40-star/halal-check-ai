@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { usePremium } from "@/hooks/usePremium";
 import AppHeader from "@/components/AppHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Helmet } from "react-helmet-async";
-import { History, Heart, Trash2 } from "lucide-react";
+import { History, Heart, Trash2, FileDown, Crown, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import jsPDF from "jspdf";
 
 const ScanHistory = () => {
   const { lang } = useLanguage();
+  const { isPremium } = usePremium();
   const [scans, setScans] = useState<any[]>([]);
   const [favorites, setFavorites] = useState<any[]>([]);
   const [tab, setTab] = useState<"history" | "favorites">("history");
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [exported, setExported] = useState(false);
 
   useEffect(() => { loadData(); }, []);
 
@@ -47,6 +53,44 @@ const ScanHistory = () => {
     s === "حلال" ? "bg-safe text-safe-foreground" :
     s === "حرام" ? "bg-harmful text-harmful-foreground" :
     "bg-suspicious text-suspicious-foreground";
+
+  const exportPDF = async () => {
+    if (!isPremium) return;
+    setExporting(true);
+    setExported(false);
+    try {
+      const rows = tab === "history" ? scans : favorites;
+      const doc = new jsPDF();
+      const title = lang === "ar"
+        ? (tab === "history" ? "Sijil Fahs — HalalCheck AI" : "Mufaddalati — HalalCheck AI")
+        : (tab === "history" ? "Scan History — HalalCheck AI" : "Favorites — HalalCheck AI");
+      doc.setFontSize(16);
+      doc.text(title, 14, 18);
+      doc.setFontSize(10);
+      doc.text(new Date().toLocaleString(), 14, 26);
+      let y = 36;
+      rows.forEach((it, i) => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        doc.setFontSize(11);
+        doc.text(`${i + 1}. ${(it.product_name || "").slice(0, 70)}`, 14, y);
+        doc.setFontSize(9);
+        const meta = [
+          it.halal_status || "-",
+          it.overall_score != null ? `${it.overall_score}/100` : "",
+          new Date(it.created_at).toLocaleDateString(),
+        ].filter(Boolean).join("  •  ");
+        doc.text(meta, 14, y + 5);
+        y += 12;
+      });
+      doc.save(`halalcheck-${tab}-${Date.now()}.pdf`);
+      setExported(true);
+      toast.success(lang === "ar" ? "✅ تم تصدير التقرير" : "✅ Export complete");
+    } catch (e: any) {
+      toast.error(e?.message || "Export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const items = tab === "history" ? scans : favorites;
 
