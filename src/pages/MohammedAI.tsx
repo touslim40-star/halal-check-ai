@@ -1,11 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
-import { Send, Bot, Loader2, Sparkles, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
+import { Send, Bot, Loader2, Sparkles, Mic, MicOff, Volume2, VolumeX, Crown, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AppHeader from "@/components/AppHeader";
 import { toast } from "sonner";
+import { usePremium } from "@/hooks/usePremium";
+import { Link } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -20,6 +23,8 @@ const WELCOME =
   "أهلًا 👋 أنا **محمد AI** 🤖\n\nأرسل لي اسم المنتج أو صورة المكونات وسأحلله لك فورًا.\nيمكنك أيضًا سؤالي عن أي رمز E أو مكون مشبوه.";
 
 const MohammedAI = () => {
+  const { isPremium, loading: premiumLoading } = usePremium();
+  const { lang } = useLanguage();
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: WELCOME }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -80,6 +85,10 @@ const MohammedAI = () => {
   const send = async (text: string) => {
     const content = text.trim();
     if (!content || loading) return;
+    if (!isPremium) {
+      toast.error(lang === "ar" ? "🔒 محمد AI المتقدم للمشتركين فقط" : "🔒 Advanced Mohammed AI is for subscribers only");
+      return;
+    }
     const userMsg: Msg = { role: "user", content };
     const next = [...messages, userMsg];
     setMessages(next);
@@ -167,6 +176,27 @@ const MohammedAI = () => {
             {voiceOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
         </div>
+
+        {!premiumLoading && !isPremium && (
+          <Link to="/pricing" className="mb-4 block rounded-2xl border-2 border-yellow-500/40 bg-gradient-to-br from-yellow-500/10 to-amber-500/10 p-4 hover:from-yellow-500/20 transition">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5 text-yellow-500" />
+              </div>
+              <div className="flex-1">
+                <div className="font-bold text-sm flex items-center gap-1">
+                  <Crown className="w-4 h-4 text-yellow-500" />
+                  {lang === "ar" ? "محمد AI المتقدم — Premium" : "Advanced Mohammed AI — Premium"}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {lang === "ar"
+                    ? "ردود فورية بدون انتظار، تحليل عميق، وصوت طبيعي. اشترك لتفعيل الميزة."
+                    : "Instant answers with no wait, deep analysis, natural voice. Subscribe to unlock."}
+                </div>
+              </div>
+            </div>
+          </Link>
+        )}
 
 
         <div className="flex-1 space-y-4">

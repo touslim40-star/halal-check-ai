@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { usePremium } from "@/hooks/usePremium";
 import AppHeader from "@/components/AppHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Helmet } from "react-helmet-async";
-import { History, Heart, Trash2 } from "lucide-react";
+import { History, Heart, Trash2, FileDown, Crown, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import jsPDF from "jspdf";
 
 const ScanHistory = () => {
   const { lang } = useLanguage();
+  const { isPremium } = usePremium();
   const [scans, setScans] = useState<any[]>([]);
   const [favorites, setFavorites] = useState<any[]>([]);
   const [tab, setTab] = useState<"history" | "favorites">("history");
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [exported, setExported] = useState(false);
 
   useEffect(() => { loadData(); }, []);
 
@@ -48,6 +54,44 @@ const ScanHistory = () => {
     s === "حرام" ? "bg-harmful text-harmful-foreground" :
     "bg-suspicious text-suspicious-foreground";
 
+  const exportPDF = async () => {
+    if (!isPremium) return;
+    setExporting(true);
+    setExported(false);
+    try {
+      const rows = tab === "history" ? scans : favorites;
+      const doc = new jsPDF();
+      const title = lang === "ar"
+        ? (tab === "history" ? "Sijil Fahs — HalalCheck AI" : "Mufaddalati — HalalCheck AI")
+        : (tab === "history" ? "Scan History — HalalCheck AI" : "Favorites — HalalCheck AI");
+      doc.setFontSize(16);
+      doc.text(title, 14, 18);
+      doc.setFontSize(10);
+      doc.text(new Date().toLocaleString(), 14, 26);
+      let y = 36;
+      rows.forEach((it, i) => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        doc.setFontSize(11);
+        doc.text(`${i + 1}. ${(it.product_name || "").slice(0, 70)}`, 14, y);
+        doc.setFontSize(9);
+        const meta = [
+          it.halal_status || "-",
+          it.overall_score != null ? `${it.overall_score}/100` : "",
+          new Date(it.created_at).toLocaleDateString(),
+        ].filter(Boolean).join("  •  ");
+        doc.text(meta, 14, y + 5);
+        y += 12;
+      });
+      doc.save(`halalcheck-${tab}-${Date.now()}.pdf`);
+      setExported(true);
+      toast.success(lang === "ar" ? "✅ تم تصدير التقرير" : "✅ Export complete");
+    } catch (e: any) {
+      toast.error(e?.message || "Export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const items = tab === "history" ? scans : favorites;
 
   return (
@@ -69,6 +113,40 @@ const ScanHistory = () => {
             <Heart className="h-4 w-4" /> {lang === "ar" ? "المفضلة" : "Favorites"}
           </Button>
         </div>
+
+        {/* Premium PDF export */}
+        {items.length > 0 && (
+          isPremium ? (
+            <Button
+              onClick={exportPDF}
+              disabled={exporting}
+              className="w-full gap-2 mb-4 bg-gradient-to-r from-yellow-500 to-amber-500 text-white hover:opacity-90"
+            >
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" />
+                : exported ? <CheckCircle2 className="h-4 w-4" />
+                : <FileDown className="h-4 w-4" />}
+              {exporting
+                ? (lang === "ar" ? "جارٍ التصدير..." : "Exporting...")
+                : exported
+                  ? (lang === "ar" ? "تم التصدير — تصدير مرة أخرى" : "Exported — export again")
+                  : (lang === "ar" ? "📄 تصدير PDF" : "📄 Export PDF")}
+            </Button>
+          ) : (
+            <Link to="/pricing" className="block mb-4">
+              <div className="rounded-2xl border-2 border-dashed border-yellow-500/50 bg-yellow-500/5 p-4 flex items-center gap-3 hover:bg-yellow-500/10 transition">
+                <Crown className="h-6 w-6 text-yellow-500 shrink-0" />
+                <div className="flex-1 text-sm">
+                  <div className="font-semibold">
+                    {lang === "ar" ? "📄 تصدير PDF — Premium" : "📄 PDF Export — Premium"}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {lang === "ar" ? "احفظ سجلك كملف PDF منسّق. ترقية لتفعيل الميزة." : "Save your history as a PDF. Upgrade to unlock."}
+                  </div>
+                </div>
+              </div>
+            </Link>
+          )
+        )}
 
         {!loading && items.length === 0 && (
           <Card>
