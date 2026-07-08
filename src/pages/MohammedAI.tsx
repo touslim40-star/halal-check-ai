@@ -177,6 +177,27 @@ const MohammedAI = () => {
           </button>
         </div>
 
+        {!premiumLoading && !isPremium && (
+          <Link to="/pricing" className="mb-4 block rounded-2xl border-2 border-yellow-500/40 bg-gradient-to-br from-yellow-500/10 to-amber-500/10 p-4 hover:from-yellow-500/20 transition">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5 text-yellow-500" />
+              </div>
+              <div className="flex-1">
+                <div className="font-bold text-sm flex items-center gap-1">
+                  <Crown className="w-4 h-4 text-yellow-500" />
+                  {lang === "ar" ? "محمد AI المتقدم — Premium" : "Advanced Mohammed AI — Premium"}
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {lang === "ar"
+                    ? "ردود فورية بدون انتظار، تحليل عميق، وصوت طبيعي. اشترك لتفعيل الميزة."
+                    : "Instant answers with no wait, deep analysis, natural voice. Subscribe to unlock."}
+                </div>
+              </div>
+            </div>
+          </Link>
+        )}
+
 
         <div className="flex-1 space-y-4">
           {messages.map((m, i) => (
