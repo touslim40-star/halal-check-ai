@@ -64,13 +64,42 @@ const LANG_OPTIONS: { code: Language; native: string; english: string; flag: str
 const Onboarding = () => {
   const { lang, setLang } = useLanguage();
   const navigate = useNavigate();
-  const [step, setStep] = useState<"lang" | "slides">("lang");
+  const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("splash");
   const [slideIdx, setSlideIdx] = useState(0);
 
-  const finish = () => {
-    try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {}
-    navigate("/تسجيل-الدخول", { replace: true });
-  };
+  // Auto-advance splash after 2.2s
+  useEffect(() => {
+    if (step !== "splash") return;
+    const t = setTimeout(() => setStep("lang"), 2200);
+    return () => clearTimeout(t);
+  }, [step]);
+
+  const markDone = () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} };
+  const finish = () => { markDone(); navigate("/تسجيل-الدخول", { replace: true }); };
+  const tryDemo = () => { markDone(); navigate("/", { replace: true }); };
+
+  // ---- Splash step ----
+  if (step === "splash") {
+    return (
+      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 flex items-center justify-center overflow-hidden relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_60%)] animate-pulse" />
+        <div className="relative flex flex-col items-center animate-scale-in">
+          <div className="w-32 h-32 rounded-[2rem] bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-2xl mb-6 border border-white/30">
+            <ShieldCheck className="w-16 h-16 text-white drop-shadow-2xl" strokeWidth={2.2} />
+          </div>
+          <h1 className="text-4xl font-bold text-white tracking-tight drop-shadow-lg">HalalCheck AI</h1>
+          <div className="mt-4 flex items-center gap-2 text-white/80 text-sm">
+            <Sparkles className="w-4 h-4" />
+            <span>AI-Powered Halal Intelligence</span>
+          </div>
+          <div className="mt-8 w-32 h-1 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-full bg-white rounded-full animate-[slide-in-right_2.2s_ease-out]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
   // ---- Language step ----
   if (step === "lang") {
