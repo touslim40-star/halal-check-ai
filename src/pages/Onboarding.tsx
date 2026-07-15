@@ -67,12 +67,13 @@ const Onboarding = () => {
   const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("splash");
   const [slideIdx, setSlideIdx] = useState(0);
 
-  // Auto-advance splash after 2.2s
+  // Auto-advance splash after 2.4s
   useEffect(() => {
     if (step !== "splash") return;
-    const t = setTimeout(() => setStep("lang"), 2200);
+    const t = setTimeout(() => setStep("lang"), 2400);
     return () => clearTimeout(t);
   }, [step]);
+
 
   const markDone = () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} };
   const finish = () => { markDone(); navigate("/تسجيل-الدخول", { replace: true }); };
@@ -80,25 +81,53 @@ const Onboarding = () => {
 
   // ---- Splash step ----
   if (step === "splash") {
+    const SPLASH_MS = 2400;
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 flex items-center justify-center overflow-hidden relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_60%)] animate-pulse" />
-        <div className="relative flex flex-col items-center animate-scale-in">
-          <div className="w-32 h-32 rounded-[2rem] bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-2xl mb-6 border border-white/30">
+      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 flex items-center justify-center overflow-hidden relative">
+        {/* Animated background orbs */}
+        <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-emerald-400/30 blur-3xl animate-float" />
+        <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-cyan-400/30 blur-3xl animate-float" style={{ animationDelay: "1s" }} />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.18),transparent_60%)]" />
+
+        {/* Skip splash */}
+        <button
+          onClick={() => setStep("lang")}
+          className="absolute top-5 end-5 z-10 text-xs text-white/80 hover:text-white bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 transition-colors"
+        >
+          Skip
+        </button>
+
+        <div className="relative flex flex-col items-center">
+          {/* Pulsing rings */}
+          <div className="absolute top-0 w-32 h-32 rounded-[2rem] border-2 border-white/40 animate-onb-ring" />
+          <div className="absolute top-0 w-32 h-32 rounded-[2rem] border-2 border-white/30 animate-onb-ring" style={{ animationDelay: "0.6s" }} />
+
+          <div className="relative w-32 h-32 rounded-[2rem] bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-2xl mb-6 border border-white/30 animate-onb-splash-logo overflow-hidden">
             <ShieldCheck className="w-16 h-16 text-white drop-shadow-2xl" strokeWidth={2.2} />
+            {/* Shine sweep */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-0 h-full w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-onb-shine" />
+            </div>
           </div>
-          <h1 className="text-4xl font-bold text-white tracking-tight drop-shadow-lg">HalalCheck AI</h1>
-          <div className="mt-4 flex items-center gap-2 text-white/80 text-sm">
+
+          <h1 className="text-4xl font-bold text-white tracking-tight drop-shadow-lg animate-fade-in" style={{ animationDelay: "0.3s", animationFillMode: "both" }}>
+            HalalCheck AI
+          </h1>
+          <div className="mt-4 flex items-center gap-2 text-white/85 text-sm animate-fade-in" style={{ animationDelay: "0.6s", animationFillMode: "both" }}>
             <Sparkles className="w-4 h-4" />
             <span>AI-Powered Halal Intelligence</span>
           </div>
-          <div className="mt-8 w-32 h-1 bg-white/20 rounded-full overflow-hidden">
-            <div className="h-full bg-white rounded-full animate-[slide-in-right_2.2s_ease-out]" />
+          <div className="mt-10 w-40 h-1 bg-white/20 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-white rounded-full animate-onb-progress"
+              style={{ animationDuration: `${SPLASH_MS}ms` }}
+            />
           </div>
         </div>
       </div>
     );
   }
+
 
 
   // ---- Language step ----
@@ -225,32 +254,48 @@ const Onboarding = () => {
   const next = () => (isLast ? setStep("value") : setSlideIdx((i) => i + 1));
   const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
 
+  const progressPct = ((slideIdx + 1) / SLIDES.length) * 100;
 
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col p-6 animate-fade-in">
-      {/* Skip */}
-      <div className="flex justify-end">
+      {/* Top bar: progress + skip */}
+      <div className="flex items-center gap-4 mb-2">
+        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-500 ease-out"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
         <button
           onClick={finish}
-          className="text-sm text-muted-foreground hover:text-foreground px-3 py-1 rounded-lg"
+          className="text-sm text-muted-foreground hover:text-foreground px-3 py-1 rounded-lg transition-colors shrink-0"
         >
           {lang === "ar" ? "تخطي" : lang === "fr" ? "Passer" : "Skip"}
         </button>
+      </div>
+      <div className="text-xs text-muted-foreground mb-4">
+        {slideIdx + 1} / {SLIDES.length}
       </div>
 
       {/* Content */}
       <div className="flex-1 flex flex-col items-center justify-center max-w-md mx-auto w-full">
         <div
-          key={slideIdx}
+          key={`icon-${slideIdx}`}
           className={cn(
-            "w-40 h-40 rounded-[2rem] bg-gradient-to-br flex items-center justify-center shadow-2xl mb-10 animate-scale-in",
+            "relative w-40 h-40 rounded-[2rem] bg-gradient-to-br flex items-center justify-center shadow-2xl mb-10 animate-onb-icon-pop overflow-hidden",
             slide.gradient
           )}
         >
           <Icon className="w-20 h-20 text-white drop-shadow-lg" />
+          {/* Shine overlay */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-0 h-full w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-onb-shine" />
+          </div>
+          {/* Soft halo */}
+          <div className="absolute -inset-4 rounded-[2.5rem] bg-white/10 blur-2xl -z-10" />
         </div>
 
-        <div key={`t-${slideIdx}`} className="text-center animate-fade-in">
+        <div key={`t-${slideIdx}`} className="text-center animate-onb-slide-in">
           <div className="text-4xl mb-3">{slide.emoji}</div>
           <h2 className="text-2xl font-bold mb-4">{slide.title[lang]}</h2>
           <p className="text-muted-foreground text-base leading-relaxed px-2">
@@ -267,8 +312,12 @@ const Onboarding = () => {
             onClick={() => setSlideIdx(i)}
             aria-label={`Slide ${i + 1}`}
             className={cn(
-              "h-2 rounded-full transition-all",
-              i === slideIdx ? "w-8 bg-primary" : "w-2 bg-muted"
+              "h-2 rounded-full transition-all duration-500 ease-out",
+              i === slideIdx
+                ? "w-8 bg-gradient-to-r from-emerald-500 to-teal-600"
+                : i < slideIdx
+                ? "w-2 bg-primary/60"
+                : "w-2 bg-muted"
             )}
           />
         ))}
@@ -281,7 +330,7 @@ const Onboarding = () => {
             onClick={prev}
             variant="outline"
             size="lg"
-            className="h-14 rounded-2xl px-5"
+            className="h-14 rounded-2xl px-5 transition-transform active:scale-95"
             aria-label="Previous"
           >
             {isRTL ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
@@ -290,7 +339,7 @@ const Onboarding = () => {
         <Button
           onClick={next}
           size="lg"
-          className="flex-1 h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
+          className="flex-1 h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90 transition-transform active:scale-[0.98] shadow-lg shadow-emerald-500/20"
         >
           {isLast
             ? (lang === "ar" ? "ابدأ الآن 🚀" : lang === "fr" ? "Commencer 🚀" : "Get Started 🚀")
@@ -301,6 +350,7 @@ const Onboarding = () => {
     </div>
   );
 };
+
 
 export default Onboarding;
 export { ONBOARD_KEY };
