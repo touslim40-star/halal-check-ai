@@ -67,12 +67,13 @@ const Onboarding = () => {
   const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("splash");
   const [slideIdx, setSlideIdx] = useState(0);
 
-  // Auto-advance splash after 2.2s
+  // Auto-advance splash after 2.4s
   useEffect(() => {
     if (step !== "splash") return;
-    const t = setTimeout(() => setStep("lang"), 2200);
+    const t = setTimeout(() => setStep("lang"), 2400);
     return () => clearTimeout(t);
   }, [step]);
+
 
   const markDone = () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} };
   const finish = () => { markDone(); navigate("/تسجيل-الدخول", { replace: true }); };
