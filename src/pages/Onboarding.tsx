@@ -80,25 +80,53 @@ const Onboarding = () => {
 
   // ---- Splash step ----
   if (step === "splash") {
+    const SPLASH_MS = 2400;
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 flex items-center justify-center overflow-hidden relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_60%)] animate-pulse" />
-        <div className="relative flex flex-col items-center animate-scale-in">
-          <div className="w-32 h-32 rounded-[2rem] bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-2xl mb-6 border border-white/30">
+      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 flex items-center justify-center overflow-hidden relative">
+        {/* Animated background orbs */}
+        <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-emerald-400/30 blur-3xl animate-float" />
+        <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-cyan-400/30 blur-3xl animate-float" style={{ animationDelay: "1s" }} />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.18),transparent_60%)]" />
+
+        {/* Skip splash */}
+        <button
+          onClick={() => setStep("lang")}
+          className="absolute top-5 end-5 z-10 text-xs text-white/80 hover:text-white bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 transition-colors"
+        >
+          Skip
+        </button>
+
+        <div className="relative flex flex-col items-center">
+          {/* Pulsing rings */}
+          <div className="absolute top-0 w-32 h-32 rounded-[2rem] border-2 border-white/40 animate-onb-ring" />
+          <div className="absolute top-0 w-32 h-32 rounded-[2rem] border-2 border-white/30 animate-onb-ring" style={{ animationDelay: "0.6s" }} />
+
+          <div className="relative w-32 h-32 rounded-[2rem] bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-2xl mb-6 border border-white/30 animate-onb-splash-logo overflow-hidden">
             <ShieldCheck className="w-16 h-16 text-white drop-shadow-2xl" strokeWidth={2.2} />
+            {/* Shine sweep */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-0 h-full w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-onb-shine" />
+            </div>
           </div>
-          <h1 className="text-4xl font-bold text-white tracking-tight drop-shadow-lg">HalalCheck AI</h1>
-          <div className="mt-4 flex items-center gap-2 text-white/80 text-sm">
+
+          <h1 className="text-4xl font-bold text-white tracking-tight drop-shadow-lg animate-fade-in" style={{ animationDelay: "0.3s", animationFillMode: "both" }}>
+            HalalCheck AI
+          </h1>
+          <div className="mt-4 flex items-center gap-2 text-white/85 text-sm animate-fade-in" style={{ animationDelay: "0.6s", animationFillMode: "both" }}>
             <Sparkles className="w-4 h-4" />
             <span>AI-Powered Halal Intelligence</span>
           </div>
-          <div className="mt-8 w-32 h-1 bg-white/20 rounded-full overflow-hidden">
-            <div className="h-full bg-white rounded-full animate-[slide-in-right_2.2s_ease-out]" />
+          <div className="mt-10 w-40 h-1 bg-white/20 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-white rounded-full animate-onb-progress"
+              style={{ animationDuration: `${SPLASH_MS}ms` }}
+            />
           </div>
         </div>
       </div>
     );
   }
+
 
 
   // ---- Language step ----
