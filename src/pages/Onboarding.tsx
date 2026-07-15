@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/i18n/translations";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check } from "lucide-react";
+import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check, Sparkles, CloudUpload, Trophy, ShieldCheck, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ONBOARD_KEY = "hc_onboarded_v1";
@@ -64,13 +64,42 @@ const LANG_OPTIONS: { code: Language; native: string; english: string; flag: str
 const Onboarding = () => {
   const { lang, setLang } = useLanguage();
   const navigate = useNavigate();
-  const [step, setStep] = useState<"lang" | "slides">("lang");
+  const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("splash");
   const [slideIdx, setSlideIdx] = useState(0);
 
-  const finish = () => {
-    try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {}
-    navigate("/تسجيل-الدخول", { replace: true });
-  };
+  // Auto-advance splash after 2.2s
+  useEffect(() => {
+    if (step !== "splash") return;
+    const t = setTimeout(() => setStep("lang"), 2200);
+    return () => clearTimeout(t);
+  }, [step]);
+
+  const markDone = () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} };
+  const finish = () => { markDone(); navigate("/تسجيل-الدخول", { replace: true }); };
+  const tryDemo = () => { markDone(); navigate("/", { replace: true }); };
+
+  // ---- Splash step ----
+  if (step === "splash") {
+    return (
+      <div className="min-h-[100dvh] bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 flex items-center justify-center overflow-hidden relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_60%)] animate-pulse" />
+        <div className="relative flex flex-col items-center animate-scale-in">
+          <div className="w-32 h-32 rounded-[2rem] bg-white/15 backdrop-blur-xl flex items-center justify-center shadow-2xl mb-6 border border-white/30">
+            <ShieldCheck className="w-16 h-16 text-white drop-shadow-2xl" strokeWidth={2.2} />
+          </div>
+          <h1 className="text-4xl font-bold text-white tracking-tight drop-shadow-lg">HalalCheck AI</h1>
+          <div className="mt-4 flex items-center gap-2 text-white/80 text-sm">
+            <Sparkles className="w-4 h-4" />
+            <span>AI-Powered Halal Intelligence</span>
+          </div>
+          <div className="mt-8 w-32 h-1 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-full bg-white rounded-full animate-[slide-in-right_2.2s_ease-out]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
   // ---- Language step ----
   if (step === "lang") {
@@ -126,14 +155,76 @@ const Onboarding = () => {
     );
   }
 
+  // ---- Value / Demo step ----
+  if (step === "value") {
+    const items = [
+      { icon: CloudUpload, t: { ar: "مزامنة سحابية آمنة", fr: "Synchronisation cloud", en: "Secure cloud sync" }, d: { ar: "بياناتك محفوظة عبر كل أجهزتك.", fr: "Vos données sur tous vos appareils.", en: "Your data across all your devices." } },
+      { icon: Trophy, t: { ar: "إنجازات ومكافآت", fr: "Succès & récompenses", en: "Achievements & rewards" }, d: { ar: "احتفظ بتقدمك وشاراتك.", fr: "Conservez vos progrès et badges.", en: "Keep your progress and badges." } },
+      { icon: ScanLine, t: { ar: "سجل فحص كامل", fr: "Historique complet", en: "Full scan history" }, d: { ar: "راجع كل ما فحصته سابقاً.", fr: "Consultez tous vos scans passés.", en: "Review every past scan." } },
+      { icon: Crown, t: { ar: "ميزات Premium", fr: "Fonctionnalités Premium", en: "Premium features" }, d: { ar: "فحوصات غير محدودة و AI أسرع.", fr: "Scans illimités & IA rapide.", en: "Unlimited scans & faster AI." } },
+    ];
+    return (
+      <div className="min-h-[100dvh] bg-background flex flex-col p-6 animate-fade-in">
+        <div className="flex-1 max-w-md mx-auto w-full flex flex-col justify-center">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-xl mb-4 animate-scale-in">
+              <Sparkles className="w-10 h-10 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">
+              {lang === "ar" ? "احصل على أقصى استفادة" : lang === "fr" ? "Profitez au maximum" : "Get the most out of it"}
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              {lang === "ar" ? "أنشئ حساباً مجانياً لحفظ تقدمك، أو جرّب التطبيق فوراً." : lang === "fr" ? "Créez un compte gratuit ou essayez tout de suite." : "Create a free account, or try the app right now."}
+            </p>
+          </div>
+
+          <div className="space-y-3 mb-8">
+            {items.map((it, i) => {
+              const IIcon = it.icon;
+              return (
+                <div key={i} className="flex items-start gap-3 p-4 rounded-2xl border border-border bg-card">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <IIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-sm">{it.t[lang]}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{it.d[lang]}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <Button
+            onClick={finish}
+            size="lg"
+            className="h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
+          >
+            {lang === "ar" ? "إنشاء حساب مجاني 🚀" : lang === "fr" ? "Créer un compte gratuit 🚀" : "Create free account 🚀"}
+          </Button>
+          <Button
+            onClick={tryDemo}
+            variant="ghost"
+            size="lg"
+            className="h-12 mt-2 text-sm font-medium rounded-2xl"
+          >
+            <Play className="w-4 h-4 me-2" />
+            {lang === "ar" ? "جرّب فحصاً تجريبياً أولاً" : lang === "fr" ? "Essayer un scan démo d'abord" : "Try a demo scan first"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   // ---- Slides ----
   const slide = SLIDES[slideIdx];
   const Icon = slide.icon;
   const isLast = slideIdx === SLIDES.length - 1;
   const isRTL = lang === "ar";
 
-  const next = () => (isLast ? finish() : setSlideIdx((i) => i + 1));
+  const next = () => (isLast ? setStep("value") : setSlideIdx((i) => i + 1));
   const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
+
 
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col p-6 animate-fade-in">
