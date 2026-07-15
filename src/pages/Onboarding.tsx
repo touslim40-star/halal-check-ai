@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/i18n/translations";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check } from "lucide-react";
+import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check, Sparkles, CloudUpload, Trophy, ShieldCheck, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ONBOARD_KEY = "hc_onboarded_v1";
