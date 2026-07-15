@@ -155,14 +155,76 @@ const Onboarding = () => {
     );
   }
 
+  // ---- Value / Demo step ----
+  if (step === "value") {
+    const items = [
+      { icon: CloudUpload, t: { ar: "مزامنة سحابية آمنة", fr: "Synchronisation cloud", en: "Secure cloud sync" }, d: { ar: "بياناتك محفوظة عبر كل أجهزتك.", fr: "Vos données sur tous vos appareils.", en: "Your data across all your devices." } },
+      { icon: Trophy, t: { ar: "إنجازات ومكافآت", fr: "Succès & récompenses", en: "Achievements & rewards" }, d: { ar: "احتفظ بتقدمك وشاراتك.", fr: "Conservez vos progrès et badges.", en: "Keep your progress and badges." } },
+      { icon: ScanLine, t: { ar: "سجل فحص كامل", fr: "Historique complet", en: "Full scan history" }, d: { ar: "راجع كل ما فحصته سابقاً.", fr: "Consultez tous vos scans passés.", en: "Review every past scan." } },
+      { icon: Crown, t: { ar: "ميزات Premium", fr: "Fonctionnalités Premium", en: "Premium features" }, d: { ar: "فحوصات غير محدودة و AI أسرع.", fr: "Scans illimités & IA rapide.", en: "Unlimited scans & faster AI." } },
+    ];
+    return (
+      <div className="min-h-[100dvh] bg-background flex flex-col p-6 animate-fade-in">
+        <div className="flex-1 max-w-md mx-auto w-full flex flex-col justify-center">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-xl mb-4 animate-scale-in">
+              <Sparkles className="w-10 h-10 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">
+              {lang === "ar" ? "احصل على أقصى استفادة" : lang === "fr" ? "Profitez au maximum" : "Get the most out of it"}
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              {lang === "ar" ? "أنشئ حساباً مجانياً لحفظ تقدمك، أو جرّب التطبيق فوراً." : lang === "fr" ? "Créez un compte gratuit ou essayez tout de suite." : "Create a free account, or try the app right now."}
+            </p>
+          </div>
+
+          <div className="space-y-3 mb-8">
+            {items.map((it, i) => {
+              const IIcon = it.icon;
+              return (
+                <div key={i} className="flex items-start gap-3 p-4 rounded-2xl border border-border bg-card">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <IIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-sm">{it.t[lang]}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{it.d[lang]}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <Button
+            onClick={finish}
+            size="lg"
+            className="h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
+          >
+            {lang === "ar" ? "إنشاء حساب مجاني 🚀" : lang === "fr" ? "Créer un compte gratuit 🚀" : "Create free account 🚀"}
+          </Button>
+          <Button
+            onClick={tryDemo}
+            variant="ghost"
+            size="lg"
+            className="h-12 mt-2 text-sm font-medium rounded-2xl"
+          >
+            <Play className="w-4 h-4 me-2" />
+            {lang === "ar" ? "جرّب فحصاً تجريبياً أولاً" : lang === "fr" ? "Essayer un scan démo d'abord" : "Try a demo scan first"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   // ---- Slides ----
   const slide = SLIDES[slideIdx];
   const Icon = slide.icon;
   const isLast = slideIdx === SLIDES.length - 1;
   const isRTL = lang === "ar";
 
-  const next = () => (isLast ? finish() : setSlideIdx((i) => i + 1));
+  const next = () => (isLast ? setStep("value") : setSlideIdx((i) => i + 1));
   const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
+
 
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col p-6 animate-fade-in">
