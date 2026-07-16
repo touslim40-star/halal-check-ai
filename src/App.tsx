@@ -37,6 +37,7 @@ import HalalSearch from "./pages/HalalSearch";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
 import OnboardingGate from "./components/OnboardingGate";
+import LivingBackground from "./components/LivingBackground";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <LivingBackground />
               <OnboardingGate />
               <Routes>
                 <Route path="/onboarding" element={<Onboarding />} />
