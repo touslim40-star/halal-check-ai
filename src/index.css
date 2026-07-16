@@ -221,6 +221,206 @@
 }
 .animate-onb-splash-logo { animation: onb-splash-logo 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* ============================================================
+   🌍 HALALCHECK VISUAL ENGINE — Living Backgrounds
+   Pure CSS, GPU-friendly (transform/opacity only), battery safe.
+   ============================================================ */
+
+/* Base mood tint — reacts to time of day via [data-mood] */
+.lb-base {
+  background:
+    radial-gradient(1200px 700px at 15% -10%, hsl(var(--primary) / 0.10), transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, hsl(152 60% 40% / 0.08), transparent 60%),
+    linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
+  transition: background 1.2s ease;
+}
+[data-mood="morning"] .lb-base {
+  background:
+    radial-gradient(1200px 700px at 15% -10%, hsl(35 90% 65% / 0.18), transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, hsl(200 80% 65% / 0.12), transparent 60%),
+    linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
+}
+[data-mood="night"] .lb-base {
+  background:
+    radial-gradient(1200px 700px at 15% -10%, hsl(230 60% 30% / 0.28), transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, hsl(260 70% 40% / 0.18), transparent 60%),
+    linear-gradient(180deg, hsl(160 15% 6%) 0%, hsl(230 20% 8%) 100%);
+}
+[data-mood="ramadan"] .lb-base {
+  background:
+    radial-gradient(1200px 700px at 20% -10%, hsl(45 90% 55% / 0.18), transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, hsl(280 60% 40% / 0.18), transparent 60%),
+    linear-gradient(180deg, hsl(260 30% 8%) 0%, hsl(280 25% 10%) 100%);
+}
+
+/* Vignette to protect foreground legibility */
+.lb-vignette {
+  background: radial-gradient(1200px 800px at 50% 40%, transparent 40%, hsl(var(--background) / 0.35) 100%);
+}
+
+/* ------- Floating orbs (used on Home / Profile / Search) ------- */
+.lb-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.55;
+  will-change: transform;
+  animation: lb-drift 18s ease-in-out infinite alternate;
+}
+.lb-orb-1 { width: 380px; height: 380px; top: -80px; left: -60px;
+  background: radial-gradient(circle, hsl(var(--primary) / 0.7), transparent 70%); }
+.lb-orb-2 { width: 460px; height: 460px; bottom: -120px; right: -80px;
+  background: radial-gradient(circle, hsl(160 70% 50% / 0.6), transparent 70%);
+  animation-duration: 22s; animation-delay: -6s; }
+.lb-orb-3 { width: 300px; height: 300px; top: 40%; left: 55%;
+  background: radial-gradient(circle, hsl(200 90% 60% / 0.45), transparent 70%);
+  animation-duration: 26s; animation-delay: -12s; }
+.lb-orb-ai-1 { width: 420px; height: 420px; top: -60px; right: -80px;
+  background: radial-gradient(circle, hsl(260 90% 65% / 0.55), transparent 70%);
+  animation-duration: 24s; }
+.lb-orb-ai-2 { width: 360px; height: 360px; bottom: -80px; left: -60px;
+  background: radial-gradient(circle, hsl(190 90% 55% / 0.5), transparent 70%);
+  animation-duration: 20s; animation-delay: -8s; }
+.lb-orb-gold { width: 420px; height: 420px; top: 30%; left: -80px;
+  background: radial-gradient(circle, hsl(45 90% 55% / 0.55), transparent 70%);
+  animation-duration: 24s; }
+
+@keyframes lb-drift {
+  0%   { transform: translate3d(0,0,0) scale(1); }
+  50%  { transform: translate3d(40px,-30px,0) scale(1.08); }
+  100% { transform: translate3d(-30px,40px,0) scale(0.96); }
+}
+
+/* ------- Scanner: holographic grid + scanline ------- */
+.lb-holo-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(hsl(var(--primary) / 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary) / 0.18) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(closest-side at 50% 50%, black 40%, transparent 85%);
+  animation: lb-grid-pan 20s linear infinite;
+  opacity: 0.5;
+}
+@keyframes lb-grid-pan {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 48px 48px, 48px 48px; }
+}
+.lb-holo-scanline {
+  position: absolute; left: 0; right: 0; height: 160px;
+  background: linear-gradient(180deg, transparent, hsl(var(--primary) / 0.35), transparent);
+  filter: blur(6px);
+  animation: lb-scanline-move 4.5s ease-in-out infinite;
+}
+@keyframes lb-scanline-move {
+  0%   { top: -20%; opacity: 0.2; }
+  50%  { opacity: 0.9; }
+  100% { top: 110%; opacity: 0.2; }
+}
+
+/* ------- AI: neural energy lines ------- */
+.lb-neural {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(2px 2px at 20% 30%, hsl(260 90% 70%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 70% 20%, hsl(190 90% 65%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 40% 70%, hsl(280 90% 75%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 85% 60%, hsl(200 90% 65%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 15% 85%, hsl(260 90% 70%) 100%, transparent 100%),
+    conic-gradient(from 0deg at 50% 50%, transparent 0deg, hsl(260 80% 60% / 0.10) 60deg, transparent 120deg,
+                                       hsl(190 80% 55% / 0.10) 180deg, transparent 240deg,
+                                       hsl(280 80% 60% / 0.10) 300deg, transparent 360deg);
+  animation: lb-neural-spin 40s linear infinite;
+  opacity: 0.7;
+}
+@keyframes lb-neural-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ------- Premium: luxury noir + gold shimmer ------- */
+.lb-lux-noir {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1200px 800px at 50% 0%, hsl(45 60% 20% / 0.55), transparent 60%),
+    linear-gradient(180deg, hsl(0 0% 4%), hsl(0 0% 8%));
+  opacity: 0.7;
+}
+.lb-gold-shimmer {
+  position: absolute; inset: -20%;
+  background: conic-gradient(from 0deg, transparent 0deg, hsl(45 90% 60% / 0.15) 45deg,
+                             transparent 90deg, hsl(45 90% 60% / 0.10) 200deg, transparent 360deg);
+  filter: blur(40px);
+  animation: lb-neural-spin 30s linear infinite;
+}
+
+/* ------- Rewards: golden particles ------- */
+.lb-gold-particles {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(3px 3px at 10% 20%, hsl(45 95% 60%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 30% 60%, hsl(45 95% 70%) 100%, transparent 100%),
+    radial-gradient(3px 3px at 55% 30%, hsl(38 95% 55%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 75% 75%, hsl(50 95% 65%) 100%, transparent 100%),
+    radial-gradient(3px 3px at 90% 20%, hsl(42 95% 60%) 100%, transparent 100%),
+    radial-gradient(2px 2px at 15% 85%, hsl(45 95% 70%) 100%, transparent 100%);
+  animation: lb-particles-rise 14s linear infinite;
+  opacity: 0.85;
+}
+@keyframes lb-particles-rise {
+  0%   { transform: translateY(0);     opacity: 0.2; }
+  50%  { opacity: 0.9; }
+  100% { transform: translateY(-40px); opacity: 0.2; }
+}
+
+/* ------- Settings: clean geometric ------- */
+.lb-geo {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(45deg, hsl(var(--muted-foreground) / 0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, hsl(var(--muted-foreground) / 0.05) 25%, transparent 25%);
+  background-size: 60px 60px;
+  animation: lb-grid-pan 30s linear infinite;
+  opacity: 0.6;
+}
+
+/* ------- Islamic services: stars ------- */
+.lb-islamic-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, hsl(45 90% 80%) 100%, transparent 100%),
+    radial-gradient(1px 1px at 70% 15%, hsl(45 90% 80%) 100%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 40% 65%, hsl(45 90% 85%) 100%, transparent 100%),
+    radial-gradient(1px 1px at 85% 55%, hsl(45 90% 80%) 100%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 10% 80%, hsl(45 90% 85%) 100%, transparent 100%),
+    radial-gradient(1px 1px at 60% 90%, hsl(45 90% 80%) 100%, transparent 100%);
+  animation: lb-twinkle 6s ease-in-out infinite alternate;
+  opacity: 0.7;
+}
+@keyframes lb-twinkle {
+  0%   { opacity: 0.35; }
+  100% { opacity: 0.9; }
+}
+
+/* ------- Ramadan overlay: crescent aura ------- */
+.lb-ramadan {
+  position: absolute; top: 6%; right: 8%;
+  width: 220px; height: 220px; border-radius: 9999px;
+  box-shadow: inset -30px -10px 0 hsl(260 40% 12%);
+  background: radial-gradient(circle at 65% 45%, hsl(45 95% 75%), hsl(38 90% 55%));
+  filter: drop-shadow(0 0 40px hsl(45 90% 60% / 0.6));
+  opacity: 0.55;
+  animation: lb-drift 24s ease-in-out infinite alternate;
+}
+
+/* ------- Motion-reduce respect ------- */
+@media (prefers-reduced-motion: reduce) {
+  .lb-orb, .lb-holo-grid, .lb-holo-scanline, .lb-neural, .lb-gold-shimmer,
+  .lb-gold-particles, .lb-geo, .lb-islamic-stars, .lb-ramadan {
+    animation: none !important;
+  }
+}
+
 @keyframes onb-ring {
   0%   { transform: scale(0.6); opacity: 0.8; }
   100% { transform: scale(2.4); opacity: 0; }
