@@ -220,6 +220,8 @@ const Index = () => {
             <IngredientTextInput onAnalyze={analyzeText} />
             <ReferralCard />
             <AdBanner slot="home-mid" size="large" />
+            <HowItWorks />
+            <Testimonials />
             <TrustSignals />
             <AdBanner slot="home-bottom" size="medium" />
           </div>
