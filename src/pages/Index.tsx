@@ -8,6 +8,8 @@ import AnalyzingState from "@/components/AnalyzingState";
 import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import ScanScreen from "@/components/ScanScreen";
 import TrustSignals from "@/components/TrustSignals";
+import HowItWorks from "@/components/HowItWorks";
+import Testimonials from "@/components/Testimonials";
 import InstallPrompt from "@/components/InstallPrompt";
 import AdBanner from "@/components/AdBanner";
 import IngredientTextInput from "@/components/IngredientTextInput";
@@ -218,6 +220,8 @@ const Index = () => {
             <IngredientTextInput onAnalyze={analyzeText} />
             <ReferralCard />
             <AdBanner slot="home-mid" size="large" />
+            <HowItWorks />
+            <Testimonials />
             <TrustSignals />
             <AdBanner slot="home-bottom" size="medium" />
           </div>
