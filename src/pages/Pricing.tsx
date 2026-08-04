@@ -274,11 +274,19 @@ const Pricing = () => {
           })}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-8">
-          {lang === "ar"
-            ? "🔒 دفع آمن عبر Stripe • إلغاء في أي وقت • ضمان استرداد المال"
-            : "🔒 Secure payment via Stripe • Cancel anytime • Money-back guarantee"}
-        </p>
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Button variant="ghost" size="sm" className="gap-2" onClick={handleRestore} disabled={loading === "restore"}>
+            {loading === "restore" && <Loader2 className="h-4 w-4 animate-spin" />}
+            {msg("استعادة الاشتراك", "Restaurer l'achat", "Restore purchase")}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            {msg(
+              "🔒 دفع آمن ومشفّر • إلغاء في أي وقت • يعمل على كل أجهزتك",
+              "🔒 Paiement sécurisé • Annulation à tout moment • Sur tous vos appareils",
+              "🔒 Secure encrypted payment • Cancel anytime • Works on all your devices"
+            )}
+          </p>
+        </div>
       </main>
     </div>
   );
