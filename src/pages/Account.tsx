@@ -78,7 +78,11 @@ const Account = () => {
     );
   }
 
-  const updateProfile = async (patch: Record<string, unknown>) => {
+  const updateProfile = async (patch: {
+    display_name?: string | null;
+    avatar_url?: string | null;
+    preferred_language?: string;
+  }) => {
     const { error } = await supabase.from("profiles").update(patch).eq("user_id", user.id);
     if (error) throw error;
     await refresh();
