@@ -36,6 +36,7 @@ import MoreHub from "./pages/MoreHub";
 import HalalSearch from "./pages/HalalSearch";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
+import Account from "./pages/Account";
 import OnboardingGate from "./components/OnboardingGate";
 import LivingBackground from "./components/LivingBackground";
 
@@ -87,6 +88,9 @@ const App = () => (
                 <Route path="/انشاء-حساب" element={<Auth />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/اعادة-كلمة-المرور" element={<ResetPassword />} />
+                <Route path="/الحساب" element={<Account />} />
+                <Route path="/account" element={<Account />} />
+                <Route path="/profile" element={<Account />} />
                 <Route path="/الاشتراك" element={<Pricing />} />
                 <Route path="/النقاط" element={<Gamification />} />
                 <Route path="/سجل-الفحص" element={<ScanHistory />} />
