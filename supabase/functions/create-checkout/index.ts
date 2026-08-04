@@ -35,12 +35,31 @@ serve(async (req) => {
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
     const customerId = customers.data[0]?.id;
 
+    // Guard against duplicate subscriptions: if an active sub already exists, send the
+    // user to the billing portal instead of creating a second paid subscription.
+    if (customerId) {
+      const active = await stripe.subscriptions.list({ customer: customerId, status: "active", limit: 1 });
+      if (active.data.length > 0) {
+        const portal = await stripe.billingPortal.sessions.create({
+          customer: customerId,
+          return_url: `${req.headers.get("origin")}/الاشتراك`,
+        });
+        return new Response(JSON.stringify({ url: portal.url, already_subscribed: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 200,
+        });
+      }
+    }
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "subscription",
-      success_url: `${req.headers.get("origin")}/الاشتراك?success=true`,
+      client_reference_id: user.id,
+      subscription_data: { metadata: { supabase_user_id: user.id } },
+      allow_promotion_codes: true,
+      success_url: `${req.headers.get("origin")}/الاشتراك?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/الاشتراك?canceled=true`,
     });
 

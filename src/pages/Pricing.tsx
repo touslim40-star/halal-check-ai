@@ -86,6 +86,8 @@ const Pricing = () => {
   const [subscriptionEnd, setSubscriptionEnd] = useState<string | null>(null);
   const [user, setUser] = useState<any>(null);
 
+  const msg = (ar: string, fr: string, en: string) => (lang === "ar" ? ar : lang === "fr" ? fr : en);
+
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -94,37 +96,62 @@ const Pricing = () => {
     })();
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
-      toast.success(lang === "ar" ? "تم الاشتراك بنجاح! 🎉" : "Subscription successful! 🎉");
-      setTimeout(() => checkSubscription(), 2000);
+      toast.success(msg("تم الاشتراك بنجاح! 🎉", "Abonnement activé ! 🎉", "Subscription activated! 🎉"));
+      // Poll until the provider confirms activation, so the tier is never shown stale.
+      let tries = 0;
+      const poll = setInterval(async () => {
+        tries++;
+        const tier = await checkSubscription();
+        if ((tier && tier !== "free") || tries >= 6) clearInterval(poll);
+      }, 2500);
     }
+    if (params.get("canceled") === "true") {
+      toast.info(msg("تم إلغاء العملية، لم يتم خصم أي مبلغ", "Paiement annulé, aucun montant débité", "Checkout canceled — you were not charged"));
+    }
+     
   }, []);
 
-  const checkSubscription = async () => {
+  const checkSubscription = async (): Promise<string | null> => {
     try {
-      const { data } = await supabase.functions.invoke("check-subscription");
-      if (data) {
-        setCurrentTier(data.tier || "free");
-        setSubscriptionEnd(data.subscription_end);
-      }
-    } catch (e) { console.error(e); }
+      const { data, error } = await supabase.functions.invoke("check-subscription");
+      if (error || !data) return null;
+      setCurrentTier(data.tier || "free");
+      setSubscriptionEnd(data.subscription_end ?? null);
+      return data.tier || "free";
+    } catch {
+      return null;
+    }
   };
 
   const handleSubscribe = async (tier: string) => {
     if (!user) {
-      toast.info(lang === "ar" ? "يجب تسجيل الدخول أولاً" : "Please login first");
+      toast.info(msg("سجّل الدخول أولاً لإتمام الاشتراك", "Connectez-vous d'abord", "Please sign in first"));
       navigate("/تسجيل-الدخول");
+      return;
+    }
+    if (tier === currentTier) {
+      toast.info(msg("أنت مشترك بالفعل في هذه الخطة", "Vous avez déjà cette formule", "You're already on this plan"));
       return;
     }
     setLoading(tier);
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout", { body: { tier } });
       if (error) throw error;
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (e: any) {
-      toast.error(e.message || "Error");
+      if (!data?.url) throw new Error("no url");
+      window.open(data.url, "_blank");
+    } catch {
+      toast.error(msg("تعذّر فتح صفحة الدفع، حاول مرة أخرى", "Impossible d'ouvrir le paiement, réessayez", "Couldn't open checkout, please try again"));
     } finally {
       setLoading(null);
     }
+  };
+
+  const handleRestore = async () => {
+    setLoading("restore");
+    const tier = await checkSubscription();
+    setLoading(null);
+    if (tier && tier !== "free") toast.success(msg("تم استعادة اشتراكك ✅", "Abonnement restauré ✅", "Subscription restored ✅"));
+    else toast.info(msg("لا يوجد اشتراك نشط على هذا الحساب", "Aucun abonnement actif", "No active subscription on this account"));
   };
 
   const handleManage = async () => {
@@ -132,9 +159,10 @@ const Pricing = () => {
     try {
       const { data, error } = await supabase.functions.invoke("customer-portal");
       if (error) throw error;
-      if (data?.url) window.open(data.url, "_blank");
-    } catch (e: any) {
-      toast.error(e.message || "Error");
+      if (!data?.url) throw new Error("no url");
+      window.open(data.url, "_blank");
+    } catch {
+      toast.error(msg("تعذّر فتح صفحة إدارة الاشتراك", "Impossible d'ouvrir la gestion de l'abonnement", "Couldn't open the billing portal"));
     } finally {
       setLoading(null);
     }
@@ -246,11 +274,19 @@ const Pricing = () => {
           })}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-8">
-          {lang === "ar"
-            ? "🔒 دفع آمن عبر Stripe • إلغاء في أي وقت • ضمان استرداد المال"
-            : "🔒 Secure payment via Stripe • Cancel anytime • Money-back guarantee"}
-        </p>
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Button variant="ghost" size="sm" className="gap-2" onClick={handleRestore} disabled={loading === "restore"}>
+            {loading === "restore" && <Loader2 className="h-4 w-4 animate-spin" />}
+            {msg("استعادة الاشتراك", "Restaurer l'achat", "Restore purchase")}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            {msg(
+              "🔒 دفع آمن ومشفّر • إلغاء في أي وقت • يعمل على كل أجهزتك",
+              "🔒 Paiement sécurisé • Annulation à tout moment • Sur tous vos appareils",
+              "🔒 Secure encrypted payment • Cancel anytime • Works on all your devices"
+            )}
+          </p>
+        </div>
       </main>
     </div>
   );

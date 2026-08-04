@@ -37,35 +37,49 @@ serve(async (req) => {
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
 
+    const setTier = async (tier: string) => {
+      await supabase.from("profiles").update({ subscription_tier: tier }).eq("user_id", user.id);
+    };
+
     if (customers.data.length === 0) {
+      await setTier("free");
       return new Response(JSON.stringify({ subscribed: false, tier: "free", subscription_end: null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
+    // "active" plus "trialing" both grant access; anything else falls back to free.
     const subs = await stripe.subscriptions.list({
       customer: customers.data[0].id,
-      status: "active",
-      limit: 1,
+      status: "all",
+      limit: 10,
     });
+    const live = subs.data.find((s) => s.status === "active" || s.status === "trialing");
 
-    if (subs.data.length === 0) {
-      await supabase.from("profiles").update({ subscription_tier: "free" }).eq("user_id", user.id);
+    if (!live) {
+      await setTier("free");
       return new Response(JSON.stringify({ subscribed: false, tier: "free", subscription_end: null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const sub = subs.data[0];
-    const productId = sub.items.data[0].price.product as string;
+    const item = live.items.data[0];
+    const productId = (typeof item.price.product === "string" ? item.price.product : item.price.product?.id) as string;
     const tier = PRODUCT_TO_TIER[productId] || "premium";
-    const subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
+    const periodEnd = (item as any)?.current_period_end ?? (live as any)?.current_period_end;
+    const subscriptionEnd = periodEnd ? new Date(periodEnd * 1000).toISOString() : null;
 
-    await supabase.from("profiles").update({ subscription_tier: tier }).eq("user_id", user.id);
+    await setTier(tier);
 
-    return new Response(JSON.stringify({ subscribed: true, tier, subscription_end: subscriptionEnd }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        subscribed: true,
+        tier,
+        subscription_end: subscriptionEnd,
+        cancel_at_period_end: live.cancel_at_period_end ?? false,
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
   } catch (error: any) {
     console.error("[check-subscription] error:", error?.message);
     return new Response(JSON.stringify({ error: "Unable to check subscription", subscribed: false, tier: "free" }), {
