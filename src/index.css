@@ -433,3 +433,34 @@
 }
 .animate-onb-shine { animation: onb-shine 2.4s ease-in-out infinite; }
 
+
+/* ================= Rewards & Lucky Wheel ================= */
+@keyframes rw-reveal {
+  0%   { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+  60%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.animate-rw-reveal { animation: rw-reveal 0.6s cubic-bezier(.2,.9,.25,1.2) both; }
+
+@keyframes rw-pop {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+.animate-rw-pop { animation: rw-pop 1.6s ease-in-out infinite; }
+
+@keyframes rw-confetti {
+  0%   { transform: translate3d(0,0,0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx), 120px, 0) rotate(var(--rot)); opacity: 0; }
+}
+.rw-confetti-piece { animation: rw-confetti 1.4s ease-out forwards; }
+
+@keyframes rw-led {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+.rw-led { animation: rw-led 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rw-reveal, .animate-rw-pop, .rw-confetti-piece, .rw-led { animation: none !important; }
+}

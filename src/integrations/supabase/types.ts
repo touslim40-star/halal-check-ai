@@ -298,6 +298,39 @@ export type Database = {
         }
         Relationships: []
       }
+      reward_claims: {
+        Row: {
+          claim_date: string
+          claim_key: string
+          created_at: string
+          id: string
+          kind: string
+          label: string | null
+          points_awarded: number
+          user_id: string
+        }
+        Insert: {
+          claim_date?: string
+          claim_key?: string
+          created_at?: string
+          id?: string
+          kind: string
+          label?: string | null
+          points_awarded?: number
+          user_id: string
+        }
+        Update: {
+          claim_date?: string
+          claim_key?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string | null
+          points_awarded?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       scan_history: {
         Row: {
           created_at: string | null
@@ -483,7 +516,15 @@ export type Database = {
         Args: { _platform: string; _product_name: string }
         Returns: Json
       }
+      claim_challenge: { Args: { _challenge_id: string }; Returns: Json }
+      claim_daily_checkin: { Args: never; Returns: Json }
+      claim_daily_spin: { Args: never; Returns: Json }
+      claim_quiz: { Args: { _quiz_id: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
+      grant_reward: {
+        Args: { _key: string; _kind: string; _label: string; _points: number }
+        Returns: Json
+      }
       increment_vote: {
         Args: { _product_id: string; _vote_col: string }
         Returns: undefined
