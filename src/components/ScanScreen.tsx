@@ -85,12 +85,25 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     scanner
       .start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 280, height: 180 } },
+        { fps: 15, qrbox: { width: 280, height: 180 } },
         (decodedText) => {
-          if (cancelled) return;
+          if (cancelled || !qrRunning.current) return;
+          const code = decodedText.trim();
+          // Require two consecutive identical reads → no misreads
+          if (lastCodeRef.current !== code) {
+            lastCodeRef.current = code;
+            hitsRef.current = 1;
+            return;
+          }
+          hitsRef.current += 1;
+          if (hitsRef.current < 2) return;
+          // Never re-fire the same product twice in a session
+          if (handledRef.current.has(code)) return;
+          handledRef.current.add(code);
           qrRunning.current = false;
+          setDetecting(true);
           if (navigator.vibrate) navigator.vibrate(80);
-          scanner.stop().then(() => onBarcode(decodedText)).catch(() => onBarcode(decodedText));
+          scanner.stop().then(() => onBarcode(code)).catch(() => onBarcode(code));
         },
         () => {},
       )
@@ -99,6 +112,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         console.error("Barcode start error", err);
         setError(l.permError);
       });
+
 
     return () => {
       cancelled = true;
