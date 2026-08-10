@@ -75,8 +75,125 @@ const halalBadge = (status: string) => {
   const s = status.toLowerCase();
   if (s.includes("حلال") || s.includes("halal")) return { label: "✅ حلال", bg: "bg-safe/15 text-safe border-safe/30" };
   if (s.includes("حرام") || s.includes("haram")) return { label: "❌ حرام", bg: "bg-harmful/15 text-harmful border-harmful/30" };
+  if (s.includes("غير معروف") || s.includes("unknown")) return { label: "❔ غير معروف", bg: "bg-muted text-muted-foreground border-border" };
   return { label: "⚠️ مشبوه", bg: "bg-suspicious/15 text-suspicious border-suspicious/30" };
 };
+
+const VERIF_TEXT = {
+  verified: {
+    ar: "🟢 معلومات متوافقة", fr: "🟢 Informations cohérentes", en: "🟢 Sources agree",
+  },
+  needs_check: {
+    ar: "🟡 يحتاج إلى تحقق", fr: "🟡 Vérification nécessaire", en: "🟡 Needs verification",
+  },
+  conflict: {
+    ar: "⚠️ لا تعتمد على النتيجة حتى يتم التحقق",
+    fr: "⚠️ Ne vous fiez pas au résultat avant vérification",
+    en: "⚠️ Do not rely on this result until verified",
+  },
+} as const;
+
+const VerificationPanel = ({
+  result,
+  lang,
+  onRecheck,
+  rechecking,
+}: {
+  result: AnalysisResult;
+  lang: "ar" | "fr" | "en";
+  onRecheck?: () => void;
+  rechecking?: boolean;
+}) => {
+  const v = result.verification;
+  const [open, setOpen] = useState(false);
+  if (!v) return null;
+
+  const tone =
+    v.status === "verified"
+      ? "bg-safe/10 border-safe/30 text-safe"
+      : v.status === "conflict"
+      ? "bg-harmful/10 border-harmful/30 text-harmful"
+      : "bg-suspicious/10 border-suspicious/30 text-suspicious";
+
+  const L = (ar: string, fr: string, en: string) => (lang === "ar" ? ar : lang === "fr" ? fr : en);
+
+  return (
+    <div className={`rounded-2xl border p-4 ${tone}`}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-bold text-sm">{VERIF_TEXT[v.status][lang]}</p>
+        {onRecheck && (
+          <button
+            onClick={onRecheck}
+            disabled={rechecking}
+            className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-full bg-background/70 text-foreground active:scale-95 transition disabled:opacity-60"
+          >
+            <RotateCcw className={`w-3.5 h-3.5 ${rechecking ? "animate-spin" : ""}`} />
+            {L("إعادة التحقق", "Re-vérifier", "Re-verify")}
+          </button>
+        )}
+      </div>
+
+      {!v.data_sufficient && (
+        <p className="text-sm mt-2 text-foreground/80">
+          {L(
+            "لا توجد معلومات كافية للتحقق من المنتج حالياً.",
+            "Informations insuffisantes pour vérifier ce produit.",
+            "Not enough information to verify this product right now.",
+          )}
+        </p>
+      )}
+
+      {v.conflicts.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {v.conflicts.map((c, i) => (
+            <li key={i} className="text-xs text-foreground/80">• {c}</li>
+          ))}
+        </ul>
+      )}
+
+      {v.missing.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {v.missing.map((m, i) => (
+            <li key={i} className="text-xs text-foreground/70">• {m}</li>
+          ))}
+        </ul>
+      )}
+
+      {v.image_advice && (
+        <p className="text-xs mt-2 text-foreground/80">📷 {v.image_advice}</p>
+      )}
+
+      {(result.confidence_factors?.length || result.sources?.length) && (
+        <>
+          <button onClick={() => setOpen(!open)} className="text-xs font-bold mt-3 underline underline-offset-2">
+            {open
+              ? L("إخفاء تفاصيل الثقة", "Masquer les détails", "Hide confidence details")
+              : L("لماذا هذه النسبة من الثقة؟", "Pourquoi ce niveau de confiance ?", "Why this confidence level?")}
+          </button>
+          {open && (
+            <div className="mt-2 space-y-1">
+              {result.confidence_factors?.map((f) => (
+                <div key={f.key} className="flex items-center justify-between text-xs text-foreground/80">
+                  <span>{f.label}</span>
+                  <span className={f.delta >= 0 ? "text-safe font-bold" : "text-harmful font-bold"}>
+                    {f.delta >= 0 ? "+" : ""}{f.delta}
+                  </span>
+                </div>
+              ))}
+              {result.sources?.map((s) => (
+                <div key={s.name} className="flex items-center justify-between text-xs text-foreground/60">
+                  <span>{s.name}</span>
+                  <span>{s.ok ? "✓" : `— ${s.note ?? ""}`}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
 
 const originLabel = (origin: string | undefined, t: (k: string) => string) => {
   if (!origin) return null;
