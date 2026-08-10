@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { X, ScanBarcode, Camera, ImagePlus, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { prepareImage } from "@/lib/imagePrep";
 
 type Mode = "barcode" | "photo";
 
@@ -22,6 +23,8 @@ const labels = {
     gallery: "المعرض",
     permError: "تعذّر الوصول إلى الكاميرا. تحقق من الأذونات.",
     detecting: "جاري التعرف…",
+    blurry: "الصورة غير واضحة. ثبّت الهاتف وقرّب على قائمة المكونات ثم أعد التصوير.",
+    tooDark: "الإضاءة ضعيفة. أضف إضاءة ثم أعد التصوير.",
   },
   fr: {
     barcode: "Code-barres",
@@ -32,6 +35,8 @@ const labels = {
     gallery: "Galerie",
     permError: "Accès caméra refusé. Vérifiez les permissions.",
     detecting: "Détection…",
+    blurry: "Photo floue. Stabilisez et rapprochez-vous des ingrédients.",
+    tooDark: "Éclairage insuffisant. Ajoutez de la lumière.",
   },
   en: {
     barcode: "Barcode",
@@ -42,6 +47,8 @@ const labels = {
     gallery: "Gallery",
     permError: "Camera access denied. Check permissions.",
     detecting: "Detecting…",
+    blurry: "Blurry photo. Hold steady and get closer to the ingredients.",
+    tooDark: "Too dark. Add more light and retake.",
   },
 };
 
@@ -55,6 +62,10 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
   // Barcode scanner refs
   const qrRef = useRef<Html5Qrcode | null>(null);
   const qrRunning = useRef(false);
+  const lastCodeRef = useRef<string>("");
+  const hitsRef = useRef(0);
+  const handledRef = useRef<Set<string>>(new Set());
+
 
   // Photo mode refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -85,12 +96,25 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     scanner
       .start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 280, height: 180 } },
+        { fps: 15, qrbox: { width: 280, height: 180 } },
         (decodedText) => {
-          if (cancelled) return;
+          if (cancelled || !qrRunning.current) return;
+          const code = decodedText.trim();
+          // Require two consecutive identical reads → no misreads
+          if (lastCodeRef.current !== code) {
+            lastCodeRef.current = code;
+            hitsRef.current = 1;
+            return;
+          }
+          hitsRef.current += 1;
+          if (hitsRef.current < 2) return;
+          // Never re-fire the same product twice in a session
+          if (handledRef.current.has(code)) return;
+          handledRef.current.add(code);
           qrRunning.current = false;
+          setDetecting(true);
           if (navigator.vibrate) navigator.vibrate(80);
-          scanner.stop().then(() => onBarcode(decodedText)).catch(() => onBarcode(decodedText));
+          scanner.stop().then(() => onBarcode(code)).catch(() => onBarcode(code));
         },
         () => {},
       )
@@ -99,6 +123,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         console.error("Barcode start error", err);
         setError(l.permError);
       });
+
 
     return () => {
       cancelled = true;
@@ -156,34 +181,46 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     onClose();
   };
 
-  const capturePhoto = useCallback(() => {
+  const capturePhoto = useCallback(async () => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
     setDetecting(true);
+    setError("");
     if (navigator.vibrate) navigator.vibrate(40);
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) { setDetecting(false); return; }
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-    canvas.toBlob((blob) => {
-      if (!blob) { setDetecting(false); return; }
+    try {
+      // Crop to the on-screen frame, auto-level, sharpen and downscale before sending
+      const prepared = await prepareImage(video, { crop: { x: 0.08, y: 0.22, w: 0.84, h: 0.5 } });
+      if (prepared.blurry || prepared.tooDark) {
+        setDetecting(false);
+        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        return;
+      }
+      const blob = await (await fetch(prepared.dataUrl)).blob();
       const file = new File([blob], `scan-${Date.now()}.jpg`, { type: "image/jpeg" });
-      stopAll().finally(() => onPhoto(file, dataUrl));
-    }, "image/jpeg", 0.9);
-  }, [onPhoto, stopAll]);
+      await stopAll();
+      onPhoto(file, prepared.dataUrl);
+    } catch {
+      setDetecting(false);
+      setError(l.blurry);
+    }
+  }, [onPhoto, stopAll, l.blurry, l.tooDark]);
 
-  const onGalleryPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onGalleryPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      stopAll().finally(() => onPhoto(file, reader.result as string));
-    };
-    reader.readAsDataURL(file);
+    setDetecting(true);
+    try {
+      const prepared = await prepareImage(file);
+      const blob = await (await fetch(prepared.dataUrl)).blob();
+      const prepFile = new File([blob], file.name, { type: "image/jpeg" });
+      await stopAll();
+      onPhoto(prepFile, prepared.dataUrl);
+    } catch {
+      setDetecting(false);
+      setError(l.blurry);
+    }
   };
+
 
   return (
     <div className="fixed inset-0 z-[60] bg-black text-white overflow-hidden">
