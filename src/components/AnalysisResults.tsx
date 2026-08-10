@@ -15,8 +15,25 @@ export interface Ingredient {
   reason?: string;
 }
 
+export interface VerificationInfo {
+  status: "verified" | "needs_check" | "conflict";
+  data_sufficient: boolean;
+  conflicts: string[];
+  missing: string[];
+  image_advice?: string;
+  ocr_quality?: string;
+}
+
+export interface ConfidenceFactor {
+  key: string;
+  label: string;
+  delta: number;
+}
+
 export interface AnalysisResult {
   product_name: string;
+  brand?: string;
+  barcode?: string | null;
   overall_score: number;
   halal_status: string;
   confidence?: number;
@@ -27,13 +44,20 @@ export interface AnalysisResult {
   marketing_notes?: string[];
   alternatives?: string[];
   health_warnings?: string[];
+  image_url?: string;
+  verification?: VerificationInfo;
+  confidence_factors?: ConfidenceFactor[];
+  sources?: { name: string; ok: boolean; note?: string; updated_at?: string }[];
 }
 
 interface AnalysisResultsProps {
   result: AnalysisResult;
   imagePreview: string;
   onReset: () => void;
+  onRecheck?: () => void;
+  rechecking?: boolean;
 }
+
 
 const scoreColor = (score: number) => {
   if (score >= 70) return "text-safe";
