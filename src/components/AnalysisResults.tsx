@@ -339,6 +339,11 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
         </div>
       </div>
 
+      {/* Verification engine output */}
+      <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
+
+
+
       {/* Harmful */}
       {result.harmful_ingredients.length > 0 && (
         <div className="animate-fade-up" style={{ animationDelay: "0.1s" }}>
