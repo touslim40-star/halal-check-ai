@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
@@ -18,6 +18,7 @@ import PremiumBanner from "@/components/PremiumBanner";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
 import { ScanLine } from "lucide-react";
 
@@ -227,7 +228,7 @@ const Index = () => {
         )}
         {appState === "analyzing" && <AnalyzingState />}
         {appState === "results" && result && (
-          <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} />
+          <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} onRecheck={handleRecheck} rechecking={rechecking} />
         )}
 
       </main>
