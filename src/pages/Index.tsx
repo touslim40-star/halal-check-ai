@@ -29,6 +29,8 @@ const Index = () => {
   const [appState, setAppState] = useState<AppState>("idle");
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [rechecking, setRechecking] = useState(false);
+  const lastInput = useRef<ScanInput | null>(null);
 
   const logScanAndReward = useCallback(async (analysis: AnalysisResult) => {
     try {
@@ -49,108 +51,97 @@ const Index = () => {
     }
   }, []);
 
-
-  const analyzeImage = useCallback(async (imageBase64: string) => {
+  /** Full pipeline: Scan → Understand → Analyze → Compare → Verify → Confidence → Result */
+  const runPipeline = useCallback(async (input: ScanInput, preview?: string) => {
+    lastInput.current = input;
+    setImagePreview(preview ?? "");
+    setResult(null);
     setAppState("analyzing");
 
-    try {
-      const { data, error } = await supabase.functions.invoke("analyze-product", {
-        body: { image_base64: imageBase64 },
-      });
+    const outcome = await runScan(input, lang);
 
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-
-      const analysis: AnalysisResult = {
-        product_name: data.product_name || "منتج غير معروف",
-        overall_score: data.overall_score ?? 0,
-        halal_status: data.halal_status || "مشبوه",
-        confidence: data.confidence,
-        summary: data.summary || "",
-        safe_ingredients: data.safe_ingredients || [],
-        harmful_ingredients: data.harmful_ingredients || [],
-        suspicious_ingredients: data.suspicious_ingredients || [],
-        marketing_notes: data.marketing_notes || [],
-        alternatives: data.alternatives || [],
-        health_warnings: data.health_warnings || [],
-      };
-
-      setResult(analysis);
-      setAppState("results");
-
-      if (analysis.harmful_ingredients.length > 0 && navigator.vibrate) {
-        navigator.vibrate([100, 50, 100]);
-      }
-
-      toast.success(t("analysisComplete"));
-      logScanAndReward(analysis);
-    } catch (err: any) {
-      console.error("Analysis error:", err);
-      toast.error(t("errorAnalysis"));
+    if (!outcome.ok) {
+      toast.error(outcome.message, { description: outcome.hint });
       setAppState("idle");
+      return;
     }
-  }, [t, logScanAndReward]);
 
-  const analyzeText = useCallback(async (ingredients_text: string, product_name: string) => {
-    setImagePreview("");
-    setAppState("analyzing");
-    try {
-      const { data, error } = await supabase.functions.invoke("analyze-product", {
-        body: { ingredients_text, product_name },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      const analysis: AnalysisResult = {
-        product_name: data.product_name || product_name || "منتج",
-        overall_score: data.overall_score ?? 0,
-        halal_status: data.halal_status || "مشبوه",
-        confidence: data.confidence,
-        summary: data.summary || "",
-        safe_ingredients: data.safe_ingredients || [],
-        harmful_ingredients: data.harmful_ingredients || [],
-        suspicious_ingredients: data.suspicious_ingredients || [],
-        marketing_notes: data.marketing_notes || [],
-        alternatives: data.alternatives || [],
-        health_warnings: data.health_warnings || [],
-      };
-      setResult(analysis);
-      setAppState("results");
-      if (analysis.harmful_ingredients.length > 0 && navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    const analysis = outcome.result;
+    setResult(analysis);
+    if (!preview && analysis.image_url) setImagePreview(analysis.image_url);
+    setAppState("results");
+
+    if (analysis.harmful_ingredients?.length && navigator.vibrate) navigator.vibrate([100, 50, 100]);
+
+    if (analysis.verification?.status === "conflict") {
+      toast.warning(
+        lang === "ar" ? "معلومات متعارضة — تحقق قبل الاعتماد على النتيجة"
+        : lang === "fr" ? "Informations contradictoires — vérifiez avant de vous fier au résultat"
+        : "Conflicting information — verify before relying on this result",
+      );
+    } else if (analysis.verification?.data_sufficient === false) {
+      toast.info(
+        lang === "ar" ? "لا توجد معلومات كافية للتحقق الكامل"
+        : lang === "fr" ? "Informations insuffisantes pour une vérification complète"
+        : "Not enough information for a full verification",
+      );
+    } else {
       toast.success(t("analysisComplete"));
-      logScanAndReward(analysis);
-    } catch (err: any) {
-      console.error("Text analysis error:", err);
-      toast.error(t("errorAnalysis"));
-      setAppState("idle");
     }
-  }, [t, logScanAndReward]);
 
-  const handleImageSelected = useCallback(async (_file: File, preview: string) => {
-    setImagePreview(preview);
-    await analyzeImage(preview);
-  }, [analyzeImage]);
+    logScanAndReward(analysis);
+  }, [lang, t, logScanAndReward]);
 
-  const handleBarcodeScan = useCallback((barcode: string) => {
-    setAppState("idle");
-    toast.info(`Barcode: ${barcode}`);
-  }, []);
+  const handleRecheck = useCallback(async () => {
+    if (!lastInput.current) return;
+    setRechecking(true);
+    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang);
+    setRechecking(false);
+    if (!outcome.ok) {
+      toast.error(outcome.message, { description: outcome.hint });
+      return;
+    }
+    setResult(outcome.result);
+    toast.success(
+      lang === "ar" ? "تمت إعادة التحقق" : lang === "fr" ? "Vérification refaite" : "Re-verified",
+    );
+  }, [lang]);
 
+  const analyzeText = useCallback(
+    (ingredients_text: string, product_name: string) => runPipeline({ ingredients_text, product_name }),
+    [runPipeline],
+  );
+
+  const handleImageSelected = useCallback(
+    (_file: File, preview: string) => runPipeline({ image_base64: preview }, preview),
+    [runPipeline],
+  );
+
+  const handleBarcodeScan = useCallback(
+    (barcode: string) => runPipeline({ barcode }),
+    [runPipeline],
+  );
 
   const handleReset = useCallback(() => {
     setAppState("idle");
     setImagePreview("");
     setResult(null);
+    lastInput.current = null;
   }, []);
 
   const handleSearchResult = useCallback((product: any) => {
     if (product.analysis_cache) {
       setResult(product.analysis_cache as AnalysisResult);
       setImagePreview(product.image_url || "");
+      lastInput.current = product.barcode ? { barcode: product.barcode } : null;
       setAppState("results");
+    } else if (product.barcode) {
+      runPipeline({ barcode: product.barcode, product_name: product.name });
     } else {
       toast.info(t("errorAnalysis"));
     }
-  }, [t]);
+  }, [t, runPipeline]);
+
 
   const seoTitle = lang === "ar" ? "HalalCheck AI - فحص المنتجات الحلال بالذكاء الاصطناعي" :
                    lang === "fr" ? "HalalCheck AI - Vérification halal par IA" :
