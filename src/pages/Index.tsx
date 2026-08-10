@@ -61,7 +61,7 @@ const Index = () => {
 
     const outcome = await runScan(input, lang);
 
-    if (!outcome.ok) {
+    if (outcome.ok !== true) {
       toast.error(outcome.message, { description: outcome.hint });
       setAppState("idle");
       return;
@@ -98,7 +98,7 @@ const Index = () => {
     setRechecking(true);
     const outcome = await runScan({ ...lastInput.current, recheck: true }, lang);
     setRechecking(false);
-    if (!outcome.ok) {
+    if (outcome.ok !== true) {
       toast.error(outcome.message, { description: outcome.hint });
       return;
     }
