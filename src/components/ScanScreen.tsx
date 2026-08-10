@@ -55,6 +55,10 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
   // Barcode scanner refs
   const qrRef = useRef<Html5Qrcode | null>(null);
   const qrRunning = useRef(false);
+  const lastCodeRef = useRef<string>("");
+  const hitsRef = useRef(0);
+  const handledRef = useRef<Set<string>>(new Set());
+
 
   // Photo mode refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
