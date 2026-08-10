@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { X, ScanBarcode, Camera, ImagePlus, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { prepareImage } from "@/lib/imagePrep";
 
 type Mode = "barcode" | "photo";
 
@@ -22,6 +23,8 @@ const labels = {
     gallery: "المعرض",
     permError: "تعذّر الوصول إلى الكاميرا. تحقق من الأذونات.",
     detecting: "جاري التعرف…",
+    blurry: "الصورة غير واضحة. ثبّت الهاتف وقرّب على قائمة المكونات ثم أعد التصوير.",
+    tooDark: "الإضاءة ضعيفة. أضف إضاءة ثم أعد التصوير.",
   },
   fr: {
     barcode: "Code-barres",
@@ -32,6 +35,8 @@ const labels = {
     gallery: "Galerie",
     permError: "Accès caméra refusé. Vérifiez les permissions.",
     detecting: "Détection…",
+    blurry: "Photo floue. Stabilisez et rapprochez-vous des ingrédients.",
+    tooDark: "Éclairage insuffisant. Ajoutez de la lumière.",
   },
   en: {
     barcode: "Barcode",
@@ -42,6 +47,8 @@ const labels = {
     gallery: "Gallery",
     permError: "Camera access denied. Check permissions.",
     detecting: "Detecting…",
+    blurry: "Blurry photo. Hold steady and get closer to the ingredients.",
+    tooDark: "Too dark. Add more light and retake.",
   },
 };
 
