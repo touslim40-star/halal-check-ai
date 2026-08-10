@@ -1,0 +1,105 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { AnalysisResult } from "@/components/AnalysisResults";
+
+export type Lang = "ar" | "fr" | "en";
+
+export interface ScanInput {
+  barcode?: string;
+  image_base64?: string;
+  ingredients_text?: string;
+  product_name?: string;
+  recheck?: boolean;
+}
+
+export type ScanOutcome =
+  | { ok: true; result: AnalysisResult }
+  | { ok: false; code: string; message: string; hint?: string };
+
+const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>> = {
+  no_input: {
+    ar: { message: "لا يوجد ما يمكن تحليله.", hint: "امسح باركود أو صوّر قائمة المكونات." },
+    fr: { message: "Rien à analyser.", hint: "Scannez un code-barres ou photographiez les ingrédients." },
+    en: { message: "Nothing to analyze.", hint: "Scan a barcode or photograph the ingredients." },
+  },
+  product_not_found: {
+    ar: { message: "المنتج غير موجود في قواعد البيانات.", hint: "صوّر قائمة المكونات لنحلّلها مباشرة." },
+    fr: { message: "Produit introuvable dans les bases de données.", hint: "Photographiez la liste des ingrédients." },
+    en: { message: "Product not found in the databases.", hint: "Photograph the ingredients list instead." },
+  },
+  image_too_large: {
+    ar: { message: "الصورة كبيرة جدًا.", hint: "أعد التصوير بجودة أقل أو قرّب على المكونات فقط." },
+    fr: { message: "Image trop volumineuse.", hint: "Reprenez la photo en cadrant les ingrédients." },
+    en: { message: "Image too large.", hint: "Retake it framing only the ingredients." },
+  },
+  text_too_long: {
+    ar: { message: "النص طويل جدًا.", hint: "أرسل قائمة المكونات فقط." },
+    fr: { message: "Texte trop long.", hint: "Envoyez uniquement la liste des ingrédients." },
+    en: { message: "Text too long.", hint: "Send only the ingredients list." },
+  },
+  image_unreadable: {
+    ar: { message: "الصورة غير واضحة.", hint: "ثبّت الهاتف، أضف إضاءة، وقرّب على قائمة المكونات." },
+    fr: { message: "Photo illisible.", hint: "Stabilisez, éclairez et rapprochez-vous des ingrédients." },
+    en: { message: "The photo is unreadable.", hint: "Hold steady, add light, and get closer to the ingredients." },
+  },
+  offline: {
+    ar: { message: "لا يوجد اتصال بالإنترنت.", hint: "تحقق من الشبكة ثم اضغط إعادة التحقق." },
+    fr: { message: "Pas de connexion Internet.", hint: "Vérifiez le réseau puis relancez la vérification." },
+    en: { message: "No internet connection.", hint: "Check your network then tap re-verify." },
+  },
+  rate_limited: {
+    ar: { message: "عدد الطلبات كبير حاليًا.", hint: "أعد المحاولة بعد قليل." },
+    fr: { message: "Trop de requêtes.", hint: "Réessayez dans un instant." },
+    en: { message: "Too many requests.", hint: "Try again shortly." },
+  },
+  credits_exhausted: {
+    ar: { message: "رصيد التحليل انتهى.", hint: "يرجى إضافة رصيد للاستمرار." },
+    fr: { message: "Crédits d'analyse épuisés.", hint: "Ajoutez des crédits pour continuer." },
+    en: { message: "Analysis credits exhausted.", hint: "Add credits to continue." },
+  },
+  unauthorized: {
+    ar: { message: "يجب تسجيل الدخول لإجراء الفحص.", hint: "أنشئ حسابًا مجانيًا في ثوانٍ." },
+    fr: { message: "Connexion requise pour analyser.", hint: "Créez un compte gratuit en quelques secondes." },
+    en: { message: "Sign in required to scan.", hint: "Create a free account in seconds." },
+  },
+  ai_failed: {
+    ar: { message: "تعذّر إكمال التحليل.", hint: "اضغط إعادة التحقق." },
+    fr: { message: "Analyse non aboutie.", hint: "Appuyez sur re-vérifier." },
+    en: { message: "The analysis did not complete.", hint: "Tap re-verify." },
+  },
+};
+
+export function scanErrorText(code: string, lang: Lang) {
+  const entry = MESSAGES[code] || MESSAGES.ai_failed;
+  return entry[lang] || entry.ar;
+}
+
+/**
+ * Runs the full pipeline: Camera/Barcode → Multi-source lookup → AI + OCR →
+ * Verification → Confidence → Result. Source gathering happens in parallel server-side.
+ */
+export async function runScan(input: ScanInput, lang: Lang): Promise<ScanOutcome> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return { ok: false, code: "offline", ...scanErrorText("offline", lang) };
+  }
+
+  const { data, error } = await supabase.functions.invoke("scan-verify", { body: input });
+
+  if (error) {
+    let code = "ai_failed";
+    const ctx: any = (error as any).context;
+    try {
+      const body = ctx && typeof ctx.json === "function" ? await ctx.json() : null;
+      if (body?.error_code) code = body.error_code;
+      else if (ctx?.status === 401) code = "unauthorized";
+    } catch {
+      if (ctx?.status === 401) code = "unauthorized";
+    }
+    return { ok: false, code, ...scanErrorText(code, lang) };
+  }
+
+  if (data?.error_code) {
+    return { ok: false, code: data.error_code, ...scanErrorText(data.error_code, lang) };
+  }
+
+  return { ok: true, result: data as AnalysisResult };
+}
