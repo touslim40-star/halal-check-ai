@@ -266,7 +266,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
   );
 };
 
-const AnalysisResults = ({ result, imagePreview, onReset }: AnalysisResultsProps) => {
+const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking }: AnalysisResultsProps) => {
   const { t, lang } = useLanguage();
   const [isSpeaking, setIsSpeaking] = useState(false);
   const halal = halalBadge(result.halal_status);
