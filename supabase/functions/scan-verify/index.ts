@@ -331,7 +331,7 @@ serve(async (req) => {
     // cache freshly resolved products (non-blocking best effort)
     if (barcode && !found.some((s) => s.name === "local_db") && ingredientsFound) {
       try {
-        await admin.from("products").upsert(
+        await admin.from("products").insert(
           {
             barcode,
             name: result.product_name,
@@ -341,7 +341,6 @@ serve(async (req) => {
             analysis_cache: result,
             updated_at: new Date().toISOString(),
           },
-          { onConflict: "barcode" },
         );
       } catch (e) {
         console.error("cache upsert failed", (e as Error).message);
