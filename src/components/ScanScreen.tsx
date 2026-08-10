@@ -174,34 +174,46 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     onClose();
   };
 
-  const capturePhoto = useCallback(() => {
+  const capturePhoto = useCallback(async () => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
     setDetecting(true);
+    setError("");
     if (navigator.vibrate) navigator.vibrate(40);
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) { setDetecting(false); return; }
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-    canvas.toBlob((blob) => {
-      if (!blob) { setDetecting(false); return; }
+    try {
+      // Crop to the on-screen frame, auto-level, sharpen and downscale before sending
+      const prepared = await prepareImage(video, { crop: { x: 0.08, y: 0.22, w: 0.84, h: 0.5 } });
+      if (prepared.blurry || prepared.tooDark) {
+        setDetecting(false);
+        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        return;
+      }
+      const blob = await (await fetch(prepared.dataUrl)).blob();
       const file = new File([blob], `scan-${Date.now()}.jpg`, { type: "image/jpeg" });
-      stopAll().finally(() => onPhoto(file, dataUrl));
-    }, "image/jpeg", 0.9);
-  }, [onPhoto, stopAll]);
+      await stopAll();
+      onPhoto(file, prepared.dataUrl);
+    } catch {
+      setDetecting(false);
+      setError(l.blurry);
+    }
+  }, [onPhoto, stopAll, l.blurry, l.tooDark]);
 
-  const onGalleryPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onGalleryPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      stopAll().finally(() => onPhoto(file, reader.result as string));
-    };
-    reader.readAsDataURL(file);
+    setDetecting(true);
+    try {
+      const prepared = await prepareImage(file);
+      const blob = await (await fetch(prepared.dataUrl)).blob();
+      const prepFile = new File([blob], file.name, { type: "image/jpeg" });
+      await stopAll();
+      onPhoto(prepFile, prepared.dataUrl);
+    } catch {
+      setDetecting(false);
+      setError(l.blurry);
+    }
   };
+
 
   return (
     <div className="fixed inset-0 z-[60] bg-black text-white overflow-hidden">
