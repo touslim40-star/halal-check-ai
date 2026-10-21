@@ -1,0 +1,2 @@
+# Architecture rules
+- Locate ingredient photo highlights with lazy, browser-only OCR on the exact uploaded image; never infer coordinates or reclassify analysis verdicts, so overlays remain evidence-based and server analysis stays unchanged.
