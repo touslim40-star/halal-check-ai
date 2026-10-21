@@ -30,7 +30,8 @@ export function matchIngredientHighlights(items: PhotoIngredient[], words: OcrWo
   if (width <= 0 || height <= 0) return [];
   const highlights: IngredientHighlight[] = [];
   for (const item of items) {
-    const aliases = [item.ingredient.e_number, item.ingredient.name].filter((x): x is string => Boolean(x)).map(normalize).filter(Boolean);
+    const parentheticalNames = Array.from(item.ingredient.name.matchAll(/\(([^)]+)\)/g), (match) => match[1]);
+    const aliases = [item.ingredient.e_number, item.ingredient.name, ...parentheticalNames].filter((x): x is string => Boolean(x)).map(normalize).filter(Boolean);
     const used = new Set<string>();
     for (let start = 0; start < words.length; start++) {
       let text = "";

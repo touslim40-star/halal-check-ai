@@ -25,4 +25,8 @@ describe("photo ingredient matching", () => {
   it("does not join words on separate lines", () => {
     expect(matchIngredientHighlights(items, [word("Vitamin", 10), word("C", 10, 60)], 200, 100)).toEqual([]);
   });
+  it("locates original label names included in translated ingredient names", () => {
+    const translated: PhotoIngredient[] = [{ id: 1, kind: "safe", ingredient: { name: "فيتامين سي (Vitamin C)", description: "" } }];
+    expect(matchIngredientHighlights(translated, [word("Vitamin", 10), word("C", 35)], 200, 100)).toHaveLength(1);
+  });
 });

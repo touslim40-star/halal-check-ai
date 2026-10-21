@@ -84,7 +84,7 @@ export default function IngredientPhotoHighlights({ image, result }: { image: st
         {visible && highlights.map((highlight, index) => {
           const tone = tones[highlight.kind];
           return (
-            <Button key={`${highlight.id}-${index}`} variant="ghost" className={`absolute min-w-0 min-h-0 h-auto rounded-sm p-0 border-2 hover:${tone.fill} ${tone.border} ${tone.fill} ${selected === highlight.id ? "ring-2 ring-ring z-10" : ""}`}
+            <Button key={`${highlight.id}-${index}`} variant="ghost" className={`absolute min-w-0 min-h-0 h-auto rounded-sm p-0 border-2 hover:bg-accent/30 ${tone.border} ${tone.fill} ${selected === highlight.id ? "ring-2 ring-ring z-10" : ""}`}
               style={{ left: `${highlight.box.x}%`, top: `${highlight.box.y}%`, width: `${highlight.box.width}%`, height: `${highlight.box.height}%` }}
               aria-label={`${highlight.ingredient.name}: ${t(tone.key)}`} title={`${highlight.ingredient.name}: ${t(tone.key)}`} aria-pressed={selected === highlight.id} onClick={() => setSelected(highlight.id)}>
               <span className={`absolute -top-3 left-0 px-1 rounded-sm bg-background ${tone.text} text-xs font-bold leading-4 border ${tone.border}`}>{highlight.id}</span>
