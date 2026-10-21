@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
 import AdBanner from "./AdBanner";
+import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
 
 export interface Ingredient {
   name: string;
@@ -341,8 +342,9 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
 
       {/* Verification engine output */}
       <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
-
-
+      {imagePreview.startsWith("data:image/") && (
+        <IngredientPhotoHighlights image={imagePreview} result={result} />
+      )}
 
       {/* Harmful */}
       {result.harmful_ingredients.length > 0 && (
