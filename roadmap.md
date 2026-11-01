@@ -6,3 +6,9 @@
 - [ ] Strengthen evidence checks so incomplete or conflicting scans cannot appear verified.
 - [ ] Add subscriber-only PDF export of the full scan report.
 - [ ] Test report rules, export, and relevant security fixes.
+
+# Uploaded AdMob and Google Play requirements
+- [ ] Confirm native Android setup versus keeping the current web app; AdMob and Google Play purchases must not be simulated in the browser.
+- [ ] Confirm whether QR generation requirements apply to HalalCheck AI, and verify banner/App Open formats and Google Play product IDs before production integration.
+- [ ] Integrate consent-aware ads and server-verified Google Play subscriptions after platform and service configuration are confirmed.
+- [ ] Review flagged leaderboard/vote access rules without silently removing legitimate community access.
