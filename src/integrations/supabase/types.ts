@@ -521,6 +521,14 @@ export type Database = {
       claim_daily_spin: { Args: never; Returns: Json }
       claim_quiz: { Args: { _quiz_id: string }; Returns: Json }
       generate_referral_code: { Args: never; Returns: string }
+      get_public_leaderboard: {
+        Args: never
+        Returns: {
+          level: number
+          points: number
+          rank: number
+        }[]
+      }
       grant_reward: {
         Args: { _key: string; _kind: string; _label: string; _points: number }
         Returns: Json
