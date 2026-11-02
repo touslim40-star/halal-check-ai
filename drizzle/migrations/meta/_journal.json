@@ -8,6 +8,13 @@
       "when": 1793516444533,
       "tag": "0000_private_points_votes_public_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793654369071,
+      "tag": "0001_verified_subscription_and_scan_quota",
+      "breakpoints": true
     }
   ]
 }

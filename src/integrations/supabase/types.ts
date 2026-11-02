@@ -520,6 +520,10 @@ export type Database = {
       claim_daily_checkin: { Args: never; Returns: Json }
       claim_daily_spin: { Args: never; Returns: Json }
       claim_quiz: { Args: { _quiz_id: string }; Returns: Json }
+      consume_scan: {
+        Args: { _limit?: number; _user_id: string }
+        Returns: Json
+      }
       generate_referral_code: { Args: never; Returns: string }
       get_public_leaderboard: {
         Args: never
@@ -531,6 +535,15 @@ export type Database = {
       }
       grant_reward: {
         Args: { _key: string; _kind: string; _label: string; _points: number }
+        Returns: Json
+      }
+      grant_subscription_bonus: {
+        Args: {
+          _points: number
+          _subscription_id: string
+          _tier: string
+          _user_id: string
+        }
         Returns: Json
       }
       increment_vote: {
