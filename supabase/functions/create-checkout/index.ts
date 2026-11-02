@@ -7,6 +7,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const SUB_PATH = encodeURI("/الاشتراك");
 const PRICE_IDS: Record<string, string> = {
   premium: "price_1TitvJA98FQggGVoYT8S6PAa",
   vip: "price_1TitvlA98FQggGVoViixZcSM",
@@ -42,7 +43,7 @@ serve(async (req) => {
       if (active.data.length > 0) {
         const portal = await stripe.billingPortal.sessions.create({
           customer: customerId,
-          return_url: `${req.headers.get("origin")}/الاشتراك`,
+          return_url: `${req.headers.get("origin")}${SUB_PATH}`,
         });
         return new Response(JSON.stringify({ url: portal.url, already_subscribed: true }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -59,8 +60,8 @@ serve(async (req) => {
       client_reference_id: user.id,
       subscription_data: { metadata: { supabase_user_id: user.id } },
       allow_promotion_codes: true,
-      success_url: `${req.headers.get("origin")}/الاشتراك?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${req.headers.get("origin")}/الاشتراك?canceled=true`,
+      success_url: `${req.headers.get("origin")}${SUB_PATH}?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${req.headers.get("origin")}${SUB_PATH}?canceled=true`,
     });
 
     return new Response(JSON.stringify({ url: session.url }), {
