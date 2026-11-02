@@ -12,3 +12,10 @@
 - [ ] Confirm whether QR generation requirements apply to HalalCheck AI, and verify banner/App Open formats and Google Play product IDs before production integration.
 - [ ] Integrate consent-aware ads and server-verified Google Play subscriptions after platform and service configuration are confirmed.
 - [ ] Review flagged leaderboard/vote access rules without silently removing legitimate community access.
+# Uploaded specs (Nov 2026) — awaiting priority choice
+- [ ] Subscriptions: verified payments, Premium/VIP plans (doc asks $9.99/yr & $29.99/yr vs current $1/mo)
+- [ ] Points synced with subscription, no double rewards
+- [ ] Ingredient Intelligence Lab + product transparency profile
+- [ ] Product change alerts for favorites
+- [ ] Ingredient supply map / digital proof QR protocol / causal engine
+- [ ] Mission engine & human skills network (outside halal-scan scope)
