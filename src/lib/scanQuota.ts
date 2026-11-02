@@ -35,23 +35,4 @@ export async function checkScanQuota(): Promise<{ allowed: boolean; remaining: n
   return { allowed: remaining > 0, remaining, tier };
 }
 
-/**
- * Increments today's scan count for the current user.
- */
-export async function recordScan(): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
-  const today = new Date().toISOString().slice(0, 10);
-  const { data: existing } = await supabase
-    .from("scan_limits")
-    .select("id, count")
-    .eq("user_id", user.id)
-    .eq("scan_date", today)
-    .maybeSingle();
-
-  if (existing) {
-    await supabase.from("scan_limits").update({ count: existing.count + 1 }).eq("id", existing.id);
-  } else {
-    await supabase.from("scan_limits").insert({ user_id: user.id, scan_date: today, count: 1 });
-  }
-}
+// Scans are counted on the server when a scan runs; the browser cannot change the count.
