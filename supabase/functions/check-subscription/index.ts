@@ -71,12 +71,19 @@ serve(async (req) => {
 
     await setTier(tier);
 
+    // One-time bonus points per paid subscription; the database rejects repeats.
+    const BONUS: Record<string, number> = { premium: 100, vip: 300 };
+    const { data: bonus } = await supabase.rpc("grant_subscription_bonus", {
+      _user_id: user.id, _subscription_id: live.id, _points: BONUS[tier] ?? 100, _tier: tier,
+    });
+
     return new Response(
       JSON.stringify({
         subscribed: true,
         tier,
         subscription_end: subscriptionEnd,
         cancel_at_period_end: live.cancel_at_period_end ?? false,
+        bonus_points: (bonus as any)?.awarded ? (bonus as any).points : 0,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

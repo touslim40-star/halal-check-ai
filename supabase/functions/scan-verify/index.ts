@@ -149,6 +149,13 @@ serve(async (req) => {
       { auth: { persistSession: false } },
     );
 
+    // ---- DAILY QUOTA (server-enforced; Premium/VIP unlimited) ----
+    if (!recheck) {
+      const { data: quota, error: qErr } = await admin.rpc("consume_scan", { _user_id: userData.user.id, _limit: 5 });
+      if (qErr) return fail("service_unavailable", 500);
+      if (!(quota as any)?.allowed) return fail("quota_exceeded", 429);
+    }
+
     // ---- PARALLEL SOURCE GATHERING ----
     const sources: Src[] = barcode ? await Promise.all([dbLookup(admin, barcode), offLookup(barcode)]) : [];
     const found = sources.filter((s) => s.ok);
