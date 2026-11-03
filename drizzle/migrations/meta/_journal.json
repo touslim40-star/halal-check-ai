@@ -15,6 +15,13 @@
       "when": 1793654369071,
       "tag": "0001_verified_subscription_and_scan_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793732662870,
+      "tag": "0002_verify_reward_claims",
+      "breakpoints": true
     }
   ]
 }
