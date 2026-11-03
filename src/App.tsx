@@ -1,3 +1,4 @@
+import HalalGuides from "./pages/HalalGuides";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -66,6 +67,8 @@ const App = () => (
                 <Route path="/المضافات-الغذائية" element={<IngredientsList />} />
                 <Route path="/دليل-المضافات" element={<IngredientsList />} />
                 <Route path="/قائمة-E-numbers" element={<IngredientsList />} />
+                <Route path="/halal-guides" element={<HalalGuides />} />
+                <Route path="/halal-guides/:slug" element={<HalalGuides />} />
                 <Route path="/:slug" element={<IngredientPage />} />
                 
                 {/* Blog */}
