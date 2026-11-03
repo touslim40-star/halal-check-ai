@@ -48,4 +48,6 @@
   <url><loc>https://halal-check-insight.lovable.app/%D8%B3%D9%8A%D8%A7%D8%B3%D8%A9-%D8%A7%D9%84%D8%AE%D8%B5%D9%88%D8%B5%D9%8A%D8%A9</loc><priority>0.4</priority></url>
   <url><loc>https://halal-check-insight.lovable.app/%D8%B4%D8%B1%D9%88%D8%B7-%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85</loc><priority>0.4</priority></url>
   <url><loc>https://halal-check-insight.lovable.app/%D8%A5%D8%AE%D9%84%D8%A7%D8%A1-%D8%A7%D9%84%D9%85%D8%B3%D8%A4%D9%88%D9%84%D9%8A%D8%A9</loc><priority>0.4</priority></url>
+  <url><loc>https://halal-check-insight.lovable.app/halal-guides</loc><priority>0.7</priority></url>
+  <url><loc>https://halal-check-insight.lovable.app/halal-guides/raising-canes</loc><priority>0.7</priority></url>
 </urlset>
