@@ -109,7 +109,7 @@ const Blog = () => {
                 <h2 className="font-bold text-sm text-foreground line-clamp-2">{article.title[lang]}</h2>
                 <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{article.excerpt[lang]}</p>
                 <div className="flex items-center gap-1 mt-2 text-primary text-xs font-medium">
-                  {lang === "ar" ? "اقرأ المزيد" : lang === "fr" ? "Lire la suite" : "Read more"} <ArrowRight className="w-3 h-3" />
+                  {lang === "ar" ? "اقرأ المزيد" : lang === "fr" ? "Lire la suite" : "Read more"}<span className="sr-only">: {article.title[lang]}</span> <ArrowRight className="w-3 h-3" />
                 </div>
               </div>
             </div>

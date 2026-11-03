@@ -32,7 +32,7 @@ const AppHeader = () => {
             <Shield className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-base font-bold leading-tight text-foreground">{t("appName")}</h1>
+            <span className="block text-base font-bold leading-tight text-foreground">{t("appName")}</span>
             <p className="text-[11px] text-muted-foreground leading-none">{t("appSubtitle")}</p>
           </div>
         </div>
@@ -44,6 +44,7 @@ const AppHeader = () => {
           {/* Language selector */}
           <div className="relative" ref={menuRef}>
             <button
+              aria-label="Change language / تغيير اللغة"
               onClick={() => setShowLangMenu(!showLangMenu)}
               className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
               title={t("language")}
@@ -67,6 +68,7 @@ const AppHeader = () => {
 
           {/* Theme toggle */}
           <button
+            aria-label="Toggle dark mode / الوضع الداكن"
             onClick={toggleTheme}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
             title={theme === "dark" ? t("lightMode") : t("darkMode")}
