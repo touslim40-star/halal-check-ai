@@ -60,7 +60,7 @@ const Education = () => {
       <AppHeader />
       <main className="container max-w-lg pb-8 pt-6 space-y-6">
         <div className="text-center">
-          <h2 className="text-xl font-bold text-foreground">{t("educationTitle")}</h2>
+          <h1 className="text-xl font-bold text-foreground">{t("educationTitle")}</h1>
           <p className="text-sm text-muted-foreground mt-1">{t("educationDesc")}</p>
         </div>
 
