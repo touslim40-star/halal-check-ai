@@ -12,6 +12,9 @@ const PRODUCT_TO_TIER: Record<string, string> = {
   prod_UiKaQ4hr7Xv0EQ: "vip",
 };
 
+const ALLOWED_ORIGINS = ["https://halal-check-insight.lovable.app", "https://id-preview--53553298-748d-4d24-bd3c-bcdeca61de7e.lovable.app", "http://localhost:8080"];
+const safeOrigin = (o: string | null) => (o && ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0]);
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -33,6 +36,7 @@ serve(async (req) => {
     if (userErr) throw new Error(userErr.message);
     const user = userData.user;
     if (!user?.email) throw new Error("Not authenticated");
+    if (!user.email_confirmed_at) throw new Error("Email not verified");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });

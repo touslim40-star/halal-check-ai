@@ -35,7 +35,18 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Public endpoint — no user auth required.
+    // Subscribers only: verify the signed-in user and their server-side tier.
+    const json = (b: unknown, s: number) =>
+      new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const token = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+    const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
+      auth: { persistSession: false },
+    });
+    const { data: u } = await admin.auth.getUser(token);
+    if (!u?.user) return json({ error: "Unauthorized" }, 401);
+    const { data: prof } = await admin.from("profiles").select("subscription_tier").eq("user_id", u.user.id).maybeSingle();
+    if (!["premium", "vip"].includes(prof?.subscription_tier ?? "free")) return json({ error: "premium_required" }, 403);
+
 
 
     const { messages } = await req.json();

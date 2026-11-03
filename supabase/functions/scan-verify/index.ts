@@ -150,7 +150,8 @@ serve(async (req) => {
     );
 
     // ---- DAILY QUOTA (server-enforced; Premium/VIP unlimited) ----
-    if (!recheck) {
+    {
+      // Rechecks also count: the request flag is client-controlled.
       const { data: quota, error: qErr } = await admin.rpc("consume_scan", { _user_id: userData.user.id, _limit: 5 });
       if (qErr) return fail("service_unavailable", 500);
       if (!(quota as any)?.allowed) return fail("quota_exceeded", 429);

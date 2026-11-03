@@ -97,17 +97,20 @@ const MohammedAI = () => {
 
     try {
       const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-mohammed-ai`;
+      const { data: { session } } = await supabase.auth.getSession();
       const resp = await fetch(CHAT_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${session?.access_token ?? ""}`,
         },
         body: JSON.stringify({
           messages: next.filter((_, i) => !(i === 0 && messages[0].role === "assistant")).map(m => ({ role: m.role, content: m.content })),
         }),
       });
 
+      if (resp.status === 401 || resp.status === 403) { toast.error("هذه الميزة للمشتركين المسجلين فقط"); setLoading(false); return; }
       if (resp.status === 429) { toast.error("تم تجاوز حد الطلبات، حاول بعد قليل"); setLoading(false); return; }
       if (resp.status === 402) { toast.error("يرجى إضافة رصيد للاستمرار"); setLoading(false); return; }
       if (!resp.ok || !resp.body) throw new Error("stream failed");
