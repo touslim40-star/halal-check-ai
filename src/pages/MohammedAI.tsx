@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
