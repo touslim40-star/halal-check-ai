@@ -13,6 +13,9 @@ const PRICE_IDS: Record<string, string> = {
   vip: "price_1TitvlA98FQggGVoViixZcSM",
 };
 
+const ALLOWED_ORIGINS = ["https://halal-check-insight.lovable.app", "https://id-preview--53553298-748d-4d24-bd3c-bcdeca61de7e.lovable.app", "http://localhost:8080"];
+const safeOrigin = (o: string | null) => (o && ALLOWED_ORIGINS.includes(o) ? o : ALLOWED_ORIGINS[0]);
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -31,6 +34,7 @@ serve(async (req) => {
     const { data } = await supabaseClient.auth.getUser(token);
     const user = data.user;
     if (!user?.email) throw new Error("User not authenticated");
+    if (!user.email_confirmed_at) throw new Error("Email not verified");
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
@@ -43,7 +47,7 @@ serve(async (req) => {
       if (active.data.length > 0) {
         const portal = await stripe.billingPortal.sessions.create({
           customer: customerId,
-          return_url: `${req.headers.get("origin")}${SUB_PATH}`,
+          return_url: `${safeOrigin(req.headers.get("origin"))}${SUB_PATH}`,
         });
         return new Response(JSON.stringify({ url: portal.url, already_subscribed: true }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -60,8 +64,8 @@ serve(async (req) => {
       client_reference_id: user.id,
       subscription_data: { metadata: { supabase_user_id: user.id } },
       allow_promotion_codes: true,
-      success_url: `${req.headers.get("origin")}${SUB_PATH}?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${req.headers.get("origin")}${SUB_PATH}?canceled=true`,
+      success_url: `${safeOrigin(req.headers.get("origin"))}${SUB_PATH}?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${safeOrigin(req.headers.get("origin"))}${SUB_PATH}?canceled=true`,
     });
 
     return new Response(JSON.stringify({ url: session.url }), {

@@ -71,7 +71,6 @@ const DailyRewards = () => {
     { id: "scan3", reward: 30, title: isAr ? "افحص 3 منتجات اليوم" : isFr ? "Scannez 3 produits" : "Scan 3 products today", to: "/" },
     { id: "community", reward: 50, title: isAr ? "أضف منتجاً للمجتمع" : isFr ? "Ajoutez un produit" : "Add a community product", to: "/المجتمع" },
     { id: "share", reward: 40, title: isAr ? "شارك التطبيق مع صديق" : isFr ? "Partagez l'app" : "Share the app", to: null },
-    { id: "learn", reward: 25, title: isAr ? "تعلم 5 مكونات جديدة" : isFr ? "Apprenez 5 ingrédients" : "Learn 5 ingredients", to: "/المكونات" },
   ];
 
   const QUIZ = (isAr
@@ -221,10 +220,10 @@ const DailyRewards = () => {
     }, SPIN_MS + 120);
   };
 
-  const runClaim = async (rpc: "claim_challenge" | "claim_quiz", arg: string, emoji: string, label: string) => {
+  const runClaim = async (rpc: "claim_challenge" | "claim_quiz", arg: string, emoji: string, label: string, answerIdx?: number) => {
     if (!user || busy) return;
     setBusy(arg);
-    const args = rpc === "claim_challenge" ? { _challenge_id: arg } : { _quiz_id: arg };
+    const args = rpc === "claim_challenge" ? { _challenge_id: arg } : { _quiz_id: arg, _answer: answerIdx };
     const { data, error } = await supabase.rpc(rpc as any, args as any);
     setBusy(null);
     const res = data as any;
@@ -241,7 +240,7 @@ const DailyRewards = () => {
       setQuizIdx((v) => (v + 1) % QUIZ.length);
       return;
     }
-    runClaim("claim_quiz", q.id, "🎓", T.correct).then(() => setQuizIdx((v) => (v + 1) % QUIZ.length));
+    runClaim("claim_quiz", q.id, "🎓", T.correct, i).then(() => setQuizIdx((v) => (v + 1) % QUIZ.length));
   };
 
   const rank = Math.max(1, Math.floor(points / 100) + 1);

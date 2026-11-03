@@ -519,7 +519,7 @@ export type Database = {
       claim_challenge: { Args: { _challenge_id: string }; Returns: Json }
       claim_daily_checkin: { Args: never; Returns: Json }
       claim_daily_spin: { Args: never; Returns: Json }
-      claim_quiz: { Args: { _quiz_id: string }; Returns: Json }
+      claim_quiz: { Args: { _answer: number; _quiz_id: string }; Returns: Json }
       consume_scan: {
         Args: { _limit?: number; _user_id: string }
         Returns: Json
