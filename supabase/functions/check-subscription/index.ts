@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
+import { findCustomerForUser } from "../_shared/stripeCustomer.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
@@ -39,13 +40,13 @@ serve(async (req) => {
     if (!user.email_confirmed_at) throw new Error("Email not verified");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    const customerId = await findCustomerForUser(stripe, user.id, user.email);
 
     const setTier = async (tier: string) => {
       await supabase.from("profiles").update({ subscription_tier: tier }).eq("user_id", user.id);
     };
 
-    if (customers.data.length === 0) {
+    if (!customerId) {
       await setTier("free");
       return new Response(JSON.stringify({ subscribed: false, tier: "free", subscription_end: null }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -54,7 +55,7 @@ serve(async (req) => {
 
     // "active" plus "trialing" both grant access; anything else falls back to free.
     const subs = await stripe.subscriptions.list({
-      customer: customers.data[0].id,
+      customer: customerId,
       status: "all",
       limit: 10,
     });
