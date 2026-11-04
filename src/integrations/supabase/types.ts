@@ -331,6 +331,42 @@ export type Database = {
         }
         Relationships: []
       }
+      scan_certificates: {
+        Row: {
+          created_at: string
+          halal_status: string | null
+          id: string
+          overall_score: number | null
+          product_name: string
+          scan_id: string
+          scanned_at: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          halal_status?: string | null
+          id?: string
+          overall_score?: number | null
+          product_name: string
+          scan_id: string
+          scanned_at: string
+          token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          halal_status?: string | null
+          id?: string
+          overall_score?: number | null
+          product_name?: string
+          scan_id?: string
+          scanned_at?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       scan_history: {
         Row: {
           created_at: string | null
@@ -549,6 +585,17 @@ export type Database = {
       increment_vote: {
         Args: { _product_id: string; _vote_col: string }
         Returns: undefined
+      }
+      issue_scan_certificate: { Args: { _scan_id: string }; Returns: string }
+      verify_scan_certificate: {
+        Args: { _token: string }
+        Returns: {
+          halal_status: string
+          issued_at: string
+          overall_score: number
+          product_name: string
+          scanned_at: string
+        }[]
       }
     }
     Enums: {
