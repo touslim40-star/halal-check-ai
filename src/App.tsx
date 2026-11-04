@@ -69,6 +69,7 @@ const App = () => (
                 <Route path="/قائمة-E-numbers" element={<IngredientsList />} />
                 <Route path="/halal-guides" element={<HalalGuides />} />
                 <Route path="/halal-guides/:slug" element={<HalalGuides />} />
+                <Route path="/verify/:token" element={<VerifyCertificate />} />
                 <Route path="/:slug" element={<IngredientPage />} />
                 
                 {/* Blog */}
