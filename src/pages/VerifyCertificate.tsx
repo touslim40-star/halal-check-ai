@@ -23,7 +23,7 @@ const VerifyCertificate = () => {
   }, [token]);
 
   const color = (s?: string | null) =>
-    s?.includes("حلال") || s === "halal" ? "text-halal" : s?.includes("حرام") || s === "haram" ? "text-haram" : "text-suspicious";
+    s?.includes("حلال") || s === "halal" ? "text-safe" : s?.includes("حرام") || s === "haram" ? "text-harmful" : "text-suspicious";
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" dir={ar ? "rtl" : "ltr"}>
@@ -32,7 +32,7 @@ const VerifyCertificate = () => {
         <CardContent className="pt-6 text-center space-y-3">
           {loading ? <Loader2 className="h-8 w-8 animate-spin mx-auto" /> : cert ? (
             <>
-              <ShieldCheck className="h-12 w-12 mx-auto text-halal" />
+              <ShieldCheck className="h-12 w-12 mx-auto text-safe" />
               <h1 className="text-xl font-bold">{ar ? "شهادة فحص صحيحة" : "Valid scan certificate"}</h1>
               <p className="text-lg font-medium">{cert.product_name}</p>
               {cert.halal_status && <p className={`text-2xl font-bold ${color(cert.halal_status)}`}>{cert.halal_status}</p>}
@@ -46,7 +46,7 @@ const VerifyCertificate = () => {
             </>
           ) : (
             <>
-              <ShieldAlert className="h-12 w-12 mx-auto text-haram" />
+              <ShieldAlert className="h-12 w-12 mx-auto text-harmful" />
               <h1 className="text-xl font-bold">{ar ? "شهادة غير موجودة" : "Certificate not found"}</h1>
               <p className="text-sm text-muted-foreground">{ar ? "قد يكون الرمز مزيّفًا أو غير صحيح." : "This code may be fake or invalid."}</p>
             </>

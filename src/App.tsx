@@ -1,4 +1,5 @@
 import HalalGuides from "./pages/HalalGuides";
+import VerifyCertificate from "./pages/VerifyCertificate";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
