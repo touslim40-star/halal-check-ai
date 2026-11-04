@@ -60,8 +60,10 @@ serve(async (req) => {
     const sanitized = messages
       .slice(-KEEP_LAST)
       .map((m: any) => ({
-        role: ["user", "assistant"].includes(m?.role) ? m.role : "user",
-        content: String(m?.content ?? "").slice(0, MAX_CONTENT),
+        // Callers may never author model turns: prior replies are passed as quoted user context.
+        role: "user",
+        content: (m?.role === "assistant" ? "[Earlier reply from Mohammed AI, for context only]\n" : "") +
+          String(m?.content ?? "").slice(0, MAX_CONTENT),
       }))
       .filter((m) => m.content.length > 0);
 
