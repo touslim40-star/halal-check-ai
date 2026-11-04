@@ -123,7 +123,9 @@ const Account = () => {
         .from("avatars")
         .upload(path, file, { upsert: true, contentType: file.type });
       if (upErr) throw upErr;
+      const prev = profile?.avatar_url;
       await updateProfile({ avatar_url: `storage:${path}` });
+      if (prev?.startsWith("storage:")) await supabase.storage.from("avatars").remove([prev.slice(8)]);
       toast.success(tr("saved"));
     } catch {
       toast.error(tr("failed"));
@@ -136,7 +138,9 @@ const Account = () => {
   const removeAvatar = async () => {
     setBusy("avatar");
     try {
+      const prev = profile?.avatar_url;
       await updateProfile({ avatar_url: null });
+      if (prev?.startsWith("storage:")) await supabase.storage.from("avatars").remove([prev.slice(8)]);
     } catch {
       toast.error(tr("failed"));
     } finally {

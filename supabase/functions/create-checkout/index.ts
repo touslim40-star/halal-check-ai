@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
+import { findCustomerForUser } from "../_shared/stripeCustomer.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
@@ -37,8 +38,7 @@ serve(async (req) => {
     if (!user.email_confirmed_at) throw new Error("Email not verified");
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    const customerId = customers.data[0]?.id;
+    let customerId = await findCustomerForUser(stripe, user.id, user.email);
 
     // Guard against duplicate subscriptions: if an active sub already exists, send the
     // user to the billing portal instead of creating a second paid subscription.
@@ -56,9 +56,13 @@ serve(async (req) => {
       }
     }
 
+    if (!customerId) {
+      const created = await stripe.customers.create({ email: user.email, metadata: { supabase_user_id: user.id } });
+      customerId = created.id;
+    }
+
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      customer_email: customerId ? undefined : user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "subscription",
       client_reference_id: user.id,
