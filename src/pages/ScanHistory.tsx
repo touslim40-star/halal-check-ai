@@ -11,6 +11,7 @@ import { History, Heart, Trash2, FileDown, Crown, Loader2, CheckCircle2 } from "
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import jsPDF from "jspdf";
+import CertificateQR from "@/components/CertificateQR";
 
 const ScanHistory = () => {
   const { lang } = useLanguage();
@@ -174,6 +175,7 @@ const ScanHistory = () => {
                     {new Date(item.created_at).toLocaleDateString(lang === "ar" ? "ar" : "en")}
                   </div>
                 </div>
+                {tab === "history" && <CertificateQR scanId={item.id} productName={item.product_name} lang={lang} />}
                 <Button
                   variant="ghost"
                   size="icon"

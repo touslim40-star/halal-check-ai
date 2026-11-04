@@ -17,5 +17,6 @@
 - [ ] Points synced with subscription, no double rewards
 - [ ] Ingredient Intelligence Lab + product transparency profile
 - [ ] Product change alerts for favorites
-- [ ] Ingredient supply map / digital proof QR protocol / causal engine
+- [x] Digital proof QR certificate for scans
+- [ ] Ingredient supply map / causal engine
 - [ ] Mission engine & human skills network (outside halal-scan scope)
