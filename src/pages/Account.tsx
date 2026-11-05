@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { COLLECTION_LABELS, PRESET_AVATARS } from "@/lib/avatars";
 import { Language, languageNames } from "@/i18n/translations";
 import {
-  Camera, Check, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
+  BarChart3, Camera, Check, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 

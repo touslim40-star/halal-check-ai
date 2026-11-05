@@ -29,6 +29,7 @@ import Auth from "./pages/Auth";
 import Pricing from "./pages/Pricing";
 import Gamification from "./pages/Gamification";
 import ScanHistory from "./pages/ScanHistory";
+import Reports from "./pages/Reports";
 import Community from "./pages/Community";
 import MohammedAI from "./pages/MohammedAI";
 import IslamicServices from "./pages/IslamicServices";
@@ -99,6 +100,8 @@ const App = () => (
                 <Route path="/الاشتراك" element={<Pricing />} />
                 <Route path="/النقاط" element={<Gamification />} />
                 <Route path="/سجل-الفحص" element={<ScanHistory />} />
+                <Route path="/التقارير" element={<Reports />} />
+                <Route path="/reports" element={<Reports />} />
                 <Route path="/المفضلة" element={<ScanHistory />} />
                 <Route path="/المجتمع" element={<Community />} />
                 <Route path="/محمد-ai" element={<MohammedAI />} />
