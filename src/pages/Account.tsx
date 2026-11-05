@@ -355,6 +355,21 @@ const Account = () => {
           </CardContent>
         </Card>
 
+        {/* Reports shortcut */}
+        <button
+          onClick={() => navigate("/التقارير")}
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-start transition-colors hover:bg-secondary/60"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <BarChart3 className="h-5 w-5 text-primary" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-foreground">{tr("reports")}</span>
+            <span className="block text-xs text-muted-foreground">{tr("reportsDesc")}</span>
+          </span>
+          <span className="text-muted-foreground">←</span>
+        </button>
+
         {/* Subscription */}
         <Card className="mb-4">
           <CardHeader className="pb-3">
