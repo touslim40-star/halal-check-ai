@@ -49,6 +49,12 @@ const L = {
   notImage: { ar: "الملف يجب أن يكون صورة", fr: "Le fichier doit être une image", en: "File must be an image" },
   failed: { ar: "تعذّر إتمام العملية، حاول مجدداً", fr: "Échec de l'opération, réessayez", en: "Action failed, please try again" },
   referral: { ar: "كود الدعوة", fr: "Code de parrainage", en: "Referral code" },
+  reports: { ar: "تقاريري", fr: "Mes rapports", en: "My reports" },
+  reportsDesc: {
+    ar: "كل فحوصاتك ونقاطك في مكان واحد",
+    fr: "Toutes vos analyses et points au même endroit",
+    en: "All your scans and points in one place",
+  },
 };
 
 const Account = () => {
