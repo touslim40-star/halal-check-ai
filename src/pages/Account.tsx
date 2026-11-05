@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { COLLECTION_LABELS, PRESET_AVATARS } from "@/lib/avatars";
 import { Language, languageNames } from "@/i18n/translations";
 import {
-  Camera, Check, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
+  BarChart3, Camera, Check, ChevronLeft, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +49,12 @@ const L = {
   notImage: { ar: "الملف يجب أن يكون صورة", fr: "Le fichier doit être une image", en: "File must be an image" },
   failed: { ar: "تعذّر إتمام العملية، حاول مجدداً", fr: "Échec de l'opération, réessayez", en: "Action failed, please try again" },
   referral: { ar: "كود الدعوة", fr: "Code de parrainage", en: "Referral code" },
+  reports: { ar: "تقاريري", fr: "Mes rapports", en: "My reports" },
+  reportsDesc: {
+    ar: "كل فحوصاتك ونقاطك في مكان واحد",
+    fr: "Toutes vos analyses et points au même endroit",
+    en: "All your scans and points in one place",
+  },
 };
 
 const Account = () => {
@@ -348,6 +354,21 @@ const Account = () => {
             </Button>
           </CardContent>
         </Card>
+
+        {/* Reports shortcut */}
+        <button
+          onClick={() => navigate("/التقارير")}
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-start transition-colors hover:bg-secondary/60"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <BarChart3 className="h-5 w-5 text-primary" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-foreground">{tr("reports")}</span>
+            <span className="block text-xs text-muted-foreground">{tr("reportsDesc")}</span>
+          </span>
+          <ChevronLeft className="h-5 w-5 shrink-0 text-muted-foreground rtl:rotate-0 ltr:rotate-180" />
+        </button>
 
         {/* Subscription */}
         <Card className="mb-4">
