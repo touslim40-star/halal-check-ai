@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { COLLECTION_LABELS, PRESET_AVATARS } from "@/lib/avatars";
 import { Language, languageNames } from "@/i18n/translations";
 import {
-  BarChart3, Camera, Check, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
+  BarChart3, Camera, Check, ChevronLeft, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -367,7 +367,7 @@ const Account = () => {
             <span className="block text-sm font-semibold text-foreground">{tr("reports")}</span>
             <span className="block text-xs text-muted-foreground">{tr("reportsDesc")}</span>
           </span>
-          <span className="text-muted-foreground">←</span>
+          <ChevronLeft className="h-5 w-5 shrink-0 text-muted-foreground rtl:rotate-0 ltr:rotate-180" />
         </button>
 
         {/* Subscription */}
