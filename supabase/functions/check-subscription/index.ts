@@ -39,6 +39,15 @@ serve(async (req) => {
     if (!user?.email) throw new Error("Not authenticated");
     if (!user.email_confirmed_at) throw new Error("Email not verified");
 
+    // Owner-granted complimentary VIP accounts (verified email required above).
+    const COMPLIMENTARY = ["toumoh94@gmail.com", "touslim40@gmail.com", "tounassi40@gmail.com", "toumoh15@gmail.com"];
+    if (COMPLIMENTARY.includes(user.email.toLowerCase())) {
+      await supabase.from("profiles").update({ subscription_tier: "vip" }).eq("user_id", user.id);
+      return new Response(JSON.stringify({ subscribed: true, tier: "vip", subscription_end: null, complimentary: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customerId = await findCustomerForUser(stripe, user.id, user.email);
 
