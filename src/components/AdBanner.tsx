@@ -21,9 +21,6 @@ const AdBanner = ({ slot = "auto", className = "", size = "medium" }: AdBannerPr
   const adRef = useRef<HTMLDivElement>(null);
   const pushed = useRef(false);
 
-  // Premium gate: no ads for premium/vip subscribers
-  if (isPremium) return null;
-
   const sizeStyles: Record<string, { minHeight: string }> = {
     small: { minHeight: "60px" },
     medium: { minHeight: "100px" },
@@ -31,14 +28,17 @@ const AdBanner = ({ slot = "auto", className = "", size = "medium" }: AdBannerPr
   };
 
   useEffect(() => {
-    if (pushed.current) return;
+    if (isPremium || pushed.current) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
       pushed.current = true;
     } catch {
       // AdSense not loaded yet
     }
-  }, []);
+  }, [isPremium]);
+
+  // Premium gate: no ads for premium/vip subscribers (after all hooks)
+  if (isPremium) return null;
 
   return (
     <div ref={adRef} className={`flex items-center justify-center ${className}`} style={sizeStyles[size]}>
