@@ -582,10 +582,6 @@ export type Database = {
         }
         Returns: Json
       }
-      increment_vote: {
-        Args: { _product_id: string; _vote_col: string }
-        Returns: undefined
-      }
       issue_scan_certificate: { Args: { _scan_id: string }; Returns: string }
       verify_scan_certificate: {
         Args: { _token: string }
