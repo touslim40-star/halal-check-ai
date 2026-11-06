@@ -25,11 +25,14 @@ const AppHeader = () => {
   const languages: Language[] = ["ar", "fr", "en"];
 
   return (
-    <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-md border-b">
+    <header className="sticky top-0 z-50 bg-card/70 backdrop-blur-xl border-b border-border/60 shadow-sm">
       <div className="container flex items-center justify-between py-3">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-            <Shield className="w-5 h-5 text-primary-foreground" />
+        <div className="flex items-center gap-2.5">
+          <div className="relative w-10 h-10">
+            <div className="absolute inset-0 rounded-xl bg-primary/40 blur-md" />
+            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-emerald-600 shadow-lg shadow-primary/30 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-primary-foreground" />
+            </div>
           </div>
           <div>
             <span className="block text-base font-bold leading-tight text-foreground">{t("appName")}</span>

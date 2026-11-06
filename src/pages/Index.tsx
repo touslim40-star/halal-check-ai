@@ -173,18 +173,29 @@ const Index = () => {
             {/* Big primary CTA — opens full-screen scanner (Google Lens style) */}
             <button
               onClick={() => setAppState("scan-barcode")}
-              className="group relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-emerald-600 text-primary-foreground p-6 shadow-xl active:scale-[0.98] transition"
+              className="group relative w-full overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-primary via-emerald-600 to-primary text-primary-foreground p-6 shadow-2xl shadow-primary/30 active:scale-[0.98] transition-all duration-300 hover:shadow-primary/50"
             >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.25),transparent_60%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.3),transparent_60%)]" />
+              {/* Animated scanline sweep */}
+              <div className="absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-white/25 to-transparent blur-sm animate-scanline pointer-events-none" />
+              {/* Shine sweep on hover */}
+              <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-150%] group-hover:translate-x-[350%] transition-transform duration-1000 pointer-events-none" />
               <div className="relative flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center">
-                  <ScanLine className="w-8 h-8" />
+                <div className="relative w-16 h-16">
+                  <div className="absolute inset-0 rounded-2xl bg-white/30 blur-md animate-pulse-soft" />
+                  <div className="relative w-16 h-16 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center">
+                    <ScanLine className="w-8 h-8" />
+                  </div>
                 </div>
                 <div className="text-start flex-1">
-                  <div className="text-xl font-extrabold">SCAN NOW</div>
-                  <div className="text-sm opacity-90">باركود · صورة · فوري</div>
+                  <div className="text-2xl font-black tracking-wide drop-shadow-sm">
+                    {lang === "ar" ? "افحص الآن" : lang === "fr" ? "SCANNER" : "SCAN NOW"}
+                  </div>
+                  <div className="text-sm opacity-90 font-medium">
+                    {lang === "ar" ? "باركود · صورة · نتيجة فورية" : lang === "fr" ? "Code-barres · Photo · Instantané" : "Barcode · Photo · Instant"}
+                  </div>
                 </div>
-                <div className="w-12 h-12 rounded-full bg-white text-primary font-black text-2xl flex items-center justify-center shadow-lg group-active:scale-90 transition">›</div>
+                <div className="w-12 h-12 rounded-full bg-white text-primary font-black text-2xl flex items-center justify-center shadow-lg group-active:scale-90 group-hover:scale-110 transition-transform">›</div>
               </div>
             </button>
 
