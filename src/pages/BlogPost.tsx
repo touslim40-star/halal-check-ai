@@ -79,7 +79,7 @@ const BlogPost = () => {
     publisher: {
       "@type": "Organization",
       name: "HalalCheck AI",
-      logo: { "@type": "ImageObject", url: "https://halal-check-insight.lovable.app/favicon.svg" },
+      logo: { "@type": "ImageObject", url: "https://halal-check-insight.lovable.app/icons/icon-512.png" },
     },
     mainEntityOfPage: url,
     inLanguage: lang,
