@@ -14,11 +14,13 @@ const CookieConsent = () => {
 
   const accept = () => {
     localStorage.setItem("halalcheck-cookies", "accepted");
+    window.dispatchEvent(new Event("halalcheck-consent-change"));
     setShow(false);
   };
 
   const decline = () => {
     localStorage.setItem("halalcheck-cookies", "declined");
+    window.dispatchEvent(new Event("halalcheck-consent-change"));
     setShow(false);
   };
 
