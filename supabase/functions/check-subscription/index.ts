@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { findCustomerForUser } from "../_shared/stripeCustomer.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { isComplimentaryAccount } from "./complimentary.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,8 +41,7 @@ serve(async (req) => {
     if (!user.email_confirmed_at) throw new Error("Email not verified");
 
     // Owner-granted complimentary VIP accounts (verified email required above).
-    const COMPLIMENTARY = ["toumoh94@gmail.com", "touslim40@gmail.com", "tounassi40@gmail.com", "toumoh15@gmail.com"];
-    if (COMPLIMENTARY.includes(user.email.toLowerCase())) {
+    if (isComplimentaryAccount(user.email)) {
       await supabase.from("profiles").update({ subscription_tier: "vip" }).eq("user_id", user.id);
       return new Response(JSON.stringify({ subscribed: true, tier: "vip", subscription_end: null, complimentary: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
