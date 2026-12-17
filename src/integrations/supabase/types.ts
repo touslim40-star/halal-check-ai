@@ -27,6 +27,7 @@ export type Database = {
           requirement_type: string
           requirement_value: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -67,6 +68,7 @@ export type Database = {
           suspicious_votes: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           brand?: string | null
@@ -103,6 +105,7 @@ export type Database = {
           user_id: string
           vote: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -137,6 +140,7 @@ export type Database = {
           result_data: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           halal_status?: string | null
@@ -168,6 +172,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -203,6 +208,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           analysis_cache?: Json | null
           barcode: string
@@ -243,6 +249,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           country?: string | null
@@ -280,6 +287,7 @@ export type Database = {
           referrer_id: string
           rewarded: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -309,6 +317,7 @@ export type Database = {
           points_awarded: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claim_date?: string
           claim_key?: string
@@ -343,6 +352,7 @@ export type Database = {
           token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           halal_status?: string | null
@@ -378,6 +388,7 @@ export type Database = {
           result_data: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           halal_status?: string | null
@@ -408,6 +419,7 @@ export type Database = {
           scan_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           created_at?: string
@@ -433,6 +445,7 @@ export type Database = {
           product_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -458,6 +471,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           earned_at?: string | null
@@ -493,6 +507,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -529,6 +544,7 @@ export type Database = {
           display_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           country?: string | null
@@ -547,22 +563,28 @@ export type Database = {
       }
     }
     Functions: {
-      award_referral_if_eligible: { Args: never; Returns: Json }
+      award_referral_if_eligible: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       award_share_points: {
         Args: { _platform: string; _product_name: string }
         Returns: Json
       }
       claim_challenge: { Args: { _challenge_id: string }; Returns: Json }
-      claim_daily_checkin: { Args: never; Returns: Json }
-      claim_daily_spin: { Args: never; Returns: Json }
+      claim_daily_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
+      claim_daily_spin: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_quiz: { Args: { _answer: number; _quiz_id: string }; Returns: Json }
       consume_scan: {
         Args: { _limit?: number; _user_id: string }
         Returns: Json
       }
-      generate_referral_code: { Args: never; Returns: string }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_public_leaderboard: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           level: number
           points: number
