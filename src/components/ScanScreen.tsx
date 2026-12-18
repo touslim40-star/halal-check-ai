@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { X, ScanBarcode, Camera, ImagePlus, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { prepareImage } from "@/lib/imagePrep";
+import { prepareImage, cameraFrameCrop } from "@/lib/imagePrep";
 
 type Mode = "barcode" | "photo";
 
@@ -15,6 +15,8 @@ interface ScanScreenProps {
 
 const labels = {
   ar: {
+    torch: "الكشاف",
+    close: "إغلاق",
     barcode: "باركود",
     photo: "صورة",
     hintBarcode: "ضع الباركود داخل الإطار",
@@ -27,6 +29,8 @@ const labels = {
     tooDark: "الإضاءة ضعيفة. أضف إضاءة ثم أعد التصوير.",
   },
   fr: {
+    torch: "Lampe",
+    close: "Fermer",
     barcode: "Code-barres",
     photo: "Photo",
     hintBarcode: "Placez le code-barres dans le cadre",
@@ -39,6 +43,8 @@ const labels = {
     tooDark: "Éclairage insuffisant. Ajoutez de la lumière.",
   },
   en: {
+    torch: "Flashlight",
+    close: "Close",
     barcode: "Barcode",
     photo: "Photo",
     hintBarcode: "Place the barcode inside the frame",
@@ -58,6 +64,12 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
   const [mode, setMode] = useState<Mode>(initialMode);
   const [error, setError] = useState("");
   const [detecting, setDetecting] = useState(false);
+
+  const [cameraReady, setCameraReady] = useState(false);
+  const [torchAvailable, setTorchAvailable] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const busyRef = useRef(false);
 
   // Barcode scanner refs
   const qrRef = useRef<Html5Qrcode | null>(null);
@@ -118,8 +130,12 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         },
         () => {},
       )
-      .then(() => { qrRunning.current = true; })
+      .then(() => {
+        if (cancelled) { scanner.stop().catch(() => {}); return; }
+        qrRunning.current = true;
+      })
       .catch((err) => {
+        if (cancelled) return;
         console.error("Barcode start error", err);
         setError(l.permError);
       });
@@ -137,12 +153,15 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
   // Start photo mode (live <video> stream)
   useEffect(() => {
     if (mode !== "photo") return;
+    setCameraReady(false);
+    setTorchAvailable(false);
+    setTorchOn(false);
     let cancelled = false;
     setError("");
     (async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false,
         });
         if (cancelled) {
@@ -150,11 +169,14 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
           return;
         }
         streamRef.current = stream;
+        const capabilities = stream.getVideoTracks()[0]?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+        setTorchAvailable(capabilities?.torch === true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           await videoRef.current.play().catch(() => {});
         }
       } catch (e) {
+        if (cancelled) return;
         console.error("Camera error", e);
         setError(l.permError);
       }
@@ -171,8 +193,10 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
   useEffect(() => () => { stopAll(); }, [stopAll]);
 
   const switchMode = async (next: Mode) => {
-    if (next === mode) return;
+    if (next === mode || busyRef.current) return;
     await stopAll();
+    setCameraReady(false);
+    setDetecting(false);
     setMode(next);
   };
 
@@ -183,13 +207,17 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
 
   const capturePhoto = useCallback(async () => {
     const video = videoRef.current;
-    if (!video || !video.videoWidth) return;
+    const frame = frameRef.current;
+    if (!video || !frame || !cameraReady || !video.videoWidth || busyRef.current) return;
+    busyRef.current = true;
     setDetecting(true);
     setError("");
     if (navigator.vibrate) navigator.vibrate(40);
     try {
       // Crop to the on-screen frame, auto-level, sharpen and downscale before sending
-      const prepared = await prepareImage(video, { crop: { x: 0.08, y: 0.22, w: 0.84, h: 0.5 } });
+      const crop = cameraFrameCrop({ width: video.videoWidth, height: video.videoHeight },
+        video.getBoundingClientRect(), frame.getBoundingClientRect());
+      const prepared = await prepareImage(video, { crop });
       if (prepared.blurry || prepared.tooDark) {
         setDetecting(false);
         setError(prepared.tooDark ? l.tooDark : l.blurry);
@@ -202,12 +230,17 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     } catch {
       setDetecting(false);
       setError(l.blurry);
+    } finally {
+      busyRef.current = false;
     }
-  }, [onPhoto, stopAll, l.blurry, l.tooDark]);
+  }, [onPhoto, stopAll, cameraReady, l.blurry, l.tooDark]);
 
   const onGalleryPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = "";
+    if (!file || busyRef.current) return;
+    busyRef.current = true;
+    setError("");
     setDetecting(true);
     try {
       const prepared = await prepareImage(file);
@@ -218,12 +251,22 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     } catch {
       setDetecting(false);
       setError(l.blurry);
+    } finally {
+      busyRef.current = false;
     }
   };
 
+  const toggleTorch = async () => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track) return;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !torchOn } as MediaTrackConstraintSet] });
+      setTorchOn(!torchOn);
+    } catch { setTorchAvailable(false); }
+  };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black text-white overflow-hidden">
+    <div className="fixed inset-0 z-[70] bg-black text-white overflow-hidden">
       {/* Camera surface */}
       <div className="absolute inset-0">
         {mode === "barcode" ? (
@@ -233,6 +276,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
             ref={videoRef}
             playsInline
             muted
+            onLoadedData={() => setCameraReady(true)}
             className="w-full h-full object-cover"
           />
         )}
@@ -240,12 +284,13 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
 
       {/* Dim overlay with cut-out frame */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-black/55" />
         <div
+          ref={frameRef}
+          data-testid="camera-frame"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-3xl"
           style={{
             width: "min(82vw, 360px)",
-            height: mode === "barcode" ? "200px" : "320px",
+            height: mode === "barcode" ? "min(200px, 32vh)" : "min(320px, 40vh)",
             boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)",
           }}
         >
@@ -273,7 +318,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         <button
           onClick={handleClose}
           className="w-11 h-11 rounded-full bg-white/15 backdrop-blur flex items-center justify-center active:scale-95 transition"
-          aria-label="close"
+          aria-label={l.close}
         >
           <X className="w-5 h-5" />
         </button>
@@ -304,7 +349,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       </div>
 
       {/* Hint text */}
-      <div className="absolute left-0 right-0 z-10 text-center px-6" style={{ top: "calc(50% - 170px)" }}>
+      <div className="absolute left-0 right-0 z-10 text-center px-6" style={{ top: "max(85px, calc(50% - min(160px, 20vh) - 48px))" }}>
         <p className="inline-block text-sm font-semibold bg-black/55 backdrop-blur px-4 py-2 rounded-full">
           {detecting ? l.detecting : (mode === "barcode" ? l.hintBarcode : l.hintPhoto)}
         </p>
@@ -313,13 +358,14 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       {/* Bottom controls */}
       <div className="absolute bottom-0 inset-x-0 z-10 pb-[max(env(safe-area-inset-bottom),1.25rem)] pt-6 bg-gradient-to-t from-black/80 to-transparent">
         {error && (
-          <p className="text-center text-red-400 text-sm mb-3 px-6">{error}</p>
+          <p role="alert" className="text-center text-red-400 text-sm mb-3 px-6">{error}</p>
         )}
 
         <div className="flex items-center justify-around max-w-md mx-auto px-6">
           {/* Gallery */}
           <button
             onClick={() => fileInputRef.current?.click()}
+            disabled={detecting}
             className="flex flex-col items-center gap-1 text-white/80 active:scale-95 transition"
           >
             <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">
@@ -331,13 +377,13 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
           {/* SCAN NOW button */}
           <button
             onClick={mode === "photo" ? capturePhoto : undefined}
-            disabled={mode === "barcode"}
+            disabled={mode === "barcode" || !cameraReady || detecting}
             className={`relative w-20 h-20 rounded-full flex items-center justify-center active:scale-95 transition-transform shadow-[0_10px_40px_-5px_rgba(16,185,129,0.7)] ${
               mode === "photo"
                 ? "bg-emerald-500"
                 : "bg-emerald-500/70 cursor-default"
             }`}
-            aria-label="scan-now"
+            aria-label={l.hintPhoto}
           >
             <span className="absolute inset-1 rounded-full border-[3px] border-white/90" />
             {mode === "photo" ? (
@@ -347,13 +393,21 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
             )}
           </button>
 
-          {/* Mode indicator badge */}
-          <div className="flex flex-col items-center gap-1 text-white/80">
+          {/* Flashlight appears only when the active camera supports it. */}
+          {mode === "photo" && torchAvailable ? (
+            <button onClick={toggleTorch} aria-label={l.torch} aria-pressed={torchOn}
+              disabled={detecting} className="flex flex-col items-center gap-1 text-white/80">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center">
+                {torchOn ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />}
+              </div>
+              <span className="text-[11px] font-semibold">{l.torch}</span>
+            </button>
+          ) : <div className="flex flex-col items-center gap-1 text-white/80">
             <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">
               {mode === "barcode" ? <Zap className="w-5 h-5" /> : <ZapOff className="w-5 h-5" />}
             </div>
             <span className="text-[11px] font-semibold">{mode === "barcode" ? "AUTO" : "TAP"}</span>
-          </div>
+          </div>}
         </div>
 
         <p className="text-center text-[11px] text-white/50 mt-3 px-6">

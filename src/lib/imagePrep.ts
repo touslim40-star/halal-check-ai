@@ -16,6 +16,24 @@ export interface PreparedImage {
 
 const MAX_EDGE = 1400;
 
+/** Map the visible object-cover frame back to original camera pixels. */
+export function cameraFrameCrop(
+  source: { width: number; height: number },
+  viewport: { left: number; top: number; width: number; height: number },
+  frame: { left: number; top: number; width: number; height: number },
+) {
+  if (!source.width || !source.height || !viewport.width || !viewport.height) {
+    throw new Error("camera_not_ready");
+  }
+  const scale = Math.max(viewport.width / source.width, viewport.height / source.height);
+  const offsetX = (source.width * scale - viewport.width) / 2;
+  const offsetY = (source.height * scale - viewport.height) / 2;
+  const x = Math.max(0, (frame.left - viewport.left + offsetX) / scale / source.width);
+  const y = Math.max(0, (frame.top - viewport.top + offsetY) / scale / source.height);
+  return { x, y, w: Math.min(1 - x, frame.width / scale / source.width),
+    h: Math.min(1 - y, frame.height / scale / source.height) };
+}
+
 function toCanvas(source: CanvasImageSource, w: number, h: number) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -83,16 +101,20 @@ export async function prepareImage(
     sh = input.videoHeight;
   } else {
     const url = typeof input === "string" ? input : URL.createObjectURL(input);
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("image_decode_failed"));
-      el.src = url;
-    });
+    let img: HTMLImageElement;
+    try {
+      img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("image_decode_failed"));
+        el.src = url;
+      });
+    } finally {
+      if (typeof input !== "string") URL.revokeObjectURL(url);
+    }
     source = img;
     sw = img.naturalWidth;
     sh = img.naturalHeight;
-    if (typeof input !== "string") URL.revokeObjectURL(url);
   }
 
   if (!sw || !sh) throw new Error("image_decode_failed");

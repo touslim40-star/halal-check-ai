@@ -20,3 +20,8 @@
 - [x] Digital proof QR certificate for scans
 - [ ] Ingredient supply map / causal engine
 - [ ] Mission engine & human skills network (outside halal-scan scope)
+
+# Camera scan repair
+- [x] Match captured photo crop to the visible camera frame.
+- [x] Prepare native-camera and gallery photos consistently, with retry feedback.
+- [x] Verify camera readiness, mode switching, capture, and supported flashlight controls.

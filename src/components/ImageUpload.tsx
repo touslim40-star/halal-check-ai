@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Camera, Upload, Image as ImageIcon, ScanBarcode } from "lucide-react";
+import { prepareImage } from "@/lib/imagePrep";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ImageUploadProps {
@@ -9,23 +10,33 @@ interface ImageUploadProps {
 }
 
 const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUploadProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      onImageSelected(file, reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
+  const [preparing, setPreparing] = useState(false);
+  const [error, setError] = useState("");
+  const busyRef = useRef(false);
+  const busy = isAnalyzing || preparing;
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      handleFile(file);
-      e.target.value = "";
+    e.target.value = "";
+    if (!file || busyRef.current || isAnalyzing) return;
+    busyRef.current = true;
+    setPreparing(true);
+    setError("");
+    try {
+      const prepared = await prepareImage(file);
+      const blob = await (await fetch(prepared.dataUrl)).blob();
+      onImageSelected(new File([blob], "scan.jpg", { type: "image/jpeg" }), prepared.dataUrl);
+    } catch {
+      setError(lang === "ar" ? "تعذّر فتح الصورة. اختر صورة أخرى أو أعد التصوير."
+        : lang === "fr" ? "Impossible d’ouvrir cette photo. Choisissez-en une autre."
+        : "Unable to open this photo. Choose another or retake it.");
+    } finally {
+      busyRef.current = false;
+      setPreparing(false);
     }
   };
 
@@ -38,12 +49,14 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
         <p className="text-lg text-foreground font-bold mb-1">{t("uploadTitle")}</p>
         <p className="text-muted-foreground text-base mb-6">{t("uploadDesc")}</p>
 
+        {error && <p role="alert" className="text-destructive mb-4">{error}</p>}
+        {preparing && <p role="status" className="text-primary mb-4">{lang === "ar" ? "جاري تجهيز الصورة…" : lang === "fr" ? "Préparation de la photo…" : "Preparing photo…"}</p>}
         <div className="flex flex-col gap-3">
           {/* Camera + Upload row */}
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => cameraInputRef.current?.click()}
-              disabled={isAnalyzing}
+              disabled={busy}
               className="flex items-center gap-2.5 px-6 py-4 rounded-xl bg-primary text-primary-foreground font-bold text-base transition-all hover:opacity-90 active:scale-[0.97] disabled:opacity-50 shadow-lg"
             >
               <Camera className="w-5 h-5" />
@@ -51,7 +64,7 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
-              disabled={isAnalyzing}
+              disabled={busy}
               className="flex items-center gap-2.5 px-6 py-4 rounded-xl bg-secondary text-secondary-foreground font-bold text-base transition-all hover:bg-secondary/80 active:scale-[0.97] disabled:opacity-50 shadow-lg"
             >
               <Upload className="w-5 h-5" />
@@ -61,7 +74,7 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
           {/* Barcode button - prominent */}
           <button
             onClick={onBarcodeClick}
-            disabled={isAnalyzing}
+            disabled={busy}
             className="flex items-center gap-2.5 px-6 py-4 rounded-xl border-2 border-primary/30 bg-primary/5 text-primary font-bold text-base transition-all hover:bg-primary/10 active:scale-[0.97] disabled:opacity-50 mx-auto shadow-md"
           >
             <ScanBarcode className="w-5 h-5" />
