@@ -1,13 +1,13 @@
 import { render, cleanup, act } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import MonetagAds, { canLoadMonetag, MONETAG_SCRIPT_ID } from "./MonetagAds";
+import MonetagAds, { canLoadMonetag, MONETAG_SCRIPT_ID, MONETAG_ZONES } from "./MonetagAds";
 
 const premium = vi.hoisted(() => ({ loading: false, isPremium: false }));
 vi.mock("@/hooks/usePremium", () => ({ usePremium: () => premium }));
 
 afterEach(() => {
   cleanup();
-  document.getElementById(MONETAG_SCRIPT_ID)?.remove();
+  MONETAG_ZONES.forEach(({ id }) => document.getElementById(id)?.remove());
   localStorage.clear();
   vi.unstubAllGlobals();
   premium.loading = false;
@@ -30,20 +30,25 @@ describe("Monetag eligibility", () => {
       expect(canLoadMonetag(host, false, false, "accepted")).toBe(false);
     }
   });
-  it("loads the supplied zone once after consent, including remounts", () => {
+  it("loads both supplied zones once after consent, including remounts", () => {
     vi.stubGlobal("location", { hostname: "halal-check-insight.lovable.app", reload: vi.fn() });
     const first = render(<MonetagAds />);
-    expect(document.getElementById(MONETAG_SCRIPT_ID)).toBeNull();
+    MONETAG_ZONES.forEach(({ id }) => expect(document.getElementById(id)).toBeNull());
     act(() => {
       localStorage.setItem("halalcheck-cookies", "accepted");
       window.dispatchEvent(new Event("halalcheck-consent-change"));
     });
-    const tag = document.getElementById(MONETAG_SCRIPT_ID) as HTMLScriptElement;
-    expect(tag.dataset.zone).toBe("12515037");
-    expect(tag.src).toBe("https://nap5k.com/tag.min.js");
+    MONETAG_ZONES.forEach(({ id, zone, src }) => {
+      const tag = document.getElementById(id) as HTMLScriptElement;
+      expect(tag.dataset.zone).toBe(zone);
+      expect(tag.src).toBe(src);
+    });
+    expect(document.getElementById(MONETAG_SCRIPT_ID)).not.toBeNull();
     first.unmount();
     render(<MonetagAds />);
-    expect(document.querySelectorAll(`#${MONETAG_SCRIPT_ID}`)).toHaveLength(1);
+    MONETAG_ZONES.forEach(({ id }) => {
+      expect(document.querySelectorAll(`#${id}`)).toHaveLength(1);
+    });
   });
   it("clears the ad document when the account becomes Premium", () => {
     const reload = vi.fn();
@@ -52,7 +57,7 @@ describe("Monetag eligibility", () => {
     const view = render(<MonetagAds />);
     premium.isPremium = true;
     view.rerender(<MonetagAds />);
-    expect(document.getElementById(MONETAG_SCRIPT_ID)).toBeNull();
+    MONETAG_ZONES.forEach(({ id }) => expect(document.getElementById(id)).toBeNull());
     expect(reload).toHaveBeenCalledOnce();
   });
 });

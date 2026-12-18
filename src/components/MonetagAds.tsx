@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { usePremium } from "@/hooks/usePremium";
 
-export const MONETAG_SCRIPT_ID = "halalcheck-monetag";
+export const MONETAG_ZONES = [
+  { id: "halalcheck-monetag", zone: "12515037", src: "https://nap5k.com/tag.min.js" },
+  { id: "halalcheck-monetag-vignette", zone: "12515201", src: "https://n6wxm.com/vignette.min.js" },
+] as const;
+
+export const MONETAG_SCRIPT_ID = MONETAG_ZONES[0].id;
 
 export function canLoadMonetag(hostname: string, loading: boolean, isPremium: boolean, consent: string | null) {
   return hostname === "halal-check-insight.lovable.app" && !loading && !isPremium && consent === "accepted";
@@ -33,21 +38,23 @@ export default function MonetagAds() {
       // Removing a tag cannot undo third-party timers/ads already running.
       // A fresh document clears them when consent or subscription changes.
       if (started.current && !loading) {
-        document.getElementById(MONETAG_SCRIPT_ID)?.remove();
+        MONETAG_ZONES.forEach(({ id }) => document.getElementById(id)?.remove());
         window.location.reload();
       }
       return;
     }
-    if (document.getElementById(MONETAG_SCRIPT_ID)) {
+    MONETAG_ZONES.forEach(({ id, zone, src }) => {
+      if (document.getElementById(id)) {
+        started.current = true;
+        return;
+      }
+      const script = document.createElement("script");
+      script.id = id;
+      script.dataset.zone = zone;
+      script.src = src;
+      (document.body || document.documentElement).appendChild(script);
       started.current = true;
-      return;
-    }
-    const script = document.createElement("script");
-    script.id = MONETAG_SCRIPT_ID;
-    script.dataset.zone = "12515037";
-    script.src = "https://nap5k.com/tag.min.js";
-    (document.body || document.documentElement).appendChild(script);
-    started.current = true;
+    });
   }, [loading, isPremium, consent]);
 
   return null;
