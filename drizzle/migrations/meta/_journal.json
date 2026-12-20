@@ -36,6 +36,13 @@
       "when": 1793951450899,
       "tag": "0004_secure_votes_and_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797755719254,
+      "tag": "0005_trusted_scan_rewards_and_certificates",
+      "breakpoints": true
     }
   ]
 }

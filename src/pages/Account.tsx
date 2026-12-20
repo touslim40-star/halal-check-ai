@@ -15,6 +15,7 @@ import { Language, languageNames } from "@/i18n/translations";
 import {
   BarChart3, Camera, Check, ChevronLeft, Crown, Loader2, LogOut, RefreshCw, Shield, Sparkles, Trash2,
 } from "lucide-react";
+import { deleteReplacedAvatar } from "@/lib/avatarPrivacy";
 import { cn } from "@/lib/utils";
 
 const L = {
@@ -91,6 +92,7 @@ const Account = () => {
   }) => {
     const { error } = await supabase.from("profiles").update(patch).eq("user_id", user.id);
     if (error) throw error;
+    if ("avatar_url" in patch) await deleteReplacedAvatar(supabase, user.id, profile?.avatar_url, patch.avatar_url);
     await refresh();
   };
 
@@ -129,9 +131,7 @@ const Account = () => {
         .from("avatars")
         .upload(path, file, { upsert: true, contentType: file.type });
       if (upErr) throw upErr;
-      const prev = profile?.avatar_url;
       await updateProfile({ avatar_url: `storage:${path}` });
-      if (prev?.startsWith("storage:")) await supabase.storage.from("avatars").remove([prev.slice(8)]);
       toast.success(tr("saved"));
     } catch {
       toast.error(tr("failed"));
@@ -144,9 +144,7 @@ const Account = () => {
   const removeAvatar = async () => {
     setBusy("avatar");
     try {
-      const prev = profile?.avatar_url;
       await updateProfile({ avatar_url: null });
-      if (prev?.startsWith("storage:")) await supabase.storage.from("avatars").remove([prev.slice(8)]);
     } catch {
       toast.error(tr("failed"));
     } finally {

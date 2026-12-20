@@ -16,7 +16,6 @@ import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
@@ -32,25 +31,6 @@ const Index = () => {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [rechecking, setRechecking] = useState(false);
   const lastInput = useRef<ScanInput | null>(null);
-
-  const logScanAndReward = useCallback(async (analysis: AnalysisResult) => {
-    try {
-      const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid) return;
-      await supabase.from("scan_history").insert({
-        user_id: uid,
-        product_name: analysis.product_name,
-        halal_status: analysis.halal_status,
-        overall_score: analysis.overall_score,
-        summary: analysis.summary,
-      } as any);
-      // Award referral to the inviter once the invited user completes their first scan.
-      await supabase.rpc("award_referral_if_eligible");
-    } catch (e) {
-      console.warn("scan log/reward skipped", e);
-    }
-  }, []);
 
   /** Full pipeline: Scan → Understand → Analyze → Compare → Verify → Confidence → Result */
   const runPipeline = useCallback(async (input: ScanInput, preview?: string) => {
@@ -90,8 +70,7 @@ const Index = () => {
       toast.success(t("analysisComplete"));
     }
 
-    logScanAndReward(analysis);
-  }, [lang, t, logScanAndReward]);
+  }, [lang, t]);
 
   const handleRecheck = useCallback(async () => {
     if (!lastInput.current) return;

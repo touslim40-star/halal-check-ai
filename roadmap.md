@@ -25,3 +25,8 @@
 - [x] Match captured photo crop to the visible camera frame.
 - [x] Prepare native-camera and gallery photos consistently, with retry feedback.
 - [x] Verify camera readiness, mode switching, capture, and supported flashlight controls.
+
+# Selected security findings (December 2026)
+- [x] Verify and deploy trusted scan persistence, scan rewards, and certificate gates.
+- [x] Verify pinned complimentary account identities and replaced-avatar cleanup.
+- [ ] Sharing rewards: awaiting owner approval to stop awarding points without provider-confirmed sharing.

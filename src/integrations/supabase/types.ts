@@ -386,6 +386,7 @@ export type Database = {
           overall_score: number | null
           product_name: string
           result_data: Json | null
+          server_verified: boolean
           user_id: string
         }
         ComputedFields: never
@@ -397,6 +398,7 @@ export type Database = {
           overall_score?: number | null
           product_name: string
           result_data?: Json | null
+          server_verified?: boolean
           user_id: string
         }
         Update: {
@@ -407,6 +409,7 @@ export type Database = {
           overall_score?: number | null
           product_name?: string
           result_data?: Json | null
+          server_verified?: boolean
           user_id?: string
         }
         Relationships: []

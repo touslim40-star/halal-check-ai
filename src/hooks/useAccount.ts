@@ -50,7 +50,7 @@ export function useAccount() {
     if (avatar_url.startsWith("http")) return avatar_url;
     if (avatar_url.startsWith("storage:")) {
       const path = avatar_url.slice(8);
-      const { data } = await supabase.storage.from("avatars").createSignedUrl(path, 60 * 10);
+      const { data } = await supabase.storage.from("avatars").createSignedUrl(path, 60);
       return data?.signedUrl ?? null;
     }
     return null; // preset:* -> rendered locally

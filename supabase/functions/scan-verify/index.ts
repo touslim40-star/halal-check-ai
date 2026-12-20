@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { saveTrustedScan } from "./trustedScan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
@@ -355,7 +356,10 @@ serve(async (req) => {
       }
     }
 
-    return json(result);
+    const scanId = await saveTrustedScan(admin, userData.user.id, result);
+    const userClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
+    await userClient.rpc("award_referral_if_eligible");
+    return json({ ...result, scan_id: scanId });
   } catch (e) {
     console.error("[scan-verify]", (e as Error).message);
     return fail("unexpected", 500);

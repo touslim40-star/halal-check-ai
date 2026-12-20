@@ -41,7 +41,7 @@ serve(async (req) => {
     if (!user.email_confirmed_at) throw new Error("Email not verified");
 
     // Owner-granted complimentary VIP accounts (verified email required above).
-    if (isComplimentaryAccount(user.email)) {
+    if (isComplimentaryAccount(user.email, user.id)) {
       await supabase.from("profiles").update({ subscription_tier: "vip" }).eq("user_id", user.id);
       return new Response(JSON.stringify({ subscribed: true, tier: "vip", subscription_end: null, complimentary: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
