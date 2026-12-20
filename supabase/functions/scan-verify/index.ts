@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { fetchSourceJson } from "./sourceFetch.ts";
 import { saveTrustedScan } from "./trustedScan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
@@ -63,15 +64,10 @@ const SYSTEM_PROMPT = `أنت محرك تحليل مكونات دقيق (حلا�
 
 async function offLookup(barcode: string): Promise<Src> {
   try {
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), 7000);
-    const r = await fetch(
+    const d = await fetchSourceJson(
       `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_ar,product_name_fr,brands,ingredients_text,ingredients_text_ar,ingredients_text_fr,ingredients_text_en,image_url,last_modified_t`,
-      { signal: ctrl.signal, headers: { "User-Agent": "HalalCheckAI/1.0" } },
+      { "User-Agent": "HalalCheckAI/1.0" },
     );
-    clearTimeout(to);
-    if (!r.ok) return { name: "open_food_facts", ok: false, note: `http_${r.status}` };
-    const d = await r.json();
     if (d.status !== 1 || !d.product) return { name: "open_food_facts", ok: false, note: "not_found" };
     const p = d.product;
     return {

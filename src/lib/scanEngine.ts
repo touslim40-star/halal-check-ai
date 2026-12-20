@@ -66,6 +66,16 @@ const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>>
     fr: { message: "Connexion requise pour analyser.", hint: "Créez un compte gratuit en quelques secondes." },
     en: { message: "Sign in required to scan.", hint: "Create a free account in seconds." },
   },
+  scan_timeout: {
+    ar: { message: "الفحص استغرق وقتًا طويلًا.", hint: "جرّب صورة أوضح للمكونات أو تحقق من اتصالك ثم أعد المحاولة." },
+    fr: { message: "L’analyse a pris trop de temps.", hint: "Essayez une photo plus nette ou vérifiez votre connexion." },
+    en: { message: "The scan took too long.", hint: "Try a clearer ingredient photo or check your connection." },
+  },
+  cancelled: {
+    ar: { message: "تم إلغاء الفحص." },
+    fr: { message: "Analyse annulée." },
+    en: { message: "Scan cancelled." },
+  },
   ai_failed: {
     ar: { message: "تعذّر إكمال التحليل.", hint: "اضغط إعادة التحقق." },
     fr: { message: "Analyse non aboutie.", hint: "Appuyez sur re-vérifier." },
@@ -82,12 +92,34 @@ export function scanErrorText(code: string, lang: Lang) {
  * Runs the full pipeline: Camera/Barcode → Multi-source lookup → AI + OCR →
  * Verification → Confidence → Result. Source gathering happens in parallel server-side.
  */
-export async function runScan(input: ScanInput, lang: Lang): Promise<ScanOutcome> {
+export const SCAN_TIMEOUT_MS = 60_000;
+
+export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal): Promise<ScanOutcome> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, code: "offline", ...scanErrorText("offline", lang) };
   }
 
-  const { data, error } = await supabase.functions.invoke("scan-verify", { body: input });
+  const controller = new AbortController();
+  let timedOut = false;
+  const abort = () => controller.abort();
+  if (signal?.aborted) return { ok: false, code: "cancelled", ...scanErrorText("cancelled", lang) };
+  signal?.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, SCAN_TIMEOUT_MS);
+  let response: { data: (AnalysisResult & { error_code?: string }) | null; error: Error | null };
+  try {
+    response = await supabase.functions.invoke<AnalysisResult & { error_code?: string }>("scan-verify", { body: input, signal: controller.signal });
+  } catch {
+    const code = timedOut ? "scan_timeout" : signal?.aborted ? "cancelled" : "ai_failed";
+    return { ok: false, code, ...scanErrorText(code, lang) };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+  if (controller.signal.aborted) {
+    const code = timedOut ? "scan_timeout" : "cancelled";
+    return { ok: false, code, ...scanErrorText(code, lang) };
+  }
+  const { data, error } = response;
 
   if (error) {
     let code = "ai_failed";

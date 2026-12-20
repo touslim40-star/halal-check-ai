@@ -30,3 +30,8 @@
 - [x] Verify and deploy trusted scan persistence, scan rewards, and certificate gates.
 - [x] Verify pinned complimentary account identities and replaced-avatar cleanup.
 - [ ] Sharing rewards: awaiting owner approval to stop awarding points without provider-confirmed sharing.
+
+# Home hook and scan responsiveness
+- [x] Refresh the scanner-first introduction and lightweight animated home background.
+- [x] Bound external product lookup and provide cancellable, honest scan waiting feedback; deployed scan-verify.
+- [x] Verify 15 scan/camera tests and desktop/mobile home interactions; real signed-in product analysis timing remains unmeasured.

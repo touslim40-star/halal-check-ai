@@ -6,16 +6,16 @@
 
 @layer base {
   :root {
-    --background: 140 10% 97%;
-    --foreground: 150 25% 12%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 150 25% 12%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 150 25% 12%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 152 42% 32%;
+    --primary: 161 94% 30%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 145 20% 92%;
@@ -42,9 +42,9 @@
     --harmful: 0 72% 51%;
     --harmful-foreground: 0 0% 100%;
 
-    --border: 140 14% 90%;
-    --input: 140 14% 90%;
-    --ring: 152 42% 32%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 161 94% 30%;
 
     --radius: 0.75rem;
 
@@ -464,3 +464,19 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-rw-reveal, .animate-rw-pop, .rw-confetti-piece, .rw-led { animation: none !important; }
 }
+
+/* Home: lightweight emerald atmosphere, never above interactive content. */
+.home-page { background: hsl(var(--background)); }
+.home-ambient { background: linear-gradient(180deg, hsl(var(--primary) / .045), transparent 70%); }
+.home-aurora { position: absolute; width: min(75vw, 650px); height: 650px; border-radius: 50%; background: radial-gradient(ellipse, hsl(var(--primary) / .12), transparent 65%); animation: home-drift 16s ease-in-out infinite alternate; }
+.home-aurora-one { top: -180px; inset-inline-start: -200px; }
+.home-aurora-two { top: 420px; inset-inline-end: -220px; animation-delay: -8s; animation-duration: 22s; }
+.home-ambient-grid, .home-demo-grid { background-image: linear-gradient(hsl(var(--primary) / .055) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary) / .055) 1px, transparent 1px); background-size: 40px 40px; }
+.home-ambient-grid { position: absolute; inset: 0; height: 1000px; mask-image: linear-gradient(black, transparent); }
+.home-intro-glow { position: absolute; inset: -100px; background: radial-gradient(ellipse at 80% 20%, hsl(var(--primary) / .12), transparent 55%); animation: home-drift 18s ease-in-out infinite alternate; }
+.home-product { animation: home-product-float 6s ease-in-out infinite; }
+.home-laser { position: absolute; inset-inline: 8%; top: 15%; height: 2px; background: hsl(var(--primary) / .7); box-shadow: 0 0 20px 3px hsl(var(--primary) / .18); animation: home-laser-sweep 3s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes home-drift { from { transform: translate3d(-20px, 0, 0); } to { transform: translate3d(35px, 45px, 0); } }
+@keyframes home-product-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes home-laser-sweep { from { transform: translateY(0); opacity: .4; } to { transform: translateY(150px); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .home-aurora, .home-intro-glow, .home-product, .home-laser { animation: none; } }

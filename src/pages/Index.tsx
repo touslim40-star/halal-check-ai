@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
-import { ScanLine } from "lucide-react";
+
 
 type AppState = "idle" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
 
@@ -31,15 +31,23 @@ const Index = () => {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [rechecking, setRechecking] = useState(false);
   const lastInput = useRef<ScanInput | null>(null);
+  const scanController = useRef<AbortController | null>(null);
+  const manualSection = useRef<HTMLDivElement>(null);
+
+  useEffect(() => () => scanController.current?.abort(), []);
 
   /** Full pipeline: Scan → Understand → Analyze → Compare → Verify → Confidence → Result */
   const runPipeline = useCallback(async (input: ScanInput, preview?: string) => {
+    scanController.current?.abort();
+    const controller = new AbortController();
+    scanController.current = controller;
     lastInput.current = input;
     setImagePreview(preview ?? "");
     setResult(null);
     setAppState("analyzing");
 
-    const outcome = await runScan(input, lang);
+    const outcome = await runScan(input, lang, controller.signal);
+    if (controller.signal.aborted) return;
 
     if (outcome.ok !== true) {
       toast.error(outcome.message, { description: outcome.hint });
@@ -75,7 +83,11 @@ const Index = () => {
   const handleRecheck = useCallback(async () => {
     if (!lastInput.current) return;
     setRechecking(true);
-    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang);
+    scanController.current?.abort();
+    const controller = new AbortController();
+    scanController.current = controller;
+    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang, controller.signal);
+    if (controller.signal.aborted) return;
     setRechecking(false);
     if (outcome.ok !== true) {
       toast.error(outcome.message, { description: outcome.hint });
@@ -103,6 +115,8 @@ const Index = () => {
   );
 
   const handleReset = useCallback(() => {
+    scanController.current?.abort();
+    setRechecking(false);
     setAppState("idle");
     setImagePreview("");
     setResult(null);
@@ -131,7 +145,8 @@ const Index = () => {
                   "Check any food or cosmetic product in seconds. AI-powered ingredient analysis for halal verification.";
 
   return (
-    <div className="min-h-screen bg-background transition-colors">
+    <div className="home-page relative isolate min-h-screen transition-colors">
+      <div aria-hidden="true" className="home-ambient pointer-events-none absolute inset-0 -z-10 overflow-hidden"><div className="home-aurora home-aurora-one" /><div className="home-aurora home-aurora-two" /><div className="home-ambient-grid" /></div>
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDesc} />
@@ -142,42 +157,11 @@ const Index = () => {
         <link rel="canonical" href="https://halal-check-insight.lovable.app" />
       </Helmet>
       <AppHeader />
-      <main className="container max-w-lg pb-24 pt-6 px-4">
+      <main className="container max-w-5xl pb-24 pt-5 px-4 sm:pt-8">
         {appState === "idle" && (
           <div className="space-y-6">
-            <HeroSection />
-            <PremiumBanner />
-
-
-            {/* Big primary CTA — opens full-screen scanner (Google Lens style) */}
-            <button
-              onClick={() => setAppState("scan-barcode")}
-              className="group relative w-full overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-primary via-emerald-600 to-primary text-primary-foreground p-6 shadow-2xl shadow-primary/30 active:scale-[0.98] transition-all duration-300 hover:shadow-primary/50"
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.3),transparent_60%)]" />
-              {/* Animated scanline sweep */}
-              <div className="absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-white/25 to-transparent blur-sm animate-scanline pointer-events-none" />
-              {/* Shine sweep on hover */}
-              <div className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-150%] group-hover:translate-x-[350%] transition-transform duration-1000 pointer-events-none" />
-              <div className="relative flex items-center gap-4">
-                <div className="relative w-16 h-16">
-                  <div className="absolute inset-0 rounded-2xl bg-white/30 blur-md animate-pulse-soft" />
-                  <div className="relative w-16 h-16 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center">
-                    <ScanLine className="w-8 h-8" />
-                  </div>
-                </div>
-                <div className="text-start flex-1">
-                  <div className="text-2xl font-black tracking-wide drop-shadow-sm">
-                    {lang === "ar" ? "افحص الآن" : lang === "fr" ? "SCANNER" : "SCAN NOW"}
-                  </div>
-                  <div className="text-sm opacity-90 font-medium">
-                    {lang === "ar" ? "باركود · صورة · نتيجة فورية" : lang === "fr" ? "Code-barres · Photo · Instantané" : "Barcode · Photo · Instant"}
-                  </div>
-                </div>
-                <div className="w-12 h-12 rounded-full bg-white text-primary font-black text-2xl flex items-center justify-center shadow-lg group-active:scale-90 group-hover:scale-110 transition-transform">›</div>
-              </div>
-            </button>
-
+            <HeroSection onScan={() => setAppState("scan-photo")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <div className="mx-auto max-w-2xl space-y-6">
             <AdBanner slot="home-top" size="medium" />
             <Link to="/search" className="block rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 active:scale-[0.98] transition">
               <div className="flex items-center gap-3">
@@ -199,13 +183,15 @@ const Index = () => {
               onBarcodeClick={() => setAppState("scan-barcode")}
               isAnalyzing={false}
             />
-            <IngredientTextInput onAnalyze={analyzeText} />
+            <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
+            <PremiumBanner />
             <ReferralCard />
             <AdBanner slot="home-mid" size="large" />
             <HowItWorks />
             <Testimonials />
             <TrustSignals />
             <AdBanner slot="home-bottom" size="medium" />
+            </div>
           </div>
         )}
         {(appState === "scan-barcode" || appState === "scan-photo") && (
@@ -216,7 +202,7 @@ const Index = () => {
             onClose={() => setAppState("idle")}
           />
         )}
-        {appState === "analyzing" && <AnalyzingState />}
+        {appState === "analyzing" && <AnalyzingState imagePreview={imagePreview} onCancel={handleReset} />}
         {appState === "results" && result && (
           <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} onRecheck={handleRecheck} rechecking={rechecking} />
         )}
