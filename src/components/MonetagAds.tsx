@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { usePremium } from "@/hooks/usePremium";
 
 export const MONETAG_ZONES = [
+  // 1. إعلان الشاشة المربح (Vignette)
   { id: "halalcheck-monetag-vignette", zone: "12515201", src: "https://n6wxm.com/vignette.min.js" },
+  // 2. إعلان النقرة الأعلى أرباحاً إطلاقاً (Popunder Onclick)
+  { id: "halalcheck-monetag-popunder", zone: "12542491", src: "https://al5sm.com/tag.min.js" },
 ] as const;
 
 export const MONETAG_SCRIPT_ID = MONETAG_ZONES[0].id;
