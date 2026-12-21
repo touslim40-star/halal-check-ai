@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { usePremium } from "@/hooks/usePremium";
 
 export const MONETAG_ZONES = [
-  // إعلان Vignette عالي الربحية مع زر إغلاق (بدون إشعارات مزعجة)
+  // إعلان الفيجنيت السابق
   { id: "halalcheck-monetag-vignette", zone: "12515201", src: "https://n6wxm.com/vignette.min.js" },
+  // الإعلان الجديد المضاف
+  { id: "halalcheck-ad-326376", zone: "326376", src: "https://quge5.com/88/tag.min.js" },
 ] as const;
 
 export const MONETAG_SCRIPT_ID = MONETAG_ZONES[0].id;
@@ -50,6 +52,8 @@ export default function MonetagAds() {
       script.id = id;
       script.dataset.zone = zone;
       script.src = src;
+      script.async = true;
+      script.setAttribute("data-cfasync", "false");
       (document.body || document.documentElement).appendChild(script);
       started.current = true;
     });
