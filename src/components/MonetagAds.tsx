@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { usePremium } from "@/hooks/usePremium";
 
 export const MONETAG_ZONES = [
-  { id: "halalcheck-monetag", zone: "12515037", src: "https://nap5k.com/tag.min.js" },
   { id: "halalcheck-monetag-vignette", zone: "12515201", src: "https://n6wxm.com/vignette.min.js" },
 ] as const;
 
@@ -35,8 +34,6 @@ export default function MonetagAds() {
   useEffect(() => {
     const allowed = canLoadMonetag(window.location.hostname, loading, isPremium, consent);
     if (!allowed) {
-      // Removing a tag cannot undo third-party timers/ads already running.
-      // A fresh document clears them when consent or subscription changes.
       if (started.current && !loading) {
         MONETAG_ZONES.forEach(({ id }) => document.getElementById(id)?.remove());
         window.location.reload();
