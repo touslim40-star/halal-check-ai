@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePremium } from "@/hooks/usePremium";
 
 export const MONETAG_ZONES = [
-  // إعلان البانر المطلوب بدون أي نوافذ منبثقة
-  { id: "halalcheck-monetag-banner", zone: "12542545", src: "https://nap5k.com/tag.min.js" },
+  // إعلان Vignette عالي الربحية مع زر إغلاق (بدون إشعارات مزعجة)
+  { id: "halalcheck-monetag-vignette", zone: "12515201", src: "https://n6wxm.com/vignette.min.js" },
 ] as const;
 
 export const MONETAG_SCRIPT_ID = MONETAG_ZONES[0].id;
