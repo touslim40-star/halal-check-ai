@@ -29,7 +29,8 @@
 # Selected security findings (December 2026)
 - [x] Verify and deploy trusted scan persistence, scan rewards, and certificate gates.
 - [x] Verify pinned complimentary account identities and replaced-avatar cleanup.
-- [ ] Sharing rewards: awaiting owner approval to stop awarding points without provider-confirmed sharing.
+- [ ] Sharing rewards and sharing challenge: awaiting owner approval to stop points without provider-confirmed sharing.
+- [x] Prevent forged community-product ratings on insertion; verified real vote recount and vote changes with rolled-back regression fixtures.
 
 # Home hook and scan responsiveness
 - [x] Refresh the scanner-first introduction and lightweight animated home background.

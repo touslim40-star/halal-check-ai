@@ -43,6 +43,13 @@
       "when": 1797755719254,
       "tag": "0005_trusted_scan_rewards_and_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797830954960,
+      "tag": "0006_initialize_community_ratings_safely",
+      "breakpoints": true
     }
   ]
 }
