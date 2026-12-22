@@ -160,7 +160,7 @@ const Index = () => {
             <div className="mx-auto max-w-2xl space-y-6">
             <AdBanner slot="home-top" size="medium" />
 
-            {/* بطاقة إعلان المكافأة 🎁 */}
+            {/* 1. بطاقة إعلان المكافأة 🎁 */}
             <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-4 shadow-sm transition hover:border-amber-500/50">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -183,6 +183,34 @@ const Index = () => {
                   className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-amber-600 active:scale-95"
                 >
                   <span>{lang === "ar" ? "مشاهدة" : lang === "fr" ? "Voir" : "Watch"}</span>
+                  <span>›</span>
+                </a>
+              </div>
+            </div>
+
+            {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
+            <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-xl text-white shadow-md">
+                    ☕
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">
+                      {lang === "ar" ? "ادعم مشروع HalalCheck AI" : lang === "fr" ? "Soutenez le projet HalalCheck" : "Support HalalCheck Project"}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      {lang === "ar" ? "ساهم في تكاليف السيرفرات وتطوير الذكاء الاصطناعي" : lang === "fr" ? "Contribuez aux coûts des serveurs et de l'IA" : "Help cover server & AI costs"}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://buymeacoffee.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 active:scale-95"
+                >
+                  <span>{lang === "ar" ? "دعم" : lang === "fr" ? "Soutenir" : "Support"}</span>
                   <span>›</span>
                 </a>
               </div>
