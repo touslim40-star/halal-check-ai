@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import LuckyWheel, { type WheelPrize } from "@/components/rewards/LuckyWheel";
-import OfflineModePack from "@/components/OfflineModePack";
+import OfflineModePack from "@/components/src/components/OfflineModePack";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
