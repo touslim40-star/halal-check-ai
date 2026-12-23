@@ -15,6 +15,7 @@ import AdBanner from "@/components/AdBanner";
 import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
+import OfflineModePack from "@/components/src/components/OfflineModePack";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
@@ -159,7 +160,8 @@ const Index = () => {
             <HeroSection onScan={() => setAppState("scan-photo")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
             <div className="mx-auto max-w-2xl space-y-6">
             <AdBanner slot="home-top" size="medium" />
-
+   <OfflineModePack />           
+              
             {/* 1. بطاقة إعلان المكافأة 🎁 */}
             <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-4 shadow-sm transition hover:border-amber-500/50">
               <div className="flex items-center justify-between gap-3">
