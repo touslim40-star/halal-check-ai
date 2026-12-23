@@ -1,261 +1,90 @@
-export type Language = "ar" | "fr" | "en";
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <!-- طبقة الحماية الأمنية المضافة (Security Headers) -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-export const translations: Record<Language, Record<string, string>> = {
-  ar: {
-    photoHighlights: "المكونات على الصورة",
-    photoRisky: "خطِر",
-    photoBeneficial: "مفيد / آمن",
-    photoUncertain: "غير مؤكد",
-    photoScanned: "صورة المكونات الممسوحة",
-    photoHide: "إخفاء العلامات",
-    photoShow: "إظهار العلامات",
-    photoLocating: "جارٍ تحديد مواقع المكونات…",
-    photoLocated: "مكونات تم تحديدها على الصورة",
-    photoNotLocated: "لم يُحدّد موقعه بثقة في الصورة.",
-    photoError: "تعذّر تحديد المواقع. تحليل المكونات متاح أدناه.",
-    photoRetry: "إعادة تحديد المواقع",
-    appName: "HalalCheck AI",
-    appSubtitle: "فحص ذكي للمكونات",
-    heroTitle: "افحص منتجك في ثوانٍ",
-    heroDesc: "صوّر المنتج أو ابحث عنه وسنخبرك إن كان حلالاً أم لا",
-    heroStep1: "صوّر",
-    heroStep2: "حلّل",
-    heroStep3: "النتيجة",
-    uploadTitle: "صوّر المنتج أو ارفع صورته",
-    uploadDesc: "التقط صورة لقائمة المكونات وسنحللها لك",
-    takePhoto: "التقاط صورة",
-    uploadImage: "رفع صورة",
-    scanBarcode: "مسح الباركود",
-    searchPlaceholder: "ابحث باسم المنتج أو الباركود...",
-    searchBtn: "بحث",
-    analyzing: "جاري التحليل...",
-    analyzingDesc: "يتم فحص المكونات بالذكاء الاصطناعي",
-    analysisComplete: "تم التحليل بنجاح ✓",
-    harmfulTitle: "مكونات ضارة / حرام",
-    suspiciousTitle: "مكونات مشبوه فيها",
-    safeTitle: "مكونات آمنة / حلال",
-    halalVerdict: "الحكم الشرعي",
-    marketingNotes: "⚠️ ملاحظات تسويقية خادعة",
-    healthWarnings: "⚠️ تحذيرات صحية",
-    alternatives: "💡 بدائل حلال مقترحة",
-    analyzeAnother: "تحليل منتج آخر",
-    confidence: "نسبة الثقة",
-    origin: "الأصل",
-    disclaimer: "⚠️ هذا التحليل يعتمد على الذكاء الاصطناعي وقد يحتوي على أخطاء. يُنصح بمراجعة متخصص.",
-    explainSimply: "اشرح لي ببساطة",
-    isSafe: "هل هذا آمن؟",
-    errorAnalysis: "حدث خطأ أثناء التحليل. حاول مرة أخرى.",
-    barcodeTitle: "مسح الباركود",
-    barcodeDesc: "وجّه الكاميرا نحو الباركود",
-    stopScanning: "إيقاف المسح",
-    plant: "نباتي",
-    animal: "حيواني",
-    synthetic: "صناعي",
-    darkMode: "الوضع الداكن",
-    lightMode: "الوضع الفاتح",
-    language: "اللغة",
-    halal: "حلال",
-    haram: "حرام",
-    suspicious: "مشبوه",
-    speakResult: "نطق النتيجة",
-    voiceHalal: "هذا المنتج حلال",
-    voiceHaram: "تحذير! هذا المنتج حرام",
-    voiceSuspicious: "هذا المنتج مشبوه، تحقق من المكونات",
-    knowMore: "اعرف أكثر",
-    reasonLabel: "السبب",
-    shareResult: "مشاركة النتيجة",
-    navHome: "الفحص",
-    navEducation: "تعليم",
-    navWhy: "لماذا الفحص؟",
-    educationTitle: "📚 دليل المكونات",
-    educationDesc: "تعرّف على المكونات الشائعة وأحكامها",
-    commonHaram: "مكونات حرام شائعة",
-    commonSuspicious: "مكونات مشبوهة شائعة",
-    commonHalal: "مكونات حلال شائعة",
-    tipsTitle: "نصائح للأكل الحلال",
-    whyTitle: "لماذا نحتاج فحص المنتجات؟",
-    whySubtitle: "أسباب تجعل التحقق من المكونات ضرورة يومية",
-    whyReason1Title: "مكونات مخفية خطيرة",
-    whyReason1Desc: "كثير من المنتجات تحتوي على مكونات حيوانية مخفية مثل E471 و E120 لا يمكن تمييزها بسهولة من الملصق.",
-    whyReason2Title: "الخداع التسويقي",
-    whyReason2Desc: "كلمات مثل 'طبيعي' و 'صحي' لا تعني بالضرورة أن المنتج حلال. التطبيق يكشف هذه الحيل.",
-    whyReason3Title: "صحتك أولاً",
-    whyReason3Desc: "التعرف على المكونات يحميك من الحساسية والمواد الضارة ويساعدك في اتخاذ قرارات غذائية أفضل.",
-    whyReason4Title: "قرار مستنير",
-    whyReason4Desc: "بدلاً من التخمين، استخدم الذكاء الاصطناعي للحصول على تحليل دقيق وموثوق في ثوانٍ.",
-  },
-  fr: {
-    photoHighlights: "Ingrédients sur la photo",
-    photoRisky: "À risque",
-    photoBeneficial: "Bénéfique / sûr",
-    photoUncertain: "Incertain",
-    photoScanned: "Photo des ingrédients scannés",
-    photoHide: "Masquer les repères",
-    photoShow: "Afficher les repères",
-    photoLocating: "Localisation des ingrédients…",
-    photoLocated: "ingrédients localisés sur la photo",
-    photoNotLocated: "Position non identifiée avec certitude sur la photo.",
-    photoError: "Localisation indisponible. L’analyse reste disponible ci-dessous.",
-    photoRetry: "Relancer la localisation",
-    appName: "HalalCheck AI",
-    appSubtitle: "Analyse intelligente des ingrédients",
-    heroTitle: "Vérifiez votre produit en secondes",
-    heroDesc: "Photographiez le produit ou recherchez-le pour savoir s'il est halal",
-    heroStep1: "Photo",
-    heroStep2: "Analyse",
-    heroStep3: "Résultat",
-    uploadTitle: "Photographiez ou importez le produit",
-    uploadDesc: "Prenez une photo de la liste des ingrédients",
-    takePhoto: "Prendre une photo",
-    uploadImage: "Importer une image",
-    scanBarcode: "Scanner le code-barres",
-    searchPlaceholder: "Rechercher par nom ou code-barres...",
-    searchBtn: "Chercher",
-    analyzing: "Analyse en cours...",
-    analyzingDesc: "Vérification des ingrédients par IA",
-    analysisComplete: "Analyse terminée ✓",
-    harmfulTitle: "Ingrédients nocifs / Haram",
-    suspiciousTitle: "Ingrédients suspects",
-    safeTitle: "Ingrédients sûrs / Halal",
-    halalVerdict: "Verdict religieux",
-    marketingNotes: "⚠️ Allégations marketing trompeuses",
-    healthWarnings: "⚠️ Avertissements santé",
-    alternatives: "💡 Alternatives Halal suggérées",
-    analyzeAnother: "Analyser un autre produit",
-    confidence: "Niveau de confiance",
-    origin: "Origine",
-    disclaimer: "⚠️ Cette analyse est basée sur l'IA et peut contenir des erreurs. Consultez un spécialiste.",
-    explainSimply: "Expliquez simplement",
-    isSafe: "Est-ce sûr ?",
-    errorAnalysis: "Erreur lors de l'analyse. Réessayez.",
-    barcodeTitle: "Scanner le code-barres",
-    barcodeDesc: "Dirigez la caméra vers le code-barres",
-    stopScanning: "Arrêter le scan",
-    plant: "Végétal",
-    animal: "Animal",
-    synthetic: "Synthétique",
-    darkMode: "Mode sombre",
-    lightMode: "Mode clair",
-    language: "Langue",
-    halal: "Halal",
-    haram: "Haram",
-    suspicious: "Suspect",
-    speakResult: "Écouter le résultat",
-    voiceHalal: "Ce produit est halal",
-    voiceHaram: "Attention ! Ce produit est haram",
-    voiceSuspicious: "Ce produit est suspect, vérifiez les ingrédients",
-    knowMore: "En savoir plus",
-    reasonLabel: "Raison",
-    shareResult: "Partager le résultat",
-    navHome: "Analyse",
-    navEducation: "Éducation",
-    navWhy: "Pourquoi ?",
-    educationTitle: "📚 Guide des ingrédients",
-    educationDesc: "Découvrez les ingrédients courants et leur statut",
-    commonHaram: "Ingrédients haram courants",
-    commonSuspicious: "Ingrédients suspects courants",
-    commonHalal: "Ingrédients halal courants",
-    tipsTitle: "Conseils pour manger halal",
-    whyTitle: "Pourquoi vérifier les produits ?",
-    whySubtitle: "Des raisons qui rendent la vérification des ingrédients indispensable",
-    whyReason1Title: "Ingrédients cachés dangereux",
-    whyReason1Desc: "De nombreux produits contiennent des ingrédients d'origine animale cachés comme E471 et E120, difficiles à identifier sur l'étiquette.",
-    whyReason2Title: "Marketing trompeur",
-    whyReason2Desc: "Des mots comme 'naturel' et 'sain' ne signifient pas nécessairement halal. L'app détecte ces pièges.",
-    whyReason3Title: "Votre santé d'abord",
-    whyReason3Desc: "Connaître les ingrédients vous protège des allergies et substances nocives pour de meilleurs choix alimentaires.",
-    whyReason4Title: "Décision éclairée",
-    whyReason4Desc: "Au lieu de deviner, utilisez l'IA pour une analyse précise et fiable en quelques secondes.",
-  },
-  en: {
-    photoHighlights: "Ingredients on your photo",
-    photoRisky: "Risky",
-    photoBeneficial: "Beneficial / safe",
-    photoUncertain: "Uncertain",
-    photoScanned: "Scanned ingredient photo",
-    photoHide: "Hide highlights",
-    photoShow: "Show highlights",
-    photoLocating: "Locating ingredients…",
-    photoLocated: "ingredients located on the photo",
-    photoNotLocated: "Not confidently located in this photo.",
-    photoError: "Photo locations unavailable. Ingredient analysis is still available below.",
-    photoRetry: "Retry photo locations",
-    appName: "HalalCheck AI",
-    appSubtitle: "Smart ingredient analysis",
-    heroTitle: "Check your product in seconds",
-    heroDesc: "Photograph or search for a product to know if it's halal",
-    heroStep1: "Scan",
-    heroStep2: "Analyze",
-    heroStep3: "Result",
-    uploadTitle: "Photograph or upload the product",
-    uploadDesc: "Take a photo of the ingredients list and we'll analyze it",
-    takePhoto: "Take Photo",
-    uploadImage: "Upload Image",
-    scanBarcode: "Scan Barcode",
-    searchPlaceholder: "Search by product name or barcode...",
-    searchBtn: "Search",
-    analyzing: "Analyzing...",
-    analyzingDesc: "AI is checking the ingredients",
-    analysisComplete: "Analysis complete ✓",
-    harmfulTitle: "Harmful / Haram Ingredients",
-    suspiciousTitle: "Suspicious Ingredients",
-    safeTitle: "Safe / Halal Ingredients",
-    halalVerdict: "Halal Verdict",
-    marketingNotes: "⚠️ Deceptive Marketing Claims",
-    healthWarnings: "⚠️ Health Warnings",
-    alternatives: "💡 Suggested Halal Alternatives",
-    analyzeAnother: "Analyze Another Product",
-    confidence: "Confidence",
-    origin: "Origin",
-    disclaimer: "⚠️ This analysis is AI-based and may contain errors. Consult a specialist.",
-    explainSimply: "Explain Simply",
-    isSafe: "Is this safe?",
-    errorAnalysis: "Analysis error. Please try again.",
-    barcodeTitle: "Scan Barcode",
-    barcodeDesc: "Point camera at the barcode",
-    stopScanning: "Stop Scanning",
-    plant: "Plant-based",
-    animal: "Animal-based",
-    synthetic: "Synthetic",
-    darkMode: "Dark Mode",
-    lightMode: "Light Mode",
-    language: "Language",
-    halal: "Halal",
-    haram: "Haram",
-    suspicious: "Suspicious",
-    speakResult: "Speak Result",
-    voiceHalal: "This product is halal",
-    voiceHaram: "Warning! This product is haram",
-    voiceSuspicious: "This product is suspicious, check the ingredients",
-    knowMore: "Learn more",
-    reasonLabel: "Reason",
-    shareResult: "Share Result",
-    navHome: "Scan",
-    navEducation: "Learn",
-    navWhy: "Why?",
-    educationTitle: "📚 Ingredient Guide",
-    educationDesc: "Learn about common ingredients and their status",
-    commonHaram: "Common Haram Ingredients",
-    commonSuspicious: "Common Suspicious Ingredients",
-    commonHalal: "Common Halal Ingredients",
-    tipsTitle: "Tips for Eating Halal",
-    whyTitle: "Why check products?",
-    whySubtitle: "Reasons that make ingredient verification a daily necessity",
-    whyReason1Title: "Hidden dangerous ingredients",
-    whyReason1Desc: "Many products contain hidden animal-derived ingredients like E471 and E120 that are hard to identify from the label.",
-    whyReason2Title: "Marketing deception",
-    whyReason2Desc: "Words like 'natural' and 'healthy' don't necessarily mean halal. The app detects these tricks.",
-    whyReason3Title: "Your health first",
-    whyReason3Desc: "Knowing ingredients protects you from allergies and harmful substances for better dietary choices.",
-    whyReason4Title: "Informed decision",
-    whyReason4Desc: "Instead of guessing, use AI for accurate and reliable analysis in seconds.",
-  },
-};
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#2D7A4F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Halal Check AI" />
+    <meta name="google-site-verification" content="Syl_KH1zTRMELMEqQk0fD54frxrlKTh99jPmHbhr19I" />
+    <meta name="google-site-verification" content="S39FrmdoDzDr3AVhxMkZMW_i1mJzeGuMuO6ZjnjIpFE" />
+    <meta name="monetag" content="331e68913f4a5645ce7cbd2a967a0039" />
 
-export const languageNames: Record<Language, string> = {
-  ar: "العربية",
-  fr: "Français",
-  en: "English",
-};
+    <!-- العنوان والوصف المحسنان لتصدر المرتبة الأولى في غوغل -->
+    <title>Halal Check AI (HalalCheck AI) — فحص المنتجات الحلال بالذكاء الاصطناعي | Scanner Halal</title>
+    <meta name="description" content="افحص أي منتج غذائي في ثوانٍ وتأكد هل هو حلال أم حرام. كشف فوري للجيلاتين الحيواني وأرقام E المشبوهة بالباركود والكاميرا مجاناً. Scanner Halal par IA rapide et précis." />
+    <meta name="keywords" content="حلال شيك, فحص حلال, هل المنتج حلال, كشف الجيلاتين, أرقام E حلال, E441 حلال, E471 halal, جيلاتين خنزير, ماسح الباركود الحلال, تطبيق حلال, Halal Check AI, HalalCheck AI, halal scanner, scanner halal gratuit, application halal, verificateur halal, E-numbers halal, gélatine halal ou haram, halal food checker, is it halal" />
 
-export const isRTL = (lang: Language) => lang === "ar";
+    <link rel="canonical" href="https://halal-check-insight.lovable.app/" />
+    <link rel="alternate" hreflang="ar" href="https://halal-check-insight.lovable.app/" />
+    <link rel="alternate" hreflang="en" href="https://halal-check-insight.lovable.app/?lang=en" />
+    <link rel="alternate" hreflang="fr" href="https://halal-check-insight.lovable.app/?lang=fr" />
+    <link rel="alternate" hreflang="x-default" href="https://halal-check-insight.lovable.app/" />
+    <meta property="og:site_name" content="Halal Check AI" />
+    <meta property="og:title" content="Halal Check AI (HalalCheck AI) — فحص المنتجات الحلال بالذكاء الاصطناعي | Scanner Halal" />
+    <meta property="og:description" content="افحص أي منتج وتأكد هل هو حلال أم حرام في ثوانٍ. كشف أرقام E والجيلاتين مجاناً." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://halal-check-insight.lovable.app/" />
+    <meta property="og:image" content="https://halal-check-insight.lovable.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:image" content="https://halal-check-insight.lovable.app/og-image.jpg" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Halal Check AI — فحص المنتجات الحلال | Scanner Halal" />
+    <meta name="twitter:description" content="افحص أي منتج غذائي بالباركود والكاميرا بالذكاء الاصطناعي. مجاني وسريع." />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Halal Check AI",
+      "alternateName": ["HalalCheck AI", "HalalCheck", "Scanner Halal IA", "محرك البحث الحلال"],
+      "url": "https://halal-check-insight.lovable.app/",
+      "logo": "https://halal-check-insight.lovable.app/icons/icon-512.png",
+      "description": "AI-powered halal scanner and global halal search engine for products, ingredients and brands."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Halal Check AI",
+      "url": "https://halal-check-insight.lovable.app/",
+      "inLanguage": ["ar", "en", "fr"],
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://halal-check-insight.lovable.app/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Halal Check AI",
+      "url": "https://halal-check-insight.lovable.app/",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web, iOS, Android",
+      "description": "AI-powered halal product scanner. Check any food or cosmetic in seconds.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
