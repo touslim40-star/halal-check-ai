@@ -5,10 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAccount } from "@/hooks/useAccount";
-import { WifiOff, Download, Sparkles, CheckCircle2, Bot, Search, AlertTriangle, Crown, ShieldCheck } from "lucide-react";
+import { WifiOff, Download, Sparkles, CheckCircle2, Bot, Search, Crown, ShieldCheck, Radio } from "lucide-react";
 import { toast } from "sonner";
 
-// قاعدة بيانات محلية مصغرة للمواد الأكثر شيوعاً
+// قاعدة بيانات مصغرة للمواد المحرمة والمشتبهة
 const OFFLINE_HARAM_DB = [
   { name: "E120", label: "E120 (كارمين / خنفساء الكوشينيل)", status: "haram", reason: "مستخرج من حشرات غير مذكاة حلالاً" },
   { name: "E441", label: "E441 (جيلاتين خنزيري / غير مذكى)", status: "haram", reason: "مشتق من عظام وجلود خنزير أو حيوانات غير مذكاة" },
@@ -34,6 +34,24 @@ export const OfflineModePack = () => {
   const { lang } = useLanguage();
   const { isPremium, isVip } = useAccount();
   const isAr = lang === "ar";
+
+  // كشف حالة الإنترنت الحالية ومراقبتها تلقائياً
+  const [isOffline, setIsOffline] = useState<boolean>(() => typeof navigator !== "undefined" ? !navigator.onLine : false);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => {
+      setIsOffline(true);
+      toast.warning(isAr ? "⚠️ انقطع اتصال الإنترنت! تم تفعيل وضع الأوفلاين تلقائياً." : "⚠️ Internet lost! Offline mode activated.");
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [isAr]);
 
   const [isDownloaded, setIsDownloaded] = useState<boolean>(() => {
     return localStorage.getItem("halalcheck_offline_pack") === "true";
@@ -74,7 +92,6 @@ export const OfflineModePack = () => {
   };
 
   const handleUnlockWithPoints = () => {
-    // فتح الميزة وحفظ الحالة محلياً
     localStorage.setItem("halalcheck_offline_unlocked", "true");
     setIsUnlocked(true);
     toast.success(isAr ? "تم تفعيل الوضع بدون إنترنت بـ 100 نقطة!" : "Offline mode unlocked with 100 points!");
@@ -124,10 +141,27 @@ export const OfflineModePack = () => {
   };
 
   return (
-    <Card className="p-5 border-2 border-emerald-500/30 bg-gradient-to-br from-card via-card to-emerald-950/20 shadow-lg space-y-4 my-4">
+    <Card className={`p-4 sm:p-5 border-2 shadow-lg space-y-4 my-4 transition-all ${
+      isOffline 
+        ? "border-amber-500 bg-gradient-to-br from-card via-card to-amber-950/30 ring-2 ring-amber-500/20" 
+        : "border-emerald-500/30 bg-gradient-to-br from-card via-card to-emerald-950/20"
+    }`}>
+      {/* شريط تنبيه يظهر فقط عند انقطاع الإنترنت */}
+      {isOffline && (
+        <div className="flex items-center justify-between rounded-xl bg-amber-500/20 border border-amber-500/40 p-2.5 text-xs text-amber-500 font-bold animate-pulse">
+          <div className="flex items-center gap-2">
+            <Radio className="w-4 h-4 text-amber-500" />
+            <span>{isAr ? "📡 أنت الآن بدون إنترنت — وضع الطوارئ يعمل تلقائياً!" : "📡 You are offline — Emergency mode active!"}</span>
+          </div>
+          <Badge variant="outline" className="border-amber-500 text-amber-500 bg-amber-500/10">
+            Offline Active
+          </Badge>
+        </div>
+      )}
+
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
+          <div className={`p-2.5 rounded-xl ${isOffline ? "bg-amber-500/20 text-amber-500" : "bg-emerald-500/10 text-emerald-500"}`}>
             <WifiOff className="w-5 h-5" />
           </div>
           <div>
@@ -179,56 +213,59 @@ export const OfflineModePack = () => {
         )}
       </div>
 
-      {/* خطوة 2: فحص المكونات أوفلاين */}
-      {hasFullAccess && isDownloaded && (
-        <div className="space-y-3 pt-2 border-t border-border/50 text-xs">
-          <div>
-            <div className="flex justify-between items-center mb-1">
+      {/* خطوة 2: أدوات الفحص والمحادثة (تفتح إذا كانت محملة ومفعلة) */}
+      {isDownloaded && hasFullAccess && (
+        <div className="pt-2 border-t border-border/50 space-y-3">
+          {/* فحص مكون أوفلاين */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
               <span className="font-semibold flex items-center gap-1">
-                <Search className="w-3.5 h-3.5 text-primary" /> {isAr ? "فحص المكونات بدون نت:" : "Offline Ingredients Check:"}
+                <Search className="w-3.5 h-3.5 text-emerald-500" />
+                {isAr ? "فحص سريع للمكونات بدون نت:" : "Quick ingredient check:"}
               </span>
-              <span className="text-muted-foreground">{scansLeft}/3 {isAr ? "متبقية اليوم" : "left today"}</span>
+              <span className="text-muted-foreground">{scansLeft}/3 {isAr ? "متبقية" : "left"}</span>
             </div>
             <div className="flex gap-2">
               <Input
-                placeholder={isAr ? "اكتب E441 أو جيلاتين أو E120..." : "Type E441, gelatin..."}
+                placeholder={isAr ? "اكتب: E120، جيلاتين، E471..." : "Type E120, gelatin, E471..."}
                 value={scanQuery}
                 onChange={(e) => setScanQuery(e.target.value)}
                 className="text-xs h-8"
               />
-              <Button size="sm" onClick={handleOfflineScan} className="h-8 px-3">
-                {isAr ? "فحص" : "Scan"}
+              <Button size="sm" className="h-8 px-3 text-xs" onClick={handleOfflineScan}>
+                {isAr ? "فحص" : "Check"}
               </Button>
             </div>
             {scanResult && (
-              <div className="mt-2 p-2 rounded-lg bg-secondary/80 text-foreground text-xs font-medium">
+              <div className="p-2.5 rounded-lg bg-background/80 border text-xs leading-relaxed font-medium">
                 {scanResult}
               </div>
             )}
           </div>
 
-          {/* خطوة 3: دردشة الذكاء الاصطناعي الأوفلاين */}
-          <div>
-            <div className="flex justify-between items-center mb-1">
+          {/* محادثة محمد AI أوفلاين */}
+          <div className="space-y-1.5 pt-2 border-t border-border/30">
+            <div className="flex items-center justify-between text-xs">
               <span className="font-semibold flex items-center gap-1">
-                <Bot className="w-3.5 h-3.5 text-emerald-500" /> {isAr ? "مساعد الذكاء الاصطناعي السريع (~20 كلمة):" : "Fast AI Assistant (~20 words):"}
+                <Bot className="w-3.5 h-3.5 text-primary" />
+                {isAr ? "استشارة محمد AI السريعة (~20 كلمة):" : "Quick AI advisor (~20 words):"}
               </span>
-              <span className="text-muted-foreground">{chatsLeft}/3 {isAr ? "متبقية اليوم" : "left today"}</span>
+              <span className="text-muted-foreground">{chatsLeft}/3 {isAr ? "متبقية" : "left"}</span>
             </div>
             <div className="flex gap-2">
               <Input
-                placeholder={isAr ? "اسأل عن الجيلاتين، E471، الدجاج..." : "Ask about gelatin, chicken..."}
+                placeholder={isAr ? "اسأل: هل الجيلاتين حلال؟ هل E471 حرام؟" : "Ask: Is gelatin halal?"}
                 value={chatQuery}
                 onChange={(e) => setChatQuery(e.target.value)}
                 className="text-xs h-8"
               />
-              <Button size="sm" variant="secondary" onClick={handleOfflineChat} className="h-8 px-3">
-                {isAr ? "إرسال" : "Send"}
+              <Button size="sm" variant="secondary" className="h-8 px-3 text-xs" onClick={handleOfflineChat}>
+                {isAr ? "إرسال" : "Ask"}
               </Button>
             </div>
             {chatResult && (
-              <div className="mt-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                💡 {chatResult}
+              <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/20 text-xs leading-relaxed">
+                🤖 {chatResult}
               </div>
             )}
           </div>
