@@ -244,6 +244,11 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     setDetecting(true);
     try {
       const prepared = await prepareImage(file);
+      if (prepared.tooDark || prepared.blurry) {
+        setDetecting(false);
+        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        return;
+      }
       const blob = await (await fetch(prepared.dataUrl)).blob();
       const prepFile = new File([blob], file.name, { type: "image/jpeg" });
       await stopAll();
