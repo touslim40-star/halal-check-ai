@@ -172,7 +172,7 @@ export default function OfflineModePack() {
   }, [query, searched]);
 
   const handleSearch = () => {
-    if (!query.trim() || !photo || checks.some((value) => !value)) return;
+    if (!query.trim()) return;
     setSearched(true);
   };
 
@@ -206,7 +206,7 @@ export default function OfflineModePack() {
       <div className="mt-4 space-y-3">
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3">
           <Camera className="h-5 w-5 text-primary" />
-          <span className="flex-1 text-xs font-semibold text-foreground">{language === "ar" ? "التقط صورة واضحة لقائمة المكونات (إلزامي)" : language === "fr" ? "Photographiez clairement la liste (obligatoire)" : "Take a clear ingredient-list photo (required)"}</span>
+          <span className="flex-1 text-xs font-semibold text-foreground">{language === "ar" ? "أضف صورة اختيارية للرجوع إليها (لا يتم تحليلها دون إنترنت)" : language === "fr" ? "Ajouter une photo facultative (non analysée hors ligne)" : "Optional photo reference (not analyzed offline)"}</span>
           <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(event) => {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -239,7 +239,7 @@ export default function OfflineModePack() {
           className="min-h-24 resize-y bg-background text-sm leading-6"
           aria-label={c.placeholder}
         />
-        <Button type="submit" disabled={!query.trim() || !photo || checks.some((value) => !value)} className="w-full gap-2 sm:w-auto">
+        <Button type="submit" disabled={!query.trim()} className="w-full gap-2 sm:w-auto">
           <Search className="h-4 w-4" />
           {c.button}
         </Button>
