@@ -129,7 +129,11 @@ const Auth = () => {
     const go = () => {
       if (redirectedRef.current) return;
       redirectedRef.current = true;
-      navigate("/", { replace: true });
+      const requested = searchParams.get("redirect");
+      const destination = requested && requested.startsWith("/") && !requested.startsWith("//")
+        ? requested
+        : "/";
+      navigate(destination, { replace: true });
     };
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) go();
