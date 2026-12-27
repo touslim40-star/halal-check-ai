@@ -44,6 +44,7 @@ import OnboardingGate from "./components/OnboardingGate";
 import LivingBackground from "./components/LivingBackground";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import NetworkStatus from "./components/NetworkStatus";
+import ProductCompare from "./pages/ProductCompare";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -114,6 +115,8 @@ const App = () => (
                 <Route path="/account" element={<Account />} />
                 <Route path="/profile" element={<Account />} />
                 <Route path="/الاشتراك" element={<Pricing />} />
+                <Route path="/مقارنة-المنتجات" element={<ProductCompare />} />
+                <Route path="/compare" element={<ProductCompare />} />
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/upgrade" element={<Pricing />} />
                 <Route path="/النقاط" element={<Gamification />} />
