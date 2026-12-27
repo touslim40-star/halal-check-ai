@@ -3,17 +3,17 @@ import { ScanLine, Bot, Moon, Gift, Grid3x3 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const BottomNav = () => {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const labels = {
-    ar: { scan: "الفحص", ai: "محمد AI", islam: "إسلامي", rewards: "مكافآت", more: "المزيد" },
-    fr: { scan: "Analyse", ai: "Mohammed AI", islam: "Islam", rewards: "Récomp.", more: "Plus" },
-    en: { scan: "Scan", ai: "Mohammed AI", islam: "Islamic", rewards: "Rewards", more: "More" },
+  const l = {
+    scan: t("navHome"),
+    ai: t("navAssistant"),
+    islam: t("navIslam"),
+    rewards: t("navRewards"),
+    more: t("navMore"),
   };
-
-  const l = labels[lang as keyof typeof labels] ?? labels.en;
 
   const tabs = [
     { path: "/", icon: ScanLine, label: l.scan },
