@@ -15,6 +15,7 @@ DECLARE
 BEGIN
   IF auth.role() <> 'service_role'
      OR p_user_id IS NULL
+     OR p_verified_tier IS NULL
      OR p_verified_tier NOT IN ('free', 'premium', 'vip') THEN
     RAISE EXCEPTION 'forbidden';
   END IF;
