@@ -42,8 +42,21 @@ import Onboarding from "./pages/Onboarding";
 import Account from "./pages/Account";
 import OnboardingGate from "./components/OnboardingGate";
 import LivingBackground from "./components/LivingBackground";
+import AppErrorBoundary from "./components/AppErrorBoundary";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -54,6 +67,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <AppErrorBoundary>
               <LivingBackground />
               <OnboardingGate />
               <Routes>
@@ -161,6 +175,7 @@ const App = () => (
               <Footer />
               <BottomNav />
               <CookieConsent />
+              </AppErrorBoundary>
             </BrowserRouter>
           </TooltipProvider>
         </LanguageProvider>
