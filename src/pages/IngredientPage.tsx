@@ -14,6 +14,7 @@ const statusConfig = {
 const IngredientPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang, t } = useLanguage();
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
 
   const ingredient = ingredientPages.find((p) => p.slug === slug);
 
@@ -36,7 +37,7 @@ const IngredientPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>{`${ingredient.code} - ${ingredient.name[lang]} | HalalCheck AI`}</title>
+        <title>{`${ingredient.code} - ${ingredient.name[displayLang]} | HalalCheck AI`}</title>
         <meta name="description" content={ingredient.description[lang].slice(0, 155)} />
         <link rel="canonical" href={`https://halal-check-insight.lovable.app/${ingredient.slug}`} />
       </Helmet>
