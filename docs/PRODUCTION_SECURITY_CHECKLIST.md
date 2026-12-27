@@ -11,14 +11,14 @@ This repository contains code changes only. The production Supabase project and 
 
 ## Supabase Auth
 
-The repository's `supabase/config.toml` sets a 12-character minimum, uppercase/lowercase/digit/symbol requirements, email confirmation, and secure password-change defaults. These are not effective on the hosted project until the Auth configuration is applied there.
+The repository's `supabase/config.toml` sets a 12-character minimum, uppercase/lowercase/digit/symbol requirements, email confirmation, and secure password-change defaults. These are not effective on the hosted project until the Auth configuration is applied there. From the repository root, link the intended project and review the displayed target before pushing the configuration. With Supabase CLI v3, use `supabase link wyyzmcyjayqgnulraoio` followed by `supabase config push --remote wyyzmcyjayqgnulraoio`; inspect the proposed changes and confirm only when the project target is correct. The Dashboard's Authentication settings can also be used to verify the final values.
 
 In the hosted Supabase Dashboard, verify:
 - Email confirmations are enabled.
 - Minimum password length is 12.
 - Password requirements include uppercase, lowercase, digits, and symbols.
 - Leaked-password protection is enabled when available on the project's plan.
-- Password-change reauthentication is enabled.
+- Password-change reauthentication and current-password confirmation are enabled.
 - MFA is enabled for project administrators and considered for end users.
 - Auth rate limits and email/SMS providers are configured for production.
 
