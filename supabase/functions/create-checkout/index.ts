@@ -14,15 +14,23 @@ const ALLOWED_ORIGINS = new Set([
 // Monthly prices and the new VIP price are configured as Supabase Edge Function
 // secrets. Premium annual keeps the existing $9.99/year Stripe Price as a fallback.
 // Never create a checkout session when the configured Stripe Price is missing.
-const PLAN_CONFIG: Record<string, { tier: "premium" | "vip"; envKey: string; fallbackPriceId?: string }> = {
-  monthly_199: { tier: "premium", envKey: "STRIPE_PRICE_MONTHLY_199" },
-  premium_monthly_299: { tier: "premium", envKey: "STRIPE_PRICE_PREMIUM_MONTHLY_299" },
+const PLAN_CONFIG: Record<string, {
+  tier: "premium" | "vip";
+  envKey: string;
+  amount: number;
+  interval: "month" | "year";
+  fallbackPriceId?: string;
+}> = {
+  monthly_199: { tier: "premium", envKey: "STRIPE_PRICE_MONTHLY_199", amount: 199, interval: "month" },
+  premium_monthly_299: { tier: "premium", envKey: "STRIPE_PRICE_PREMIUM_MONTHLY_299", amount: 299, interval: "month" },
   premium_annual_999: {
     tier: "premium",
     envKey: "STRIPE_PRICE_PREMIUM_ANNUAL_999",
+    amount: 999,
+    interval: "year",
     fallbackPriceId: "price_1TitvJA98FQggGVoYT8S6PAa",
   },
-  vip_annual_999: { tier: "vip", envKey: "STRIPE_PRICE_VIP_ANNUAL_999" },
+  vip_annual_999: { tier: "vip", envKey: "STRIPE_PRICE_VIP_ANNUAL_999", amount: 999, interval: "year" },
 };
 
 const corsHeaders = {
@@ -99,6 +107,20 @@ serve(async (req) => {
     }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+    // Verify the selected Stripe Price so a misconfigured ID cannot charge
+    // a different USD amount or recurrence than the plan shown in the app.
+    const configuredPrice = await stripe.prices.retrieve(priceId);
+    if (
+      !configuredPrice.active ||
+      configuredPrice.currency !== "usd" ||
+      configuredPrice.unit_amount !== plan.amount ||
+      configuredPrice.recurring?.interval !== plan.interval ||
+      configuredPrice.recurring?.interval_count !== 1
+    ) {
+      console.error("[create-checkout] Stripe Price does not match displayed plan", requestedPlanCode);
+      return json({ error: "price_configuration_mismatch", plan: requestedPlanCode }, 503);
+    }
+
     let customerId = await findCustomerForUser(stripe, user.id, user.email);
 
     if (customerId) {
