@@ -515,6 +515,33 @@ export default function SmartBasket() {
           </section>
         )}
 
+        {isPremium && (
+          <section className="mb-5 overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-emerald-500/5 p-4 shadow-sm sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Route className="h-5 w-5" /></span>
+                <div>
+                  <h2 className="font-black">{tr("وضع رحلة التسوق", "Mode course", "Shopping trip mode")}</h2>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{tr("رتّب المنتجات حسب الأقسام، وعلّم ما وضعته في عربة التسوق أثناء جولتك.", "Classez les produits par rayon et cochez ceux placés dans votre chariot.", "Group items by aisle and tick them off as you put them in your cart.")}</p>
+                </div>
+              </div>
+              <button type="button" onClick={toggleShoppingTrip} className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold transition ${activeList?.tripActive ? "border border-primary/30 bg-background text-primary" : "bg-primary text-primary-foreground"}`}>
+                <ShoppingBasket className="h-4 w-4" />{activeList?.tripActive ? tr("إنهاء الرحلة", "Terminer la course", "Finish trip") : tr("ابدأ التسوق", "Commencer", "Start shopping")}
+              </button>
+            </div>
+            {activeList?.tripActive && (
+              <div className="mt-4 rounded-xl border border-primary/15 bg-background/70 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold">{tr("تقدم جمع المنتجات", "Progression des achats", "Shopping progress")}</span>
+                  <span className="font-black text-primary">{purchasedCount}/{items.length} · {tripProgress}%</span>
+                </div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500" style={{ width: `${tripProgress}%` }} /></div>
+                <p className="mt-2 text-[11px] text-muted-foreground">{tr("تظهر العناصر غير المجمّعة أولاً، ثم تُرتب حسب القسم الذي أدخلته.", "Les articles restants apparaissent d’abord, puis par rayon.", "Uncollected items appear first, grouped by the aisle you entered.")}</p>
+              </div>
+            )}
+          </section>
+        )}
+
         <section className="mb-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Plus className="h-5 w-5" /></span>
@@ -543,7 +570,12 @@ export default function SmartBasket() {
                 <div className="flex items-center gap-2 rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground"><Lock className="h-4 w-4 shrink-0 text-amber-600" />{tr("الكمية والأسعار والملاحظات من مزايا Premium.", "Quantité, prix et notes sont réservés à Premium.", "Quantity, pricing, and notes are Premium features.")}</div>
               )}
             </div>
-            {isPremium && <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("ملاحظات خاصة بالمنتج", "Notes sur le produit", "Item notes")}</span><textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={240} rows={2} placeholder={tr("مثلاً: تحقق من مصدر الجيلاتين أو حجم العبوة…", "Ex. : vérifier la source de la gélatine…", "e.g. Check gelatin source or package size…")} className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary" /></label>}
+            {isPremium && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("القسم داخل المتجر", "Rayon du magasin", "Store aisle")}</span><input value={aisle} onChange={(event) => setAisle(event.target.value)} maxLength={60} placeholder={tr("مثلاً: الألبان، المنظفات…", "Ex. : produits laitiers…", "e.g. Dairy, cleaning…")} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" /></label>
+                <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("ملاحظات خاصة بالمنتج", "Notes sur le produit", "Item notes")}</span><input value={note} onChange={(event) => setNote(event.target.value)} maxLength={240} placeholder={tr("مثلاً: تحقق من مصدر الجيلاتين…", "Ex. : vérifier la source de la gélatine…", "e.g. Check the gelatin source…")} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" /></label>
+              </div>
+            )}
             <button type="submit" disabled={!name.trim() || !canAddItem || (isPremium && (!Number.isInteger(Number(quantity)) || Number(quantity) < 1 || Number(quantity) > 99))} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"><Plus className="h-4 w-4" />{tr("إضافة للقائمة", "Ajouter à la liste", "Add to list")}</button>
           </form>
         </section>
@@ -586,10 +618,47 @@ export default function SmartBasket() {
                     <div className="min-w-0 flex-1">
                       <h3 className={`break-words text-sm font-bold ${done ? "text-muted-foreground line-through" : ""}`}>{item.name}</h3>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">{item.brand ? `${item.brand} · ` : ""}{categoryName(item.category)}{isPremium ? ` · ${tr("الكمية", "Qté", "Qty")} ${item.quantity ?? 1}` : ""}</p>
+                      {isPremium && item.aisle && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"><MapPin className="h-3 w-3" />{item.aisle}</p>}
                       {isPremium && item.note && <p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{item.note}</p>}
                       {isPremium && item.priceDzd != null && <p className="mt-1 text-xs font-bold text-primary">{formatDzd(lineTotal, locale)}{(item.quantity ?? 1) > 1 ? ` · ${formatDzd(item.priceDzd, locale)} ${tr("للوحدة", "par unité", "each")}` : ""}</p>}
+                      {activeList?.tripActive && (
+                        <button type="button" onClick={() => togglePurchased(item.id)} className={`mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${item.purchased ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "border border-primary/20 text-primary hover:bg-primary/5"}`}>
+                          {item.purchased ? <Check className="h-3.5 w-3.5" /> : <ShoppingBasket className="h-3.5 w-3.5" />}
+                          {item.purchased ? tr("تم وضعه في العربة", "Ajouté au chariot", "Added to cart") : tr("علّم كمجمّع", "Marquer comme pris", "Mark as collected")}
+                        </button>
+                      )}
+                      {isVip && (
+                        <div className="mt-2 rounded-xl border border-violet-500/15 bg-violet-500/5 p-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-violet-700 dark:text-violet-300"><Store className="h-3.5 w-3.5" />{tr("مقارنة أسعار المتاجر", "Comparaison des magasins", "Store price comparison")}</span>
+                            <button type="button" onClick={() => { setOfferForItem(offerForItem === item.id ? null : item.id); setOfferStore(""); setOfferPrice(""); }} className="rounded-lg border border-violet-500/20 bg-background px-2.5 py-1.5 text-[10px] font-bold text-violet-700 dark:text-violet-300">{offerForItem === item.id ? tr("إغلاق", "Fermer", "Close") : tr("تسجيل سعر", "Ajouter un prix", "Add a price")}</button>
+                          </div>
+                          {item.offers && item.offers.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {[...item.offers].sort((a, b) => a.priceDzd - b.priceDzd).map((offer) => (
+                                <span key={offer.store} className="rounded-lg border border-violet-500/15 bg-background px-2 py-1 text-[10px]"><strong>{offer.store}</strong> · {formatDzd(offer.priceDzd, locale)}</span>
+                              ))}
+                            </div>
+                          )}
+                          {getBestOffer(item) && (
+                            <p className="mt-2 flex flex-wrap items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                              <TrendingDown className="h-3.5 w-3.5" />{tr("أقل سعر مسجّل:", "Prix le plus bas saisi :", "Lowest entered price:")} {getBestOffer(item)?.store} · {formatDzd((getBestOffer(item)?.priceDzd ?? 0) * (item.quantity ?? 1), locale)}
+                              {storeSavings(item) > 0 && <span className="font-medium text-muted-foreground"> · {tr("فرق يصل إلى", "Écart jusqu’à", "Difference up to")} {formatDzd(storeSavings(item) * (item.quantity ?? 1), locale)}</span>}
+                            </p>
+                          )}
+                          {offerForItem === item.id && (
+                            <form onSubmit={(event) => addStoreOffer(event, item.id)} className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                              <input value={offerStore} onChange={(event) => setOfferStore(event.target.value)} required maxLength={60} placeholder={tr("اسم المتجر", "Nom du magasin", "Store name")} className="h-9 min-w-0 rounded-lg border border-input bg-background px-2 text-xs outline-none focus:border-primary" />
+                              <input type="number" min="0" max="1000000000" step="1" value={offerPrice} onChange={(event) => setOfferPrice(event.target.value)} required placeholder={tr("السعر بالدينار", "Prix en DZD", "Price in DZD")} className="h-9 min-w-0 rounded-lg border border-input bg-background px-2 text-xs outline-none focus:border-primary" />
+                              <button type="submit" disabled={!offerStore.trim() || offerPrice.trim() === "" || !Number.isFinite(Number(offerPrice)) || Number(offerPrice) < 0} className="h-9 rounded-lg bg-violet-600 px-3 text-xs font-bold text-white disabled:opacity-50">{tr("حفظ السعر", "Enregistrer", "Save price")}</button>
+                            </form>
+                          )}
+                          <p className="mt-1 text-[10px] text-muted-foreground">{tr("الأسعار تدخلها أنت يدوياً؛ ليست عروضاً مباشرة أو أسعاراً مؤكدة من المتاجر.", "Les prix sont saisis manuellement ; ce ne sont pas des offres en direct.", "Prices are entered manually; these are not live or store-verified offers.")}</p>
+                        </div>
+                      )}
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
+                      {activeList?.tripActive && item.purchased && <BadgeCheck className="h-4 w-4 text-emerald-600" />}
                       <span className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:inline-flex ${done ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>{done ? tr("تمت المراجعة", "Examiné", "Reviewed") : tr("بانتظار الفحص", "À analyser", "To review")}</span>
                       <button type="button" onClick={() => removeItem(item.id)} aria-label={tr("حذف المنتج", "Supprimer le produit", "Delete item")} className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                     </div>
@@ -604,7 +673,7 @@ export default function SmartBasket() {
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
           <p>{tr("تنبيه: القائمة أداة لتنظيم المشتريات فقط. علامة «تمت المراجعة» لا تعني أن المنتج حاصل على شهادة حلال. راجع نتيجة الفحص ومصادرها وتحقق من الشهادات الرسمية عند الحاجة.", "Attention : cette liste organise vos achats. « Examiné » ne signifie pas certifié halal. Consultez les preuves et certificats officiels si nécessaire.", "Note: this list only organizes your shopping. “Reviewed” does not mean a product is halal-certified. Check scan evidence and official certificates when needed.")}</p>
         </aside>
-        <p className="mt-4 text-center text-[11px] text-muted-foreground">{tr("تُحفظ بيانات السلة محلياً على هذا الجهاز فقط. لا تتوفر المزامنة السحابية في هذه النسخة.", "Les données du panier restent sur cet appareil. La synchronisation cloud n’est pas disponible dans cette version.", "Basket data is stored only on this device. Cloud sync is not available in this version.")}</p>
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">{tr("بيانات القوائم وأسعار المتاجر تحفظ محلياً على جهازك فقط. أسعار المتاجر تسجلها يدوياً وقد تتغير؛ تحقق منها قبل الشراء. لا توجد مزامنة سحابية في هذه النسخة.", "Les listes et les prix sont enregistrés uniquement sur cet appareil. Les prix sont saisis manuellement et peuvent changer ; vérifiez-les avant achat. Pas de synchronisation cloud dans cette version.", "Lists and store prices stay on this device only. Store prices are entered manually and may change; verify them before purchase. Cloud sync is not available in this version.")}</p>
       </main>
     </div>
   );
