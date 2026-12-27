@@ -187,6 +187,7 @@ export default function OfflineModePack() {
           <Link to="/pricing" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Crown className="h-4 w-4" />{language === "ar" ? "عرض الاشتراكات" : language === "fr" ? "Voir les abonnements" : "View paid plans"}</Link>
         </div>
       ) : (
+        <>
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Database className="h-5 w-5" />
@@ -268,6 +269,7 @@ export default function OfflineModePack() {
       <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{c.hint}</p>
       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{c.footer}</p>
       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{language === "ar" ? "الصورة شرط لتوثيق الملصق فقط؛ البحث الحالي يتم في قاعدة نصية محلية محدودة ولا يستخرج النص من الصورة تلقائياً." : language === "fr" ? "La photo sert uniquement de référence ; la recherche actuelle porte sur le texte saisi et n’effectue pas d’OCR." : "The photo is for reference only; lookup uses the text you enter and does not automatically OCR the image."}</p>
+        </>
       )}
     </Card>
   );
