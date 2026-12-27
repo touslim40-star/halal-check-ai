@@ -4,3 +4,13 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
+// Register the offline app-shell cache in production. Service workers require HTTPS
+// (or localhost) and become active after the browser installs the updated worker.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
+      console.warn("[HalalCheck] Offline support could not be enabled:", error);
+    });
+  });
+}
+
