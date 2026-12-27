@@ -14,7 +14,6 @@ import WhyInspect from "./pages/WhyInspect";
 import NotFound from "./pages/NotFound";
 import BottomNav from "./components/BottomNav";
 import CookieConsent from "./components/CookieConsent";
-import MonetagAds from "./components/MonetagAds";
 import Footer from "./components/Footer";
 import IngredientPage from "./pages/IngredientPage";
 import IngredientsList from "./pages/IngredientsList";
@@ -162,7 +161,6 @@ const App = () => (
               <Footer />
               <BottomNav />
               <CookieConsent />
-              <MonetagAds />
             </BrowserRouter>
           </TooltipProvider>
         </LanguageProvider>
