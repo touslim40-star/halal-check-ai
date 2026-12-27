@@ -440,9 +440,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
       )}
 
       {/* Ad bottom */}
-      <AdBanner slot="results-bottom" size="large" />
-
-      {/* Disclaimer */}
+{/* Disclaimer */}
       <div className="animate-fade-up rounded-xl bg-muted/50 border p-4 text-center" style={{ animationDelay: "0.5s" }}>
         <div className="flex items-center justify-center gap-2 mb-1">
           <Info className="w-4 h-4 text-muted-foreground" />
