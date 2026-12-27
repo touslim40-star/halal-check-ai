@@ -33,6 +33,26 @@ describe("scan request validation", () => {
     });
   });
 
+  it("accepts up to three prepared product photos", () => {
+    const image = "data:image/jpeg;base64," + "A".repeat(24);
+    expect(validateScanInput({ images_base64: [image, image, image] })).toMatchObject({
+      ok: true,
+      value: { images_base64: [image, image, image] },
+    });
+  });
+
+  it("rejects too many photos and mixed single/multiple image fields", () => {
+    const image = "data:image/jpeg;base64," + "A".repeat(24);
+    expect(validateScanInput({ images_base64: [image, image, image, image] })).toEqual({
+      ok: false,
+      code: "invalid_image",
+    });
+    expect(validateScanInput({ image_base64: image, images_base64: [image] })).toEqual({
+      ok: false,
+      code: "bad_request",
+    });
+  });
+
   it("rejects unsupported image types and malformed base64", () => {
     expect(validateScanInput({ image_base64: "data:image/svg+xml;base64,PHN2Zz4=" })).toEqual({
       ok: false,
