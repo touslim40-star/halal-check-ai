@@ -4,7 +4,7 @@
  * profiles, scans, rewards, billing and all API responses are never cached.
  */
 const CACHE_PREFIX = "halalcheck-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v1";
+const CACHE_NAME = CACHE_PREFIX + "v2";
 const CORE_FILES = [
   "/manifest.json",
   "/icons/icon-192.png",
@@ -49,7 +49,8 @@ self.addEventListener("install", (event) => {
     const cache = await caches.open(CACHE_NAME);
 
     // Cache the application document, then discover Vite's versioned JS/CSS bundles.
-    const documentResponse = await cacheResponse(cache, "/");
+    const documentResponse = (await cacheResponse(cache, "/")) || (await cacheResponse(cache, "/index.html"));
+    if (documentResponse) await cache.put("/index.html", documentResponse.clone());
     if (documentResponse) {
       const html = await documentResponse.clone().text();
       const assetUrls = new Set();
