@@ -59,7 +59,8 @@ const statusClr = (s?: string) => s === "halal" ? "text-safe bg-safe/10" : s ===
 
 const HalalSearch = () => {
   const { lang } = useLanguage();
-  const t = STR[lang];
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
+  const t = STR[displayLang];
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const [tab, setTab] = useState<Tab>("products");
@@ -249,8 +250,8 @@ const HalalSearch = () => {
                 <Link key={i.slug} to={`/${i.slug}`} className="rounded-xl border bg-card p-3 flex gap-3 items-center hover:bg-muted/40">
                   <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${statusClr(i.status)}`}><Icon className="w-5 h-5" /></div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-sm text-foreground">{i.code} — {i.name[lang]}</h3>
-                    <p className="text-xs text-muted-foreground truncate">{i.origin[lang]}</p>
+                    <h3 className="font-semibold text-sm text-foreground">{i.code} — {i.name[displayLang]}</h3>
+                    <p className="text-xs text-muted-foreground truncate">{i.origin[displayLang]}</p>
                   </div>
                   <ExternalLink className="w-4 h-4 text-muted-foreground" />
                 </Link>
