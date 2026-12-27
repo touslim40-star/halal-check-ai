@@ -156,7 +156,7 @@ const Index = () => {
       <main className="container max-w-5xl pb-24 pt-5 px-4 sm:pt-8">
         {appState === "idle" && (
           <div className="space-y-6">
-            <HeroSection onScan={() => setAppState("scan-photo")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <HeroSection onScan={() => setAppState("scan-photo")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
             <div className="mx-auto max-w-2xl space-y-6">
    <OfflineModePack />           
               
