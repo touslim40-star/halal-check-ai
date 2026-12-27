@@ -14,10 +14,10 @@ export const TIERS = {
     name: "VIP",
     priceId: "price_1TitvlA98FQggGVoViixZcSM",
     productId: "prod_UiKaQ4hr7Xv0EQ",
-    price: 29.99,
+    price: 9.99,
     interval: "year" as const,
-    displayPrice: "$29.99/year",
+    displayPrice: "$9.99/year",
   },
 } as const;
 
-export const FREE_DAILY_SCAN_LIMIT = 5;
+export const FREE_DAILY_SCAN_LIMIT = 3;
