@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
@@ -417,7 +417,7 @@ const DailyRewards = () => {
               <span
                 key={i}
                 className="rw-confetti-piece absolute top-0 w-2 h-3 rounded-[2px]"
-                style={{ left: c.left, background: c.color, ["--dx" as any]: c.dx, ["--rot" as any]: c.rot, animationDelay: c.delay }}
+                style={{ left: c.left, background: c.color, "--dx": c.dx, "--rot": c.rot, animationDelay: c.delay } as CSSProperties & Record<"--dx" | "--rot", string>}
               />
             ))}
           </div>
