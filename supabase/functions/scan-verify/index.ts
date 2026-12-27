@@ -347,7 +347,7 @@ serve(async (req) => {
       independentFingerprints.length >= 2 &&
       independentFingerprints.every((fingerprint) => fingerprint === independentFingerprints[0]);
 
-    if (fingerprints.length >= 2 && !sourceListsAgree) {
+    if (independentFingerprints.length >= 2 && !sourceListsAgree) {
       conflicts.push("قوائم المكونات تختلف بين المصادر");
     }
 
