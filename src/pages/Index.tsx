@@ -169,6 +169,15 @@ const Index = () => {
               <span className="text-xl font-black text-primary transition group-hover:translate-x-1">›</span>
             </Link>
 
+            <Link to="/مقارنة-المنتجات" className="group mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-cyan-500/25 bg-gradient-to-r from-cyan-500/10 via-card to-purple-500/5 p-4 shadow-md transition hover:-translate-y-0.5 hover:border-cyan-500/50">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-500/15 text-2xl">⚖️</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-black text-foreground">{lang === "ar" ? "مختبر المقارنة الذكية" : lang === "fr" ? "Laboratoire de comparaison" : "Smart comparison lab"}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "قارن حتى 4 منتجات جنباً إلى جنب، مع درجاتها والمكونات التي تحتاج إلى مراجعة." : lang === "fr" ? "Comparez jusqu’à 4 produits et leurs ingrédients à vérifier." : "Compare up to four products side by side, including scores and ingredients to review."}</span>
+              </span>
+              <span className="text-xl font-black text-cyan-600 transition group-hover:translate-x-1">›</span>
+            </Link>
+
             <div className="mx-auto max-w-2xl space-y-6">
    <OfflineModePack />           
               
