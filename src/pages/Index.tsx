@@ -25,7 +25,7 @@ import { Helmet } from "react-helmet-async";
 type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
 
 const Index = () => {
-  const { t, lang } = useLanguage();
+  const { t, lang, analysisLanguage } = useLanguage();
   const [appState, setAppState] = useState<AppState>("idle");
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -46,7 +46,7 @@ const Index = () => {
     setResult(null);
     setAppState("analyzing");
 
-    const outcome = await runScan(input, lang, controller.signal);
+    const outcome = await runScan(input, lang, controller.signal, analysisLanguage);
     if (controller.signal.aborted) return;
 
     if (outcome.ok !== true) {
@@ -77,7 +77,7 @@ const Index = () => {
     } else {
       toast.success(t("analysisComplete"));
     }
-  }, [lang, t]);
+  }, [lang, t, analysisLanguage]);
 
   const handleRecheck = useCallback(async () => {
     if (!lastInput.current) return;
@@ -85,7 +85,7 @@ const Index = () => {
     scanController.current?.abort();
     const controller = new AbortController();
     scanController.current = controller;
-    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang, controller.signal);
+    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang, controller.signal, analysisLanguage);
     if (controller.signal.aborted) return;
     setRechecking(false);
     if (outcome.ok !== true) {
@@ -96,7 +96,7 @@ const Index = () => {
     toast.success(
       lang === "ar" ? "تمت إعادة التحقق" : lang === "fr" ? "Vérification refaite" : "Re-verified",
     );
-  }, [lang]);
+  }, [lang, analysisLanguage]);
 
   const analyzeText = useCallback(
     (ingredients_text: string, product_name: string) => runPipeline({ ingredients_text, product_name }),
