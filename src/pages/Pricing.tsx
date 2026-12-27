@@ -9,17 +9,17 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { TIERS } from "@/lib/pricing";
 
+type Localized = { ar: string; fr: string; en: string };
 type Plan = {
-  id: string;
-  icon: any;
+  id: "free" | "premium" | "vip";
+  icon: typeof Zap;
   iconColor: string;
-  name: { ar: string; en: string };
+  name: Localized;
   price: string;
-  period: { ar: string; en: string };
-  badge?: { ar: string; en: string };
-  features: ReadonlyArray<{ ar: string; en: string }>;
+  period: Localized;
+  badge?: Localized;
+  features: ReadonlyArray<Localized>;
 };
 
 const plans: ReadonlyArray<Plan> = [
@@ -27,53 +27,51 @@ const plans: ReadonlyArray<Plan> = [
     id: "free",
     icon: Zap,
     iconColor: "text-primary",
-    name: { ar: "مجاني", en: "Free" },
+    name: { ar: "مجاني", fr: "Gratuit", en: "Free" },
     price: "$0",
-    period: { ar: "للأبد", en: "Forever" },
+    period: { ar: "للأبد", fr: "À vie", en: "Forever" },
     features: [
-      { ar: "5 فحوصات يومياً", en: "5 scans/day" },
-      { ar: "نتائج أساسية", en: "Basic results" },
-      { ar: "قاعدة بيانات عالمية", en: "Global database" },
-      { ar: "مكتبة المكونات", en: "Ingredients library" },
-      { ar: "مع إعلانات", en: "With ads" },
+      { ar: "5 فحوصات يومياً", fr: "5 analyses par jour", en: "5 scans per day" },
+      { ar: "نتائج أساسية", fr: "Résultats essentiels", en: "Essential results" },
+      { ar: "قاعدة بيانات عالمية", fr: "Base de données mondiale", en: "Global product database" },
+      { ar: "مكتبة المكونات", fr: "Bibliothèque des ingrédients", en: "Ingredient reference library" },
     ],
   },
   {
     id: "premium",
     icon: Crown,
     iconColor: "text-yellow-500",
-    name: { ar: "بريميوم", en: "Premium" },
+    name: { ar: "بريميوم", fr: "Premium", en: "Premium" },
     price: "$9.99",
-    period: { ar: "/سنة", en: "/year" },
-    badge: { ar: "الأكثر شعبية", en: "Most Popular" },
+    period: { ar: "/سنة", fr: "/an", en: "/year" },
+    badge: { ar: "الأكثر شعبية", fr: "Le plus populaire", en: "Most popular" },
     features: [
-      { ar: "🚀 فحص غير محدود", en: "🚀 Unlimited scans" },
-      { ar: "🧠 تحليل AI متطور", en: "🧠 Advanced AI" },
-      { ar: "📊 نتائج مفصلة", en: "📊 Detailed results" },
-      { ar: "📜 سجل كامل", en: "📜 Full history" },
-      { ar: "❤️ حفظ غير محدود", en: "❤️ Unlimited favorites" },
-      { ar: "🚫 بدون إعلانات", en: "🚫 No ads" },
-      { ar: "🎨 ثيمات مميزة", en: "🎨 Premium themes" },
-      { ar: "🔥 الوصول المبكر", en: "🔥 Early access" },
+      { ar: "🚀 فحوصات غير محدودة", fr: "🚀 Analyses illimitées", en: "🚀 Unlimited scans" },
+      { ar: "🧠 تحليل AI متطور", fr: "🧠 Analyse IA avancée", en: "🧠 Advanced AI analysis" },
+      { ar: "📊 نتائج مفصلة", fr: "📊 Résultats détaillés", en: "📊 Detailed results" },
+      { ar: "📜 سجل كامل", fr: "📜 Historique complet", en: "📜 Full scan history" },
+      { ar: "❤️ حفظ غير محدود", fr: "❤️ Favoris illimités", en: "❤️ Unlimited favorites" },
+      { ar: "🎨 ثيمات مميزة", fr: "🎨 Thèmes exclusifs", en: "🎨 Premium themes" },
+      { ar: "🔥 الوصول المبكر", fr: "🔥 Accès anticipé", en: "🔥 Early access" },
     ],
   },
   {
     id: "vip",
     icon: Sparkles,
     iconColor: "text-purple-500",
-    name: { ar: "VIP", en: "VIP" },
+    name: { ar: "VIP", fr: "VIP", en: "VIP" },
     price: "$29.99",
-    period: { ar: "/سنة", en: "/year" },
-    badge: { ar: "الأفضل", en: "Best Value" },
+    period: { ar: "/سنة", fr: "/an", en: "/year" },
+    badge: { ar: "الخطة الأعلى", fr: "Offre supérieure", en: "Top tier" },
     features: [
-      { ar: "✨ كل مميزات Premium", en: "✨ All Premium features" },
-      { ar: "🤖 مساعد AI شخصي", en: "🤖 Personal AI assistant" },
-      { ar: "📈 تقارير متقدمة", en: "📈 Advanced reports" },
-      { ar: "🏆 شارة VIP", en: "🏆 VIP badge" },
-      { ar: "⚡ دعم فوري", en: "⚡ Priority support" },
-      { ar: "🎁 محتوى حصري", en: "🎁 Exclusive content" },
-      { ar: "📦 تنزيل تقارير PDF", en: "📦 PDF reports" },
-      { ar: "🌟 ميزات حصرية مبكرة", en: "🌟 Beta features" },
+      { ar: "✨ كل مميزات Premium", fr: "✨ Tous les avantages Premium", en: "✨ All Premium benefits" },
+      { ar: "🤖 مساعد AI متقدم", fr: "🤖 Assistant IA avancé", en: "🤖 Advanced AI assistant" },
+      { ar: "📈 تقارير متقدمة", fr: "📈 Rapports avancés", en: "📈 Advanced reports" },
+      { ar: "🏆 شارة VIP", fr: "🏆 Badge VIP", en: "🏆 VIP badge" },
+      { ar: "⚡ أولوية الدعم", fr: "⚡ Assistance prioritaire", en: "⚡ Priority support" },
+      { ar: "🎁 محتوى حصري", fr: "🎁 Contenu exclusif", en: "🎁 Exclusive content" },
+      { ar: "📦 تنزيل تقارير PDF", fr: "📦 Export PDF", en: "📦 PDF report export" },
+      { ar: "🌟 ميزات تجريبية مبكرة", fr: "🌟 Accès anticipé aux nouveautés", en: "🌟 Early beta features" },
     ],
   },
 ];
@@ -193,7 +191,7 @@ const Pricing = () => {
           </p>
           {currentTier !== "free" && (
             <Badge className="mt-3 bg-green-500 text-white">
-              {lang === "ar" ? `✅ أنت ${currentTier === "vip" ? "VIP" : "Premium"} حالياً` : `✅ You are ${currentTier.toUpperCase()}`}
+              {msg(`✅ أنت ${currentTier === "vip" ? "VIP" : "Premium"} حالياً`, `✅ Votre formule : ${currentTier.toUpperCase()}`, `✅ Your plan: ${currentTier.toUpperCase()}`)}
             </Badge>
           )}
         </div>
@@ -216,27 +214,27 @@ const Pricing = () => {
                 {plan.badge && !isCurrent && (
                   <div className="absolute top-0 end-0">
                     <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-gradient-to-r from-primary to-purple-500">
-                      {lang === "ar" ? plan.badge.ar : plan.badge.en}
+                      {plan.badge[lang]}
                     </Badge>
                   </div>
                 )}
                 {isCurrent && (
                   <div className="absolute top-0 end-0">
                     <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-green-500">
-                      {lang === "ar" ? "خطتك" : "Your Plan"}
+                      {msg("خطتك", "Votre formule", "Your plan")}
                     </Badge>
                   </div>
                 )}
                 <CardHeader className="text-center">
                   <Icon className={`h-12 w-12 mx-auto mb-2 ${plan.iconColor}`} />
-                  <CardTitle className="text-2xl">{lang === "ar" ? plan.name.ar : plan.name.en}</CardTitle>
+                  <CardTitle className="text-2xl">{plan.name[lang]}</CardTitle>
                   <div className="mt-2">
                     <span className="text-4xl font-bold">{plan.price}</span>
-                    <span className="text-sm text-muted-foreground">{lang === "ar" ? plan.period.ar : plan.period.en}</span>
+                    <span className="text-sm text-muted-foreground">{plan.period[lang]}</span>
                   </div>
                   {subscriptionEnd && isCurrent && (
                     <p className="text-xs text-green-600 mt-1">
-                      {lang === "ar" ? "ينتهي: " : "Ends: "}{new Date(subscriptionEnd).toLocaleDateString()}
+                      {msg("ينتهي: ", "Se termine le : ", "Ends: ")}{new Date(subscriptionEnd).toLocaleDateString(lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-US")}
                     </p>
                   )}
                 </CardHeader>
@@ -245,18 +243,18 @@ const Pricing = () => {
                     {plan.features.map((f, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
                         <Check className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-                        <span>{lang === "ar" ? f.ar : f.en}</span>
+                        <span>{f[lang]}</span>
                       </li>
                     ))}
                   </ul>
                   {plan.id === "free" ? (
                     <Button variant="outline" className="w-full" onClick={() => navigate("/")}>
-                      {lang === "ar" ? "ابدأ مجاناً" : "Start Free"}
+                      {msg("ابدأ مجاناً", "Commencer gratuitement", "Start free")}
                     </Button>
                   ) : isCurrent ? (
                     <Button variant="outline" className="w-full gap-2" onClick={handleManage} disabled={loading === "manage"}>
                       {loading === "manage" && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {lang === "ar" ? "إدارة الاشتراك" : "Manage"}
+                      {msg("إدارة الاشتراك", "Gérer l’abonnement", "Manage subscription")}
                     </Button>
                   ) : (
                     <Button
@@ -265,7 +263,7 @@ const Pricing = () => {
                       disabled={loading === plan.id}
                     >
                       {loading === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crown className="h-4 w-4" />}
-                      {lang === "ar" ? "اشترك الآن" : "Subscribe"}
+                      {msg("اشترك الآن", "S’abonner", "Subscribe")}
                     </Button>
                   )}
                 </CardContent>
