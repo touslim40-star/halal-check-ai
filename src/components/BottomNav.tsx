@@ -17,7 +17,7 @@ const BottomNav = () => {
 
   const tabs = [
     { path: "/", icon: ScanLine, label: l.scan },
-    { path: "/محمد-ai", icon: Bot, label: l.ai },
+    { path: "/المرافق-الذكي", icon: Bot, label: lang === "ar" ? "المرافق الذكي" : lang === "fr" ? "Compagnon intelligent" : lang === "en" ? "Smart Companion" : l.ai },
     { path: "/خدمات-إسلامية", icon: Moon, label: l.islam },
     { path: "/المكافآت", icon: Gift, label: l.rewards },
     { path: "/المزيد", icon: Grid3x3, label: l.more },
