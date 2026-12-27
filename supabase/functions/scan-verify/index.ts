@@ -67,7 +67,7 @@ const SYSTEM_PROMPT = `أنت محرك تحليل مكونات دقيق (حلا�
   "alternatives": [],
   "health_warnings": []
 }
-الحقول النصية بالعربية. JSON فقط بدون أي شرح.`;
+الحقول التفسيرية بلغة الإخراج المحددة في الطلب. قيمة halal_status تبقى بالعربية كما هو محدد أعلاه. JSON فقط بدون أي شرح.`;
 
 async function offLookup(barcode: string, responseLanguage: string): Promise<Src> {
   try {
