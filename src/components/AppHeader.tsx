@@ -1,4 +1,4 @@
-import { Shield, Moon, Sun, Globe, Languages } from "lucide-react";
+import { Shield, Moon, Sun, Globe } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language, languageNames } from "@/i18n/translations";
