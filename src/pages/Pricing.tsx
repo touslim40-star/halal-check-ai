@@ -12,7 +12,8 @@ import { useNavigate } from "react-router-dom";
 
 type Localized = { ar: string; fr: string; en: string };
 type Plan = {
-  id: "free" | "premium" | "vip";
+  id: "free" | "monthly_199" | "premium_monthly_299" | "premium_annual_999" | "vip_annual_999";
+  tier: "free" | "premium" | "vip";
   icon: typeof Zap;
   iconColor: string;
   name: Localized;
@@ -22,56 +23,77 @@ type Plan = {
   features: ReadonlyArray<Localized>;
 };
 
+const paidFeatures: ReadonlyArray<Localized> = [
+  { ar: "فحوصات AI متقدمة بلا حد يومي", fr: "Analyses IA avancées sans quota quotidien", en: "Advanced AI scans without a daily cap" },
+  { ar: "حتى 3 صور للمنتج في الفحص الواحد", fr: "Jusqu’à 3 photos par analyse", en: "Up to 3 product photos per scan" },
+  { ar: "سجل الفحوصات والمفضلة", fr: "Historique et favoris", en: "Scan history and favorites" },
+  { ar: "مساعد Mohammed AI والمحادثة الصوتية", fr: "Assistant Mohammed AI et conversation vocale", en: "Mohammed AI assistant and voice chat" },
+  { ar: "وضع دون إنترنت بمرجع محلي محدود للمكونات", fr: "Mode hors ligne avec une référence locale limitée", en: "Offline mode with a limited local ingredient reference" },
+  { ar: "كل الميزات المدفوعة مفعّلة بعد تأكيد الدفع", fr: "Toutes les fonctions payantes après confirmation du paiement", en: "All paid features after payment confirmation" },
+];
+
 const plans: ReadonlyArray<Plan> = [
   {
     id: "free",
+    tier: "free",
     icon: Zap,
     iconColor: "text-primary",
     name: { ar: "مجاني", fr: "Gratuit", en: "Free" },
     price: "$0",
     period: { ar: "للأبد", fr: "À vie", en: "Forever" },
     features: [
-      { ar: "5 فحوصات يومياً", fr: "5 analyses par jour", en: "5 scans per day" },
-      { ar: "نتائج أساسية", fr: "Résultats essentiels", en: "Essential results" },
-      { ar: "قاعدة بيانات عالمية", fr: "Base de données mondiale", en: "Global product database" },
-      { ar: "مكتبة المكونات", fr: "Bibliothèque des ingrédients", en: "Ingredient reference library" },
+      { ar: "3 فحوصات فقط كل يوم", fr: "3 analyses par jour", en: "3 scans per day" },
+      { ar: "نتائج أساسية مع توضيح درجة الثقة", fr: "Résultats essentiels avec niveau de confiance", en: "Essential results with confidence level" },
+      { ar: "قاعدة بيانات المنتجات ومكتبة المكونات", fr: "Base produits et bibliothèque d’ingrédients", en: "Product database and ingredient library" },
     ],
   },
   {
-    id: "premium",
+    id: "monthly_199",
+    tier: "premium",
+    icon: Zap,
+    iconColor: "text-emerald-500",
+    name: { ar: "اشتراك شهري", fr: "Mensuel", en: "Monthly" },
+    price: "$1.99",
+    period: { ar: "/شهر", fr: "/mois", en: "/month" },
+    features: paidFeatures,
+  },
+  {
+    id: "premium_monthly_299",
+    tier: "premium",
     icon: Crown,
     iconColor: "text-yellow-500",
-    name: { ar: "بريميوم", fr: "Premium", en: "Premium" },
+    name: { ar: "Premium شهري", fr: "Premium mensuel", en: "Premium Monthly" },
+    price: "$2.99",
+    period: { ar: "/شهر", fr: "/mois", en: "/month" },
+    badge: { ar: "الأكثر شعبية", fr: "Le plus populaire", en: "Most popular" },
+    features: paidFeatures,
+  },
+  {
+    id: "premium_annual_999",
+    tier: "premium",
+    icon: Crown,
+    iconColor: "text-yellow-500",
+    name: { ar: "Premium سنوي", fr: "Premium annuel", en: "Premium Annual" },
     price: "$9.99",
     period: { ar: "/سنة", fr: "/an", en: "/year" },
-    badge: { ar: "الأكثر شعبية", fr: "Le plus populaire", en: "Most popular" },
     features: [
-      { ar: "🚀 فحوصات غير محدودة", fr: "🚀 Analyses illimitées", en: "🚀 Unlimited scans" },
-      { ar: "🧠 تحليل AI متطور", fr: "🧠 Analyse IA avancée", en: "🧠 Advanced AI analysis" },
-      { ar: "📊 نتائج مفصلة", fr: "📊 Résultats détaillés", en: "📊 Detailed results" },
-      { ar: "📜 سجل كامل", fr: "📜 Historique complet", en: "📜 Full scan history" },
-      { ar: "❤️ حفظ غير محدود", fr: "❤️ Favoris illimités", en: "❤️ Unlimited favorites" },
-      { ar: "🎨 ثيمات مميزة", fr: "🎨 Thèmes exclusifs", en: "🎨 Premium themes" },
-      { ar: "🔥 الوصول المبكر", fr: "🔥 Accès anticipé", en: "🔥 Early access" },
+      ...paidFeatures,
+      { ar: "قيمة سنوية أوفر مقارنة بالدفع الشهري", fr: "Tarif annuel plus avantageux", en: "Lower annual cost than monthly billing" },
     ],
   },
   {
-    id: "vip",
+    id: "vip_annual_999",
+    tier: "vip",
     icon: Sparkles,
     iconColor: "text-purple-500",
-    name: { ar: "VIP", fr: "VIP", en: "VIP" },
-    price: "$29.99",
+    name: { ar: "VIP سنوي", fr: "VIP annuel", en: "VIP Annual" },
+    price: "$9.99",
     period: { ar: "/سنة", fr: "/an", en: "/year" },
     badge: { ar: "الخطة الأعلى", fr: "Offre supérieure", en: "Top tier" },
     features: [
-      { ar: "✨ كل مميزات Premium", fr: "✨ Tous les avantages Premium", en: "✨ All Premium benefits" },
-      { ar: "🤖 مساعد AI متقدم", fr: "🤖 Assistant IA avancé", en: "🤖 Advanced AI assistant" },
-      { ar: "📈 تقارير متقدمة", fr: "📈 Rapports avancés", en: "📈 Advanced reports" },
-      { ar: "🏆 شارة VIP", fr: "🏆 Badge VIP", en: "🏆 VIP badge" },
-      { ar: "⚡ أولوية الدعم", fr: "⚡ Assistance prioritaire", en: "⚡ Priority support" },
-      { ar: "🎁 محتوى حصري", fr: "🎁 Contenu exclusif", en: "🎁 Exclusive content" },
-      { ar: "📦 تنزيل تقارير PDF", fr: "📦 Export PDF", en: "📦 PDF report export" },
-      { ar: "🌟 ميزات تجريبية مبكرة", fr: "🌟 Accès anticipé aux nouveautés", en: "🌟 Early beta features" },
+      ...paidFeatures,
+      { ar: "شارة VIP وتقارير متقدمة", fr: "Badge VIP et rapports avancés", en: "VIP badge and advanced reports" },
+      { ar: "أولوية الدعم والميزات التجريبية", fr: "Assistance prioritaire et nouveautés en avant-première", en: "Priority support and early features" },
     ],
   },
 ];
@@ -125,7 +147,7 @@ const Pricing = () => {
     }
   };
 
-  const handleSubscribe = async (tier: string) => {
+  const handleSubscribe = async (planCode: string) => {
     if (!user) {
       toast.info(msg("سجّل الدخول أولاً لإتمام الاشتراك", "Connectez-vous d'abord", "Please sign in first"));
       navigate("/تسجيل-الدخول?redirect=%2Fالاشتراك");
@@ -135,17 +157,13 @@ const Pricing = () => {
       toast.info(msg("تحقق من حالة اشتراكك أولاً", "Vérifiez d’abord votre abonnement", "Check your subscription status first"));
       return;
     }
-    if (tier === currentTier) {
-      toast.info(msg("أنت مشترك بالفعل في هذه الخطة", "Vous avez déjà cette formule", "You're already on this plan"));
-      return;
-    }
     if (currentTier !== "free") {
       await handleManage();
       return;
     }
-    setLoading(tier);
+    setLoading(planCode);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", { body: { tier } });
+      const { data, error } = await supabase.functions.invoke("create-checkout", { body: { planCode } });
       if (error) {
         const response = (error as any)?.context;
         const details = response && typeof response.clone === "function"
@@ -156,7 +174,9 @@ const Pricing = () => {
           return;
         }
         const reason = details?.error;
-        const message = reason === "checkout_not_configured"
+        const message = reason === "price_not_configured"
+          ? msg("هذا السعر لم يُربط بعد ببوابة الدفع. لن يتم خصم أي مبلغ قبل إعداده.", "Ce tarif n’est pas encore relié au prestataire de paiement. Aucun débit ne sera effectué avant sa configuration.", "This price is not connected to checkout yet. No payment will be taken until it is configured.")
+          : reason === "checkout_not_configured"
           ? msg("الدفع غير مهيأ على الخادم بعد. راجع إعدادات Stripe في Supabase.", "Le paiement n’est pas encore configuré sur le serveur.", "Stripe checkout is not configured on the server yet.")
           : reason === "verified_account_required"
           ? msg("أكد بريدك الإلكتروني أولاً ثم أعد المحاولة.", "Confirmez d’abord votre e-mail.", "Verify your email before continuing.")
@@ -210,7 +230,7 @@ const Pricing = () => {
         <meta property="og:type" content="website" />
       </Helmet>
       <AppHeader />
-      <main className="container max-w-6xl py-8 px-4 pb-24">
+      <main className="container max-w-7xl py-8 px-4 pb-24">
         <div className="text-center mb-8 animate-fade-in">
           <Badge variant="secondary" className="mb-3">{lang === "ar" ? "🌟 خطط احترافية" : "🌟 Pro Plans"}</Badge>
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
@@ -232,11 +252,11 @@ const Pricing = () => {
             <Button variant="outline" size="sm" onClick={() => void checkSubscription()}>{msg("إعادة التحقق", "Réessayer", "Retry verification")}</Button>
           </div>
         )}
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
           {plans.map((plan, idx) => {
             const Icon = plan.icon;
-            const isCurrent = currentTier === plan.id;
-            const isFeatured = plan.id === "premium";
+            const isCurrent = (plan.tier === "vip" && currentTier === "vip") || (plan.id === "premium_annual_999" && currentTier === "premium");
+            const isFeatured = plan.id === "premium_monthly_299";
             return (
               <Card
                 key={plan.id}
@@ -275,7 +295,7 @@ const Pricing = () => {
                   )}
                 </CardHeader>
                 <CardContent>
-                  <ul className="space-y-2 mb-6 min-h-[280px]">
+                  <ul className="space-y-2 mb-6 min-h-[360px]">
                     {plan.features.map((f, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
                         <Check className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
@@ -283,7 +303,7 @@ const Pricing = () => {
                       </li>
                     ))}
                   </ul>
-                  {plan.id === "free" ? (
+                  {plan.tier === "free" ? (
                     <Button variant="outline" className="w-full" onClick={() => navigate("/")}>
                       {msg("ابدأ مجاناً", "Commencer gratuitement", "Start free")}
                     </Button>
@@ -309,6 +329,11 @@ const Pricing = () => {
         </div>
 
 
+        <div className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
+          <p className="text-sm font-bold text-foreground">{msg("كل الاشتراكات المدفوعة تفتح الميزات المدفوعة فور تأكيد مزوّد الدفع للاشتراك.", "Tous les abonnements payants activent les fonctions après confirmation du prestataire.", "Every paid plan unlocks paid features as soon as the payment provider confirms the subscription.")}</p>
+          <p className="mt-2 text-xs leading-6 text-muted-foreground">{msg("تنبيه دقة: وضع عدم الاتصال يوفّر مرجعاً محلياً محدوداً للمكونات فقط؛ الفحص الكامل بالذكاء الاصطناعي والصور يحتاج إلى الإنترنت.", "Précision : le mode hors ligne fournit uniquement une petite référence locale ; l’analyse IA complète et les images nécessitent Internet.", "Accuracy note: offline mode provides a limited local ingredient reference only; full AI and image scans require an internet connection.")}</p>
+        </div>
+
         <section className="mt-12 space-y-5">
           <div className="text-center">
             <Badge variant="outline" className="mb-2">{msg("ما وراء الفحص العادي", "Au-delà du scan classique", "Beyond a basic scan")}</Badge>
@@ -331,6 +356,17 @@ const Pricing = () => {
                 </CardContent>
               </Card>;
             })}
+          </div>
+        </section>
+
+        <section className="mt-10 rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-card to-primary/5 p-5 sm:p-7">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="mt-1 h-7 w-7 shrink-0 text-emerald-600" />
+            <div>
+              <h2 className="text-xl font-black">{msg("حماية الحساب والبطاقة البنكية", "Protection du compte et de la carte", "Account and bank-card protection")}</h2>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">{msg("لا تكتب رقم البطاقة أو تاريخ انتهائها أو CVV داخل التطبيق أو في المحادثة. عند توفر الاشتراك ينتقل الدفع إلى صفحة مستضافة لدى مزوّد الدفع. يحتفظ HalalCheck AI بحالة الاشتراك ومعرّفاته للتحقق من المزايا، وليس برقم البطاقة الكامل أو CVV.", "Ne saisissez pas le numéro de carte, sa date d’expiration ou le CVV dans l’application ou le chat. Le paiement s’effectue sur une page hébergée par le prestataire. HalalCheck AI conserve les identifiants et l’état de l’abonnement, pas le numéro complet ni le CVV.", "Never enter your card number, expiry date, or CVV inside the app or chat. Checkout is handled on a provider-hosted page. HalalCheck AI keeps subscription identifiers and status—not the full card number or CVV.")}</p>
+              <p className="mt-2 text-xs leading-6 text-muted-foreground">{msg("تحقق من عنوان صفحة الدفع قبل إدخال معلوماتك، ولا تشارك كلمة المرور أو رمز التحقق مع أي شخص.", "Vérifiez l’adresse de paiement et ne partagez jamais votre mot de passe ou code de vérification.", "Verify the checkout address and never share your password or verification code.")}</p>
+            </div>
           </div>
         </section>
 
@@ -363,9 +399,9 @@ const Pricing = () => {
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             {msg(
-              "🔒 دفع آمن ومشفّر • إلغاء في أي وقت • يعمل على كل أجهزتك",
-              "🔒 Paiement sécurisé • Annulation à tout moment • Sur tous vos appareils",
-              "🔒 Secure encrypted payment • Cancel anytime • Works on all your devices"
+              "🔒 صفحة دفع لدى مزوّد خارجي • لا نطلب CVV داخل التطبيق • تحقق من الاشتراك عبر الخادم",
+              "🔒 Paiement chez un prestataire externe • Aucun CVV dans l’application • Vérification côté serveur",
+              "🔒 Provider-hosted checkout • No in-app CVV collection • Server-side entitlement verification"
             )}
           </p>
         </div>
