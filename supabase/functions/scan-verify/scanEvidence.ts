@@ -60,16 +60,16 @@ export function areIngredientsSupportedBySource(
 ): boolean {
   if (ingredients.length === 0 || sourceTexts.length === 0) return false;
   const source = sourceTexts.map((text) =>
-    text.normalize("NFKC").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ""),
+    text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""),
   ).join(" ");
 
   return ingredients.every((ingredient) => {
-    const eNumber = (ingredient.e_number || ingredient.name).match(/e\\s?\\d{3,4}[a-z]?/i)?.[0];
+    const eNumber = (ingredient.e_number || ingredient.name).match(/e\s?\d{3,4}[a-z]?/i)?.[0];
     if (eNumber) {
-      const normalizedCode = eNumber.toLowerCase().replace(/\\s/g, "");
+      const normalizedCode = eNumber.toLowerCase().replace(/\s/g, "");
       if (source.includes(normalizedCode)) return true;
     }
-    const name = ingredient.name.normalize("NFKC").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "");
+    const name = ingredient.name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
     return name.length >= 3 && source.includes(name);
   });
 }
