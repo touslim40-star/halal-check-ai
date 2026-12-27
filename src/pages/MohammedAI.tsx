@@ -21,20 +21,23 @@ const SUGGESTIONS = [
   "اقترح بدائل حلال للجبن الفرنسي",
 ];
 
-const WELCOME =
-  "أهلًا 👋 أنا **محمد AI** 🤖\n\nأرسل لي اسم المنتج أو صورة المكونات وسأحلله لك فورًا.\nيمكنك أيضًا سؤالي عن أي رمز E أو مكون مشبوه.";
+const getWelcome = (lang: string) => lang === "ar"
+  ? "أهلًا 👋 أنا **المرافق الذكي** 🤖\n\nأرسل اسم المنتج أو صورة المكونات وسأساعدك في فهمها. يمكنك سؤالي عن رموز E والمكونات المشبوهة."
+  : lang === "fr"
+    ? "Bonjour 👋 Je suis votre **compagnon intelligent** 🤖\n\nEnvoyez le nom du produit ou une photo des ingrédients. Je vous aiderai à les comprendre."
+    : "Hello 👋 I’m your **Smart Companion** 🤖\n\nSend a product name or ingredient photo. I can help explain ingredients and E-numbers.";
 
 const MohammedAI = () => {
   const { isPremium, loading: premiumLoading } = usePremium();
   const { lang } = useLanguage();
-  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: WELCOME }]);
+  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: getWelcome(lang) }]);
   const [input, setInput] = useState(() => new URLSearchParams(window.location.search).get("question")?.slice(0, 1_000) ?? "");
   const [loading, setLoading] = useState(false);
   const [attachment, setAttachment] = useState<string | null>(null);
   const [preparingPhoto, setPreparingPhoto] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [listening, setListening] = useState(false);
-  const [voiceOn, setVoiceOn] = useState<boolean>(() => localStorage.getItem("mohammedai-voice") === "1");
+  const [voiceOn, setVoiceOn] = useState<boolean>(() => localStorage.getItem("smart-companion-voice") === "1");
   const endRef = useRef<HTMLDivElement>(null);
   const recogRef = useRef<any>(null);
   const lastSpokenRef = useRef<string>("");
@@ -93,7 +96,7 @@ const MohammedAI = () => {
       : "");
     if ((!content && !image) || loading) return;
     if (!isPremium) {
-      toast.error(lang === "ar" ? "🔒 محمد AI المتقدم للمشتركين فقط" : "🔒 Advanced Mohammed AI is for subscribers only");
+      toast.error(lang === "ar" ? "🔒 المرافق الذكي المتقدم للمشتركين فقط" : "🔒 Advanced Smart Companion is for subscribers only");
       return;
     }
     const userMsg: Msg = { role: "user", content, image };
@@ -173,8 +176,8 @@ const MohammedAI = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Helmet>
-        <title>محمد AI — مساعد الحلال الذكي | HalalCheck</title>
-        <meta name="description" content="تحدث مع محمد AI، مساعدك الذكي لتحليل المنتجات ومعرفة الحلال من الحرام فورًا." />
+        <title>المرافق الذكي | HalalCheck</title>
+        <meta name="description" content="تحدث مع المرافق الذكي لفهم مكونات المنتجات ورموز E." />
       </Helmet>
       <AppHeader />
       <main className="container max-w-lg flex-1 flex flex-col pt-4 pb-32 px-4">
@@ -183,7 +186,7 @@ const MohammedAI = () => {
             <Bot className="w-7 h-7 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="font-bold text-lg flex items-center gap-1">محمد AI <Sparkles className="w-4 h-4 text-primary" /></h1>
+            <h1 className="font-bold text-lg flex items-center gap-1">المرافق الذكي <Sparkles className="w-4 h-4 text-primary" /></h1>
             <p className="text-xs text-muted-foreground">مساعدك الذكي · تحدث معه بصوتك</p>
           </div>
           <button
@@ -204,7 +207,7 @@ const MohammedAI = () => {
               <div className="flex-1">
                 <div className="font-bold text-sm flex items-center gap-1">
                   <Crown className="w-4 h-4 text-yellow-500" />
-                  {lang === "ar" ? "محمد AI المتقدم — Premium" : "Advanced Mohammed AI — Premium"}
+                  {lang === "ar" ? "المرافق الذكي المتقدم — Premium" : "Advanced Smart Companion — Premium"}
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
                   {lang === "ar"
@@ -242,7 +245,7 @@ const MohammedAI = () => {
             <div className="flex justify-start">
               <div className="bg-card border rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                <span className="text-sm text-muted-foreground">محمد AI يحلل...</span>
+                <span className="text-sm text-muted-foreground">المرافق الذكي يحلل...</span>
               </div>
             </div>
           )}
@@ -270,7 +273,7 @@ const MohammedAI = () => {
             <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
               <img src={attachment} alt="Preview of product photo" className="h-14 w-14 rounded-lg object-cover" />
               <span className="flex-1 text-xs font-semibold text-muted-foreground">
-                {lang === "ar" ? "الصورة جاهزة للإرسال إلى محمد AI" : lang === "fr" ? "Photo prête à envoyer à Mohammed AI" : "Photo ready to send to Mohammed AI"}
+                {lang === "ar" ? "الصورة جاهزة للإرسال إلى محمد AI" : lang === "fr" ? "Photo prête à envoyer à Smart Companion" : "Photo ready to send to Mohammed AI"}
               </span>
               <Button type="button" variant="ghost" size="icon" onClick={() => setAttachment(null)} aria-label="Remove photo">
                 <X className="h-4 w-4" />
