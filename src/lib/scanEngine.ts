@@ -73,9 +73,9 @@ const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>>
     en: { message: "Analysis credits exhausted.", hint: "Add credits to continue." },
   },
   quota_exceeded: {
-    ar: { message: "انتهت فحوصاتك المجانية لليوم (5).", hint: "اشترك في Premium لفحوصات غير محدودة." },
-    fr: { message: "Vos 5 analyses gratuites du jour sont épuisées.", hint: "Passez Premium pour des analyses illimitées." },
-    en: { message: "You've used your 5 free scans for today.", hint: "Go Premium for unlimited scans." },
+    ar: { message: "انتهت فحوصاتك المجانية لليوم (3).", hint: "اشترك في Premium لفحوصات غير محدودة." },
+    fr: { message: "Vos 3 analyses gratuites du jour sont épuisées.", hint: "Passez Premium pour des analyses illimitées." },
+    en: { message: "You've used your 3 free scans for today.", hint: "Go Premium for unlimited scans." },
   },
   unauthorized: {
     ar: { message: "يجب تسجيل الدخول لإجراء الفحص.", hint: "أنشئ حسابًا مجانيًا في ثوانٍ." },
