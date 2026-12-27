@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { BellRing, Plus, Radar, ShieldAlert, ShieldCheck, ShieldQuestion, X } from "lucide-react";
+import { BellRing, Plus, Radar, ShieldQuestion, X } from "lucide-react";
+import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { addWatchedIngredient, findWatchedMatches, getWatchedIngredients, removeWatchedIngredient, type WatchedIngredient } from "@/lib/ingredientRadar";
 import type { AnalysisResult } from "@/components/AnalysisResults";
@@ -35,6 +36,11 @@ export default function IngredientRadarPanel({ result }: Props) {
     if (response.ok) {
       setWatched(response.items);
       setDraft("");
+      toast.success(tr("أُضيف المكوّن إلى الرادار", "Ingrédient ajouté au radar", "Ingredient added to radar"));
+    } else if (response.reason === "duplicate") {
+      toast.info(tr("هذا المكوّن موجود بالفعل في قائمتك", "Cet ingrédient est déjà suivi", "This ingredient is already on your watchlist"));
+    } else if (response.reason === "limit") {
+      toast.error(tr("وصلت إلى الحد الأقصى وهو 30 مكوّناً", "La limite de 30 ingrédients est atteinte", "The 30-ingredient limit has been reached"));
     }
   };
 
