@@ -298,13 +298,17 @@ serve(async (req) => {
           })
         : [];
 
-    const safeIngredients = cleanIngredients(a.safe_ingredients, "safe");
-    const harmfulIngredients = cleanIngredients(a.harmful_ingredients, "harmful");
-    const suspiciousIngredients = cleanIngredients(a.suspicious_ingredients, "suspicious");
-    const ingredientsFound =
+    const hasIngredientEvidence =
+      Boolean(ingredients_text) ||
+      scanImages.length > 0 ||
+      found.some((source) => typeof source.ingredients_text === "string" && source.ingredients_text.trim().length > 8);
+    const safeIngredients = hasIngredientEvidence ? cleanIngredients(a.safe_ingredients, "safe") : [];
+    const harmfulIngredients = hasIngredientEvidence ? cleanIngredients(a.harmful_ingredients, "harmful") : [];
+    const suspiciousIngredients = hasIngredientEvidence ? cleanIngredients(a.suspicious_ingredients, "suspicious") : [];
+    let ingredientsFound =
       safeIngredients.length + harmfulIngredients.length + suspiciousIngredients.length > 0 &&
-      a.ingredients_found !== false;
-    const ingredientCount = safeIngredients.length + harmfulIngredients.length + suspiciousIngredients.length;
+      a.ingredients_found === true;
+    let ingredientCount = safeIngredients.length + harmfulIngredients.length + suspiciousIngredients.length;
 
     const normalizeHalalStatus = (value: unknown): string => {
       const status = cleanText(value, 60).toLowerCase();
@@ -365,6 +369,16 @@ serve(async (req) => {
       : hasScanImages ? "partial" : "none";
     if (hasScanImages && (ocrQuality === "poor" || ocrQuality === "none")) {
       missing.push("صورة المكونات غير واضحة للقراءة");
+    }
+
+    // If OCR is not clear and no independent text source exists, do not show
+    // model-guessed ingredient classifications as if they were extracted facts.
+    if (hasScanImages && ocrQuality !== "good" && !ingredients_text && sourceIngredientRows.length === 0) {
+      safeIngredients.length = 0;
+      harmfulIngredients.length = 0;
+      suspiciousIngredients.length = 0;
+      ingredientsFound = false;
+      ingredientCount = 0;
     }
 
     // This score describes evidence completeness; it is not the probability that a product is halal.
