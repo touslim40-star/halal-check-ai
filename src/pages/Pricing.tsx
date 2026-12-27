@@ -136,7 +136,10 @@ const Pricing = () => {
   const checkSubscription = async (): Promise<string | null> => {
     try {
       const { data, error } = await supabase.functions.invoke("check-subscription");
-      if (error || !data) return null;
+      if (error || !data) {
+        setSubscriptionState("error");
+        return null;
+      }
       setCurrentTier(data.tier || "free");
       setSubscriptionEnd(data.subscription_end ?? null);
       setSubscriptionState("ready");
@@ -176,6 +179,8 @@ const Pricing = () => {
         const reason = details?.error;
         const message = reason === "price_not_configured"
           ? msg("هذا السعر لم يُربط بعد ببوابة الدفع. لن يتم خصم أي مبلغ قبل إعداده.", "Ce tarif n’est pas encore relié au prestataire de paiement. Aucun débit ne sera effectué avant sa configuration.", "This price is not connected to checkout yet. No payment will be taken until it is configured.")
+          : reason === "price_configuration_mismatch"
+          ? msg("إعداد سعر الدفع لا يطابق السعر أو المدة الظاهرة. أوقفنا العملية لحمايتك ولم يتم إنشاء الدفع.", "Le tarif configuré ne correspond pas au prix ou à la durée affichés. Le paiement a été bloqué.", "The configured Stripe Price does not match the displayed amount or billing period. Checkout was blocked.")
           : reason === "checkout_not_configured"
           ? msg("الدفع غير مهيأ على الخادم بعد. راجع إعدادات Stripe في Supabase.", "Le paiement n’est pas encore configuré sur le serveur.", "Stripe checkout is not configured on the server yet.")
           : reason === "verified_account_required"
@@ -255,7 +260,7 @@ const Pricing = () => {
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
           {plans.map((plan, idx) => {
             const Icon = plan.icon;
-            const isCurrent = (plan.tier === "vip" && currentTier === "vip") || (plan.id === "premium_annual_999" && currentTier === "premium");
+            const isCurrent = plan.tier === "vip" && currentTier === "vip";
             const isFeatured = plan.id === "premium_monthly_299";
             return (
               <Card
