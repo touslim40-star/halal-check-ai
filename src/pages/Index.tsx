@@ -14,7 +14,7 @@ import InstallPrompt from "@/components/InstallPrompt";
 import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
-import OfflineModePack from "@/components/src/components/OfflineModePack";
+import OfflineModePack from "@/components/OfflineModePack";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
