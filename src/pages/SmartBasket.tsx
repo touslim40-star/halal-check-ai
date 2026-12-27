@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowUpRight, BadgeCheck, CheckCircle2, Circle, ClipboardList, Crown,
   Download, FlaskConical, ListPlus, Lock, Package, Plus, ScanLine, Search,
-  Share2, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet, X,
+  Share2, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet, X, Store, Route, Check, MapPin, TrendingDown,
 } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -12,6 +12,7 @@ import { usePremium } from "@/hooks/usePremium";
 
 type BasketCategory = "food" | "cosmetic" | "other";
 type BasketStatus = "pending" | "reviewed";
+type StoreOffer = { store: string; priceDzd: number; updatedAt: number };
 type BasketItem = {
   id: string;
   name: string;
@@ -22,6 +23,9 @@ type BasketItem = {
   quantity?: number;
   priceDzd?: number;
   note?: string;
+  aisle?: string;
+  purchased?: boolean;
+  offers?: StoreOffer[];
 };
 type ShoppingList = {
   id: string;
@@ -29,6 +33,8 @@ type ShoppingList = {
   createdAt: number;
   items: BasketItem[];
   budgetDzd?: number;
+  tripActive?: boolean;
+  tripStartedAt?: number;
 };
 type BasketState = { lists: ShoppingList[]; activeListId: string };
 type FilterType = "all" | "pending" | "reviewed";
@@ -69,6 +75,17 @@ function cleanItems(value: unknown): BasketItem[] {
     quantity: Number.isInteger(item.quantity) ? Math.min(99, Math.max(1, Number(item.quantity))) : 1,
     priceDzd: Number.isFinite(item.priceDzd) && Number(item.priceDzd) >= 0 ? Math.min(1_000_000_000, Number(item.priceDzd)) : undefined,
     note: cleanString(item.note, 240),
+    aisle: cleanString(item.aisle, 60),
+    purchased: item.purchased === true,
+    offers: Array.isArray(item.offers)
+      ? item.offers.filter((offer): offer is StoreOffer =>
+          Boolean(offer && typeof offer.store === "string" && Number.isFinite(offer.priceDzd) && Number(offer.priceDzd) >= 0)
+        ).slice(0, 20).map((offer) => ({
+          store: cleanString(offer.store, 60),
+          priceDzd: Math.min(1_000_000_000, Number(offer.priceDzd)),
+          updatedAt: Number.isFinite(offer.updatedAt) ? Number(offer.updatedAt) : Date.now(),
+        }))
+      : [],
   }));
 }
 
@@ -105,6 +122,8 @@ function loadBasket(): BasketState {
         budgetDzd: Number.isFinite(list.budgetDzd) && Number(list.budgetDzd) > 0
           ? Math.min(1_000_000_000, Number(list.budgetDzd))
           : undefined,
+        tripActive: list.tripActive === true,
+        tripStartedAt: Number.isFinite(list.tripStartedAt) ? Number(list.tripStartedAt) : undefined,
       }));
       const safeLists = lists.length ? lists : [fallback];
       const savedActiveId = cleanString((parsed as BasketState).activeListId, 80);
@@ -144,6 +163,10 @@ export default function SmartBasket() {
   const [quantity, setQuantity] = useState("1");
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
+  const [aisle, setAisle] = useState("");
+  const [offerForItem, setOfferForItem] = useState<string | null>(null);
+  const [offerStore, setOfferStore] = useState("");
+  const [offerPrice, setOfferPrice] = useState("");
   const [newListName, setNewListName] = useState("");
   const [filter, setFilter] = useState<FilterType>("all");
   const [query, setQuery] = useState("");
@@ -161,6 +184,9 @@ export default function SmartBasket() {
   const reviewedCount = items.filter((item) => item.status === "reviewed").length;
   const pendingCount = items.length - reviewedCount;
   const progress = items.length ? Math.round((reviewedCount / items.length) * 100) : 0;
+  const purchasedCount = items.filter((item) => item.purchased).length;
+  const tripProgress = items.length ? Math.round((purchasedCount / items.length) * 100) : 0;
+  const comparedProductsCount = items.filter((item) => (item.offers?.length ?? 0) > 0).length;
   const pricedItems = items.filter((item) => typeof item.priceDzd === "number");
   const estimatedTotal = items.reduce((sum, item) => sum + (item.priceDzd ?? 0) * (item.quantity ?? 1), 0);
   const remainingBudget = activeList?.budgetDzd ? activeList.budgetDzd - estimatedTotal : null;
@@ -174,8 +200,15 @@ export default function SmartBasket() {
       const matchesFilter = filter === "all" || item.status === filter;
       const matchesQuery = !needle || `${item.name} ${item.brand} ${item.note ?? ""}`.toLocaleLowerCase().includes(needle);
       return matchesFilter && matchesQuery;
-    }).sort((a, b) => b.createdAt - a.createdAt);
-  }, [items, filter, query]);
+    }).sort((a, b) => {
+      if (activeList?.tripActive && Boolean(a.purchased) !== Boolean(b.purchased)) return a.purchased ? 1 : -1;
+      if (activeList?.tripActive) {
+        const aisleOrder = (a.aisle || categoryName(a.category)).localeCompare(b.aisle || categoryName(b.category), locale);
+        if (aisleOrder !== 0) return aisleOrder;
+      }
+      return b.createdAt - a.createdAt;
+    });
+  }, [items, filter, query, activeList?.tripActive, locale]);
 
   const updateActiveList = (updater: (list: ShoppingList) => ShoppingList) => {
     setBasket((current) => ({
@@ -205,6 +238,7 @@ export default function SmartBasket() {
         quantity: parsedQuantity,
         priceDzd: parsedPrice,
         note: note.trim().slice(0, 240),
+        aisle: aisle.trim().slice(0, 60),
       } : {}),
     };
     updateActiveList((list) => ({ ...list, items: [item, ...list.items].slice(0, PAID_ITEM_LIMIT) }));
@@ -214,6 +248,7 @@ export default function SmartBasket() {
     setQuantity("1");
     setPrice("");
     setNote("");
+    setAisle("");
   };
 
   const toggleReviewed = (id: string) => updateActiveList((list) => ({
@@ -227,6 +262,48 @@ export default function SmartBasket() {
     ...list,
     items: list.items.filter((item) => item.id !== id),
   }));
+
+  const togglePurchased = (id: string) => updateActiveList((list) => ({
+    ...list,
+    items: list.items.map((item) => item.id === id ? { ...item, purchased: !item.purchased } : item),
+  }));
+
+  const toggleShoppingTrip = () => updateActiveList((list) => ({
+    ...list,
+    tripActive: !list.tripActive,
+    tripStartedAt: !list.tripActive ? Date.now() : undefined,
+  }));
+
+  const addStoreOffer = (event: FormEvent<HTMLFormElement>, itemId: string) => {
+    event.preventDefault();
+    if (!isVip) return;
+    const store = offerStore.trim().slice(0, 60);
+    const amount = Number(offerPrice);
+    if (!store || !Number.isFinite(amount) || amount < 0 || amount > 1_000_000_000) return;
+    updateActiveList((list) => ({
+      ...list,
+      items: list.items.map((item) => {
+        if (item.id !== itemId) return item;
+        const offers = [...(item.offers ?? [])];
+        const existing = offers.findIndex((offer) => offer.store.toLocaleLowerCase() === store.toLocaleLowerCase());
+        const nextOffer = { store, priceDzd: amount, updatedAt: Date.now() };
+        if (existing >= 0) offers[existing] = nextOffer;
+        else offers.push(nextOffer);
+        return { ...item, offers: offers.slice(0, 20) };
+      }),
+    }));
+    setOfferStore("");
+    setOfferPrice("");
+    setOfferForItem(null);
+  };
+
+  const getBestOffer = (item: BasketItem) =>
+    [...(item.offers ?? [])].sort((a, b) => a.priceDzd - b.priceDzd)[0] ?? null;
+
+  const storeSavings = (item: BasketItem) => {
+    const prices = (item.offers ?? []).map((offer) => offer.priceDzd);
+    return prices.length > 1 ? Math.max(...prices) - Math.min(...prices) : 0;
+  };
 
   const clearItems = () => {
     if (!items.length) return;
@@ -274,14 +351,16 @@ export default function SmartBasket() {
   const exportCsv = () => {
     if (!isPremium || !activeList) return;
     const rows = [
-      [tr("المنتج", "Produit", "Product"), tr("العلامة", "Marque", "Brand"), tr("الفئة", "Catégorie", "Category"), tr("الكمية", "Quantité", "Quantity"), tr("سعر الوحدة بالدينار", "Prix unitaire DZD", "Unit price DZD"), tr("ملاحظة", "Note", "Note"), tr("الحالة", "Statut", "Status")],
+      [tr("المنتج", "Produit", "Product"), tr("العلامة", "Marque", "Brand"), tr("الفئة", "Catégorie", "Category"), tr("القسم", "Rayon", "Aisle"), tr("الكمية", "Quantité", "Quantity"), tr("سعر الوحدة بالدينار", "Prix unitaire DZD", "Unit price DZD"), tr("ملاحظة", "Note", "Note"), tr("تم شراؤه", "Acheté", "Purchased"), tr("الحالة", "Statut", "Status")],
       ...items.map((item) => [
         item.name,
         item.brand,
         categoryName(item.category),
+        item.aisle ?? "",
         String(item.quantity ?? 1),
         item.priceDzd == null ? "" : String(item.priceDzd),
         item.note ?? "",
+        item.purchased ? tr("نعم", "Oui", "Yes") : tr("لا", "Non", "No"),
         item.status === "reviewed" ? tr("تمت المراجعة", "Examiné", "Reviewed") : tr("بانتظار الفحص", "À analyser", "To review"),
       ]),
     ];
