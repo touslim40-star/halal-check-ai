@@ -93,8 +93,18 @@ export function useAccount() {
         loading: false,
       });
 
-      // Background: re-verify the subscription with the billing provider (never blocks UI, never toasts).
-      supabase.functions.invoke("check-subscription").catch(() => {});
+      // Refresh the UI from the read-only, webhook-verified entitlement endpoint.
+      // Backend authorization never relies on this client-side state.
+      supabase.functions.invoke("check-subscription").then(({ data, error }) => {
+        if (error || !data || !["free", "premium", "vip"].includes(data.tier)) return;
+        if (!aliveRef.current) return;
+        const verifiedTier = data.tier as Tier;
+        setState((prev) => ({
+          ...prev,
+          tier: verifiedTier,
+          isPremium: verifiedTier === "premium" || verifiedTier === "vip",
+        }));
+      }).catch(() => {});
 
       // Live tier / profile updates across devices.
       if (channelRef.current) supabase.removeChannel(channelRef.current);
@@ -106,14 +116,12 @@ export function useAccount() {
           async (payload) => {
             const next = payload.new as AccountProfile;
             const src = (await resolveAvatar(next.avatar_url)) ?? metaAvatar;
-            const t = ((next.subscription_tier as Tier) || "free") as Tier;
             if (!aliveRef.current) return;
             setState((prev) => ({
               ...prev,
               profile: next,
               avatarSrc: src,
-              tier: t,
-              isPremium: t === "premium" || t === "vip",
+              // Do not let a profile-row value overwrite the webhook-verified tier.
             }));
           }
         )
