@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { getVerifiedEntitlement } from "../_shared/entitlement.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,10 +43,14 @@ serve(async (req) => {
     const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
       auth: { persistSession: false },
     });
-    const { data: u } = await admin.auth.getUser(token);
-    if (!u?.user) return json({ error: "Unauthorized" }, 401);
-    const { data: prof } = await admin.from("profiles").select("subscription_tier").eq("user_id", u.user.id).maybeSingle();
-    if (!["premium", "vip"].includes(prof?.subscription_tier ?? "free")) return json({ error: "premium_required" }, 403);
+    const { data: u, error: authError } = await admin.auth.getUser(token);
+    if (authError || !u?.user || !u.user.email_confirmed_at) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+    const entitlement = await getVerifiedEntitlement(admin, u.user);
+    if (!["premium", "vip"].includes(entitlement.tier)) {
+      return json({ error: "premium_required" }, 403);
+    }
 
 
 
