@@ -366,8 +366,7 @@ serve(async (req) => {
       conflicts.length > 0 ? "conflict" : dataSufficient ? "verified" : "needs_check";
 
     // Keep a tentative ingredient assessment when readable, but never when data conflicts.
-    const halal_status =
-      !ingredientsFound || conflicts.length > 0 ? "غير معروف" : modelHalalStatus;
+    const halal_status = dataSufficient ? modelHalalStatus : "غير معروف";
 
     const rawOverallScore =
       typeof a.overall_score === "number" && Number.isFinite(a.overall_score)
