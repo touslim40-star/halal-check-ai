@@ -57,6 +57,7 @@ const DailyRewards = () => {
     signIn: isAr ? "تسجيل الدخول" : isFr ? "Se connecter" : "Sign in",
     checkin: isAr ? "تسجيل الدخول اليومي" : isFr ? "Connexion quotidienne" : "Daily check-in",
     already: isAr ? "تم استلامها" : isFr ? "Déjà réclamé" : "Already claimed",
+    notCompleted: isAr ? "أكمل التحدي أولاً ثم استلم المكافأة" : isFr ? "Terminez le défi avant de réclamer la récompense" : "Complete the challenge before claiming the reward",
   };
 
   const PRIZES: WheelPrize[] = [
@@ -228,7 +229,7 @@ const DailyRewards = () => {
     setBusy(null);
     const res = data as any;
     if (error) return toast.error(error.message);
-    if (!res?.awarded) return toast.error(T.already);
+    if (!res?.awarded) return toast.error(res?.reason === "not_completed" ? T.notCompleted : T.already);
     celebrate(emoji, label, res.points);
     await refresh();
   };
