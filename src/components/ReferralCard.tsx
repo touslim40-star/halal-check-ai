@@ -30,7 +30,7 @@ const ReferralCard = () => {
 
   if (!code) return null;
 
-  const link = `${window.location.origin}/auth?ref=${code}`;
+  const link = `${window.location.origin}/تسجيل-الدخول?ref=${encodeURIComponent(code)}`;
   const messages = {
     ar: { title: "ادعُ أصدقاءك واربح", desc: "+50 نقطة لكل صديق ينضم بكودك", share: "شارك الرابط", count: "صديق انضم" },
     fr: { title: "Invitez et gagnez", desc: "+50 points par ami inscrit", share: "Partager le lien", count: "amis inscrits" },
