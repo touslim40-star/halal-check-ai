@@ -336,8 +336,16 @@ serve(async (req) => {
     const fingerprints = sourceIngredientRows.map((source) =>
       norm(source.ingredients_text).split(" ").filter(Boolean).sort().join(" "),
     );
+    // The local products table is also populated from Open Food Facts below,
+    // so local_db + open_food_facts may be the same underlying record. Never
+    // count the local cache as an independent source of product verification.
+    const independentSourceRows = sourceIngredientRows.filter((source) => source.name !== "local_db");
+    const independentFingerprints = independentSourceRows.map((source) =>
+      norm(source.ingredients_text).split(" ").filter(Boolean).sort().join(" "),
+    );
     const sourceListsAgree =
-      fingerprints.length >= 2 && fingerprints.every((fingerprint) => fingerprint === fingerprints[0]);
+      independentFingerprints.length >= 2 &&
+      independentFingerprints.every((fingerprint) => fingerprint === independentFingerprints[0]);
 
     if (fingerprints.length >= 2 && !sourceListsAgree) {
       conflicts.push("قوائم المكونات تختلف بين المصادر");
@@ -406,6 +414,7 @@ serve(async (req) => {
       hasScanImages,
       ocrQuality: ocrQuality as "good" | "partial" | "poor" | "none",
       hasManualIngredients: Boolean(ingredients_text),
+      hasSourceIngredientText: sourceIngredientRows.length > 0,
     });
     const ingredientAssessmentAvailable = evidenceDecision.ingredientAssessmentAvailable;
     const productVerified = evidenceDecision.productVerified;
