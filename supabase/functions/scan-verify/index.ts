@@ -3,7 +3,7 @@ import { fetchSourceJson } from "./sourceFetch.ts";
 import { saveTrustedScan } from "./trustedScan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { getVerifiedEntitlement } from "../_shared/entitlement.ts";
-import { validateScanInput } from "./scanInput.ts";
+import { MAX_INGREDIENT_TEXT_LENGTH, validateScanInput } from "./scanInput.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -184,7 +184,7 @@ serve(async (req) => {
         `مصدر [${s.name}] → الاسم: ${s.product_name || "—"} | الشركة: ${s.brand || "—"} | آخر تحديث: ${s.updated_at || "—"} | المكونات: ${(s.ingredients_text || "—").slice(0, 3000)}`,
       );
     }
-    if (ingredients_text) contextLines.push(`نص مكونات أدخله المستخدم: ${ingredients_text.slice(0, MAX_TEXT_LEN)}`);
+    if (ingredients_text) contextLines.push(`نص مكونات أدخله المستخدم: ${ingredients_text.slice(0, MAX_INGREDIENT_TEXT_LENGTH)}`);
     if (sources.some((s) => !s.ok)) {
       contextLines.push(`مصادر لم تُرجع بيانات: ${sources.filter((s) => !s.ok).map((s) => `${s.name}(${s.note})`).join(", ")}`);
     }
