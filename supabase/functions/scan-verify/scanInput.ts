@@ -18,6 +18,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Validate the GS1 Mod-10 check digit for GTIN-8/12/13/14. */
+export function isValidGtin(value: string): boolean {
+  if (!/^\\d+$/.test(value) || !GTIN_LENGTHS.has(value.length)) return false;
+
+  const digits = Array.from(value, Number);
+  const checkDigit = digits.pop();
+  if (checkDigit === undefined) return false;
+
+  let total = 0;
+  let weight = 3;
+  for (let index = digits.length - 1; index >= 0; index -= 1) {
+    total += digits[index] * weight;
+    weight = weight === 3 ? 1 : 3;
+  }
+
+  return (10 - (total % 10)) % 10 === checkDigit;
+}
+
 function normalizeImage(value: unknown): { image?: string; error?: "invalid_image" | "image_too_large" } {
   if (value === undefined || value === null || value === "") return {};
   if (typeof value !== "string") return { error: "invalid_image" };
@@ -41,7 +59,7 @@ export function validateScanInput(body: unknown): ScanInputValidation {
   if (body.barcode !== undefined && body.barcode !== null && body.barcode !== "") {
     if (typeof body.barcode !== "string") return { ok: false, code: "invalid_barcode" };
     const candidate = body.barcode.trim().replace(/[\s-]/g, "");
-    if (!/^\d+$/.test(candidate) || !GTIN_LENGTHS.has(candidate.length)) {
+    if (!isValidGtin(candidate)) {
       return { ok: false, code: "invalid_barcode" };
     }
     barcode = candidate;
