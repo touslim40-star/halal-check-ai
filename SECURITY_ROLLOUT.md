@@ -7,7 +7,7 @@ This branch is a staged security patch. It is **not production-ready until the d
 - Paid entitlement reads now come from `subscription_entitlements`, not the user-editable profile tier or browser storage.
 - The `check-subscription` endpoint is read-only. It cannot mint points or create paid access.
 - The `stripe-webhook` function verifies Stripe's signature against the raw request body before applying subscription events.
-- Both product scan endpoints and Mohammed AI require a current verified entitlement. Free users receive five daily scans; Premium/VIP users receive unlimited scans.
+- Both product scan endpoints and Mohammed AI require a current verified entitlement. Free users receive **three scan attempts per UTC day**; Premium/VIP users receive unlimited attempts only while a verified entitlement is active.
 - Offline scanning/advice is temporarily disabled because local browser state cannot reliably protect a paid offline feature.
 - Client-side edits to points, referrals, scan records, community vote counts/status, profile entitlements, and sensitive role/money/win tables are restricted.
 - Referral payouts remain disabled pending a reliable anti-abuse verification flow.
@@ -32,7 +32,7 @@ This branch is a staged security patch. It is **not production-ready until the d
 
 ## Minimum regression checks
 
-- A Free account can complete no more than five server-side scans per UTC day.
+- A Free account can make no more than three server-side scan attempts per UTC day; failed AI attempts may still consume quota because quota is reserved before analysis.
 - A Premium/VIP account with a current webhook-backed entitlement can scan and use Mohammed AI.
 - Expired, canceled, missing, or invalid entitlements cannot access unlimited scans or paid AI.
 - Calling `check-subscription` repeatedly never grants or extends an entitlement.
