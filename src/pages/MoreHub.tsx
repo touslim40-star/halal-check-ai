@@ -38,7 +38,7 @@ const MoreHub = () => {
     { to: "/قائمة-المكونات", icon: LayoutGrid, label: isAr ? "موسوعة المكونات" : isFr ? "Ingrédients" : "Ingredients", color: "bg-teal-500" },
     { to: "/education", icon: BookOpen, label: isAr ? "تعليم الحلال" : isFr ? "Éducation halal" : "Halal Education", color: "bg-orange-500" },
     { to: "/مقالات", icon: FileText, label: isAr ? "المقالات" : isFr ? "Articles" : "Articles", color: "bg-cyan-500" },
-    { to: "/محمد-ai", icon: Bot, label: isAr ? "محمد AI" : "Mohammed AI", color: "bg-violet-500" },
+    { to: "/المرافق-الذكي", icon: Bot, label: isAr ? "المرافق الذكي" : isFr ? "Compagnon intelligent" : "Smart Companion", color: "bg-violet-500" },
     { to: "/الاشتراك", icon: Crown, label: isAr ? "الاشتراك المميز" : isFr ? "Abonnement Premium" : "Premium", color: "bg-amber-500" },
   ];
 
