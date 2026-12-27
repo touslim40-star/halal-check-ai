@@ -12,7 +12,7 @@ const MoreHub = () => {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
   const isFr = lang === "fr";
-  const dir = isAr ? "rtl" : "ltr";
+  const dir = isAr || lang === "ur" || lang === "fa" || lang === "he" ? "rtl" : "ltr";
 
   const T = {
     title: isAr ? "المزيد" : isFr ? "Plus" : "More",
