@@ -74,7 +74,7 @@ const LANG_OPTIONS = ANALYSIS_LANGUAGES.map((item) => ({
 }));
 
 const Onboarding = () => {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
   const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("lang");
   const [slideIdx, setSlideIdx] = useState(0);
@@ -106,7 +106,7 @@ const Onboarding = () => {
           onClick={() => setStep("lang")}
           className="absolute top-5 end-5 z-10 text-xs text-white/80 hover:text-white bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 transition-colors"
         >
-          {lang === "ar" ? "تخطي" : lang === "fr" ? "Passer" : "Skip"}
+          {t("skip")}
         </button>
 
         <div className="relative flex flex-col items-center">
@@ -153,7 +153,7 @@ const Onboarding = () => {
               HalalCheck AI
             </h1>
             <p className="text-muted-foreground mt-3 text-sm">
-              {lang === "ar" ? "اختر لغة التطبيق" : lang === "fr" ? "Choisissez la langue de l’application" : "Choose your app language"}
+              {t("chooseAppLanguage")}
             </p>
           </div>
 
@@ -188,7 +188,7 @@ const Onboarding = () => {
             className="w-full mt-8 h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
             size="lg"
           >
-            {lang === "ar" ? "متابعة" : lang === "fr" ? "Continuer" : "Continue"}
+            {t("continue")}
             <ChevronRight className="w-5 h-5 ms-1 rtl:rotate-180" />
           </Button>
         </div>
@@ -241,7 +241,7 @@ const Onboarding = () => {
             size="lg"
             className="h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
           >
-            {lang === "ar" ? "إنشاء حساب مجاني 🚀" : lang === "fr" ? "Créer un compte gratuit 🚀" : "Create free account 🚀"}
+            {t("createFreeAccount")} 🚀
           </Button>
           <Button
             onClick={tryDemo}
@@ -250,7 +250,7 @@ const Onboarding = () => {
             className="h-12 mt-2 text-sm font-medium rounded-2xl"
           >
             <Play className="w-4 h-4 me-2" />
-            {lang === "ar" ? "جرّب فحصاً تجريبياً أولاً" : lang === "fr" ? "Essayer un scan démo d'abord" : "Try a demo scan first"}
+            {t("tryDemo")}
           </Button>
         </div>
       </div>
