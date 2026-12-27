@@ -30,7 +30,7 @@ const PLAN_CONFIG: Record<string, {
     interval: "year",
     fallbackPriceId: "price_1TitvJA98FQggGVoYT8S6PAa",
   },
-  vip_annual_999: { tier: "vip", envKey: "STRIPE_PRICE_VIP_ANNUAL_999", amount: 999, interval: "year" },
+  vip_annual_2999: { tier: "vip", envKey: "STRIPE_PRICE_VIP_ANNUAL_2999", amount: 2999, interval: "year" },
 };
 
 const corsHeaders = {
@@ -87,7 +87,7 @@ serve(async (req) => {
       : legacyTier === "premium"
         ? "premium_annual_999"
         : legacyTier === "vip"
-          ? "vip_annual_999"
+          ? "vip_annual_2999"
           : null;
     if (!requestedPlanCode || !Object.prototype.hasOwnProperty.call(PLAN_CONFIG, requestedPlanCode)) {
       return json({ error: "invalid_plan" }, 400);
