@@ -16,7 +16,7 @@ type Lang = "ar" | "fr" | "en";
 type Mode = "signin" | "signup";
 type Method = "email" | "phone";
 
-const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};':\"|<>?,./~";
+const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};\':\"|<>?,./~" + String.fromCharCode(96, 92);
 
 const L = {
   welcome: { ar: "مرحباً بعودتك", fr: "Bon retour", en: "Welcome back" },
