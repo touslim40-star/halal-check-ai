@@ -10,6 +10,7 @@ const base = {
   hasScanImages: false,
   ocrQuality: "none" as const,
   hasManualIngredients: false,
+  hasSourceIngredientText: false,
 };
 
 describe("scan evidence separation", () => {
@@ -22,6 +23,13 @@ describe("scan evidence separation", () => {
 
   it("allows a provisional assessment from a clear ingredient photo but not a product verdict", () => {
     expect(decideScanEvidence({ ...base, hasScanImages: true, ocrQuality: "good", evidenceQuality: 40 })).toEqual({
+      ingredientAssessmentAvailable: true,
+      productVerified: false,
+    });
+  });
+
+  it("allows a provisional barcode ingredient assessment from one source but not product verification", () => {
+    expect(decideScanEvidence({ ...base, hasSourceIngredientText: true })).toEqual({
       ingredientAssessmentAvailable: true,
       productVerified: false,
     });
