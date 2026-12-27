@@ -125,6 +125,7 @@ const App = () => (
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/المفضلة" element={<ScanHistory />} />
                 <Route path="/المجتمع" element={<Community />} />
+                <Route path="/المرافق-الذكي" element={<MohammedAI />} />
                 <Route path="/محمد-ai" element={<MohammedAI />} />
                 <Route path="/مساعد-ذكي" element={<MohammedAI />} />
                 <Route path="/chat" element={<MohammedAI />} />
