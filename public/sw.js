@@ -130,14 +130,8 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
       if (cached) {
-        // Refresh in the background while returning the last known-good asset.
-        event.waitUntil(
-          fetch(request)
-            .then((response) => {
-              if (response.ok && response.type !== "opaque") return cache.put(request, response);
-            })
-            .catch(() => undefined),
-        );
+        // Vite assets are content-hashed; a new deploy gets new URLs and is
+        // precached by the new worker, so cached bundles do not need revalidation.
         return cached;
       }
 
