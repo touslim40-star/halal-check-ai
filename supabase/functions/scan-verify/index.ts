@@ -359,6 +359,16 @@ serve(async (req) => {
         conflicts.push("بعض المكونات التي صنّفها الذكاء الاصطناعي لا تظهر في نص المكونات المسجل بالمصادر");
       }
     }
+
+    if (ingredients_text && ingredientsFound) {
+      const manualTextSupportsModelIngredients = areIngredientsSupportedBySource(
+        [...safeIngredients, ...harmfulIngredients, ...suspiciousIngredients],
+        [ingredients_text],
+      );
+      if (!manualTextSupportsModelIngredients) {
+        conflicts.push("بعض المكونات التي صنّفها الذكاء الاصطناعي لا تظهر في النص الذي أدخله المستخدم");
+      }
+    }
     if (barcode && found.length === 0) missing.push("الباركود غير موجود في قواعد البيانات المتاحة");
     if (!ingredientsFound) missing.push("لم يتم استخراج أي مكوّن");
     if (independentSourceRows.length < 2) {
