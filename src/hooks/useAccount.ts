@@ -37,8 +37,8 @@ const EMPTY: AccountState = {
 /**
  * Single source of truth for the account: session, profile, avatar and subscription tier.
  * - Registers the auth listener first, then hydrates (avoids missed events / deadlocks).
- * - Keeps the tier live through a realtime subscription on the profile row.
- * - Re-verifies the subscription with the billing provider in the background.
+ * - Keeps presentation fields live through a realtime subscription on the profile row.
+ * - Loads the paid tier only from the server's webhook-verified entitlement endpoint.
  */
 export function useAccount() {
   const [state, setState] = useState<AccountState>(EMPTY);
@@ -80,16 +80,17 @@ export function useAccount() {
         null;
 
       const avatarSrc = (await resolveAvatar(profile?.avatar_url)) ?? metaAvatar;
-      const tier = ((profile?.subscription_tier as Tier) || "free") as Tier;
 
       if (!aliveRef.current) return;
+      // Start fail-closed. The profile row is presentation data, not proof of payment.
+      // The verified tier is loaded immediately below from check-subscription.
       setState({
         session,
         user,
         profile: (profile as AccountProfile) ?? null,
         avatarSrc,
-        tier,
-        isPremium: tier === "premium" || tier === "vip",
+        tier: "free",
+        isPremium: false,
         loading: false,
       });
 
