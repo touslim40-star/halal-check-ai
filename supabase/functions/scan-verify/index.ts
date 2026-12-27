@@ -248,111 +248,172 @@ serve(async (req) => {
     }
     if (!a || typeof a !== "object" || Array.isArray(a)) return fail("ai_parse_failed", 502);
 
-    // ---- VERIFICATION ENGINE ----
-    const conflicts: string[] = Array.isArray(a.conflicts) ? a.conflicts.filter((x: unknown) => typeof x === "string") : [];
-    const missing: string[] = Array.isArray(a.missing_data) ? a.missing_data.filter((x: unknown) => typeof x === "string") : [];
+    // ---- VALIDATE AND NORMALIZE MODEL OUTPUT ----
+    const cleanText = (value: unknown, max = 500): string =>
+      typeof value === "string"
+        ? value.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max)
+        : "";
+    const cleanStringList = (value: unknown, maxItems = 20, maxText = 500): string[] =>
+      Array.isArray(value)
+        ? value.slice(0, maxItems).map((item) => cleanText(item, maxText)).filter(Boolean)
+        : [];
+    const cleanIngredients = (value: unknown, severity: "safe" | "harmful" | "suspicious") =>
+      Array.isArray(value)
+        ? value.slice(0, 100).flatMap((item) => {
+            if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+            const entry = item as Record<string, unknown>;
+            const name = cleanText(entry.name, 160);
+            if (!name) return [];
+            const ingredientConfidence =
+              typeof entry.confidence === "number" && Number.isFinite(entry.confidence)
+                ? Math.max(0, Math.min(100, Math.round(entry.confidence)))
+                : undefined;
+            return [{
+              name,
+              description: cleanText(entry.description, 800),
+              severity,
+              origin: cleanText(entry.origin, 80),
+              halal_status: cleanText(entry.halal_status, 80),
+              confidence: ingredientConfidence,
+              e_number: cleanText(entry.e_number, 24),
+              reason: cleanText(entry.reason, 1000),
+            }];
+          })
+        : [];
 
-    // cross-check product names between sources
+    const safeIngredients = cleanIngredients(a.safe_ingredients, "safe");
+    const harmfulIngredients = cleanIngredients(a.harmful_ingredients, "harmful");
+    const suspiciousIngredients = cleanIngredients(a.suspicious_ingredients, "suspicious");
+    const ingredientsFound =
+      safeIngredients.length + harmfulIngredients.length + suspiciousIngredients.length > 0 &&
+      a.ingredients_found !== false;
+    const ingredientCount = safeIngredients.length + harmfulIngredients.length + suspiciousIngredients.length;
+
+    const normalizeHalalStatus = (value: unknown): string => {
+      const status = cleanText(value, 60).toLowerCase();
+      if (status === "حلال" || status === "halal") return "حلال";
+      if (status === "حرام" || status === "haram") return "حرام";
+      if (status === "مشبوه" || status === "مشكوك فيه" || status === "suspicious" || status === "doubtful") return "مشبوه";
+      return "غير معروف";
+    };
+    const modelHalalStatus = normalizeHalalStatus(a.halal_status);
+
+    const conflicts = cleanStringList(a.conflicts, 12, 500);
+    const missing = cleanStringList(a.missing_data, 16, 300);
+
+    // Compare product identity and ingredient-list fingerprints across available records.
     if (dbNames.length > 1) {
-      const [n1, n2] = dbNames.map(norm);
-      if (n1 && n2 && !n1.includes(n2) && !n2.includes(n1)) {
-        conflicts.push(`اسم المنتج مختلف بين المصادر: "${dbNames[0]}" مقابل "${dbNames[1]}"`);
+      const [firstName, secondName] = dbNames.map(norm);
+      if (firstName && secondName && !firstName.includes(secondName) && !secondName.includes(firstName)) {
+        conflicts.push("اسم المنتج مختلف بين المصادر");
       }
     }
-    if (barcode && !found.length) missing.push("الباركود غير موجود في قواعد البيانات المتاحة");
-    if (!dbIngredients.length && !ingredients_text && !image_base64) missing.push("قائمة المكونات غير متوفرة");
 
-    const ings = [
-      ...(a.safe_ingredients || []),
-      ...(a.harmful_ingredients || []),
-      ...(a.suspicious_ingredients || []),
-    ];
-    const ingredientsFound = ings.length > 0 && a.ingredients_found !== false;
+    const sourceIngredientRows = found.filter(
+      (source) => typeof source.ingredients_text === "string" && source.ingredients_text.trim().length > 8,
+    );
+    const fingerprints = sourceIngredientRows.map((source) =>
+      norm(source.ingredients_text).split(" ").filter(Boolean).sort().join(" "),
+    );
+    const sourceListsAgree =
+      fingerprints.length >= 2 && fingerprints.every((fingerprint) => fingerprint === fingerprints[0]);
+
+    if (fingerprints.length >= 2 && !sourceListsAgree) {
+      conflicts.push("قوائم المكونات تختلف بين المصادر");
+    }
+    if (barcode && found.length === 0) missing.push("الباركود غير موجود في قواعد البيانات المتاحة");
     if (!ingredientsFound) missing.push("لم يتم استخراج أي مكوّن");
-
-    const ocrQuality: string = image_base64 ? (a.ocr_quality || "partial") : "none";
-    if (image_base64 && (ocrQuality === "poor" || ocrQuality === "none")) {
-      missing.push("صورة المكونات غير واضحة");
+    if (sourceIngredientRows.length < 2) {
+      missing.push("لم تتوفر مقارنة لقائمة المكونات بين مصدرين");
+    }
+    if (!barcode && !sourceIngredientRows.length) {
+      missing.push("التحليل يعتمد على قائمة المكونات المقدمة ولا يؤكد هوية المنتج");
     }
 
-    // ---- CONFIDENCE (data-quality driven, not random) ----
+    const rawOcrQuality = image_base64 ? cleanText(a.ocr_quality, 20).toLowerCase() : "none";
+    const ocrQuality = ["good", "partial", "poor", "none"].includes(rawOcrQuality)
+      ? rawOcrQuality
+      : image_base64 ? "partial" : "none";
+    if (image_base64 && (ocrQuality === "poor" || ocrQuality === "none")) {
+      missing.push("صورة المكونات غير واضحة للقراءة");
+    }
+
+    // This score describes evidence completeness; it is not the probability that a product is halal.
     const factors: { key: string; label: string; delta: number }[] = [];
-    let score = 30;
+    let evidenceScore = 0;
     const push = (key: string, label: string, delta: number) => {
-      score += delta;
+      evidenceScore += delta;
       factors.push({ key, label, delta });
     };
+    if (sourceListsAgree) push("sources", "قائمة المكونات متطابقة في المصدرين المتاحين", 50);
+    else if (sourceIngredientRows.length === 1) push("sources", "توفرت قائمة مكونات في مصدر واحد", 25);
+    if (ingredientsFound) push("ingredients", "تم استخراج " + ingredientCount + " مكوّناً", 25);
+    if (barcode && found.length > 0) push("barcode", "تم العثور على المنتج بالباركود", 10);
+    if (image_base64 && ocrQuality === "good") push("ocr", "قراءة الصورة واضحة", 15);
+    else if (image_base64 && ocrQuality === "partial") push("ocr", "قراءة الصورة جزئية", 5);
+    if (conflicts.length > 0) push("conflicts", "تعارض أو اختلاف في البيانات", -30 * Math.min(conflicts.length, 2));
 
-    if (barcode && found.length >= 2) push("barcode", "الباركود مطابق في مصدرين", 25);
-    else if (barcode && found.length === 1) push("barcode", "الباركود موجود في مصدر واحد", 14);
-    else if (barcode) push("barcode", "الباركود غير موجود في قواعد البيانات", -10);
+    const evidenceQuality = Math.max(0, Math.min(100, Math.round(evidenceScore)));
+    const dataSufficient =
+      a.data_sufficient === true &&
+      ingredientsFound &&
+      sourceListsAgree &&
+      conflicts.length === 0 &&
+      evidenceQuality >= 70 &&
+      (!image_base64 || (ocrQuality !== "poor" && ocrQuality !== "none"));
 
-    if (ingredientsFound) push("ingredients", `تم استخراج ${ings.length} مكوّن`, ings.length >= 5 ? 22 : 12);
-    else push("ingredients", "لا توجد مكونات مستخرجة", -20);
-
-    if (image_base64) {
-      if (ocrQuality === "good") push("ocr", "قراءة النص من الصورة واضحة", 15);
-      else if (ocrQuality === "partial") push("ocr", "قراءة النص من الصورة جزئية", 4);
-      else push("ocr", "الصورة غير واضحة للقراءة", -18);
-    }
-
-    if (dbIngredients.length >= 2) push("cross", "مصادر المكونات متوافقة", 10);
-    if (ingredients_text) push("manual", "نص مكونات أدخله المستخدم", 8);
-
-    const newest = found
-      .map((s) => (s.updated_at ? Date.parse(s.updated_at) : NaN))
-      .filter((n) => !Number.isNaN(n))
-      .sort((x, y) => y - x)[0];
-    if (newest) {
-      const days = (Date.now() - newest) / 86400000;
-      if (days < 365) push("freshness", "بيانات المنتج حديثة", 8);
-      else push("freshness", "بيانات المنتج قديمة (أكثر من سنة)", -6);
-    }
-
-    if (conflicts.length) push("conflicts", "تعارض بين المصادر", -25 * Math.min(conflicts.length, 2));
-
-    const confidence = Math.max(5, Math.min(98, Math.round(score)));
-
-    const dataSufficient = a.data_sufficient !== false && ingredientsFound && conflicts.length === 0 && confidence >= 45;
-
-    const status: "verified" | "needs_check" | "conflict" =
+    const verificationStatus: "verified" | "needs_check" | "conflict" =
       conflicts.length > 0 ? "conflict" : dataSufficient ? "verified" : "needs_check";
 
-    let halal_status = String(a.halal_status || "غير معروف");
-    if (!ingredientsFound) halal_status = "غير معروف";
+    // Keep a tentative ingredient assessment when readable, but never when data conflicts.
+    const halal_status =
+      !ingredientsFound || conflicts.length > 0 ? "غير معروف" : modelHalalStatus;
+
+    const rawOverallScore =
+      typeof a.overall_score === "number" && Number.isFinite(a.overall_score)
+        ? Math.max(0, Math.min(100, Math.round(a.overall_score)))
+        : 0;
+    const safeImageSource = found.find(
+      (source) => typeof source.image_url === "string" && /^https:\/\//i.test(source.image_url),
+    );
 
     const result = {
-      product_name: a.product_name || dbNames[0] || product_name_hint || "منتج غير معروف",
-      brand: a.brand || found[0]?.brand || "",
+      product_name: cleanText(a.product_name, 200) || dbNames[0] || product_name_hint || "منتج غير معروف",
+      brand: cleanText(a.brand, 160) || cleanText(found[0]?.brand, 160),
       barcode: barcode || null,
-      overall_score: Number.isFinite(a.overall_score) ? a.overall_score : 0,
+      overall_score: rawOverallScore,
       halal_status,
-      confidence,
-      summary: a.summary || "",
-      safe_ingredients: a.safe_ingredients || [],
-      harmful_ingredients: a.harmful_ingredients || [],
-      suspicious_ingredients: a.suspicious_ingredients || [],
-      marketing_notes: a.marketing_notes || [],
-      alternatives: a.alternatives || [],
-      health_warnings: a.health_warnings || [],
-      image_url: found.find((s) => s.image_url)?.image_url || "",
+      confidence: evidenceQuality,
+      summary: cleanText(a.summary, 2000),
+      safe_ingredients: safeIngredients,
+      harmful_ingredients: harmfulIngredients,
+      suspicious_ingredients: suspiciousIngredients,
+      marketing_notes: cleanStringList(a.marketing_notes, 12, 500),
+      alternatives: cleanStringList(a.alternatives, 12, 300),
+      health_warnings: cleanStringList(a.health_warnings, 12, 500),
+      image_url: safeImageSource?.image_url || "",
       verification: {
-        status,
+        status: verificationStatus,
         data_sufficient: dataSufficient,
-        conflicts,
+        conflicts: [...new Set(conflicts)],
         missing: [...new Set(missing)],
-        image_advice: typeof a.image_advice === "string" ? a.image_advice : "",
+        image_advice: cleanText(a.image_advice, 500),
         ocr_quality: ocrQuality,
         recheck,
       },
       confidence_factors: factors,
-      sources: sources.map((s) => ({ name: s.name, ok: s.ok, note: s.note, updated_at: s.updated_at })),
+      sources: sources.map((source) => ({
+        name: source.name,
+        ok: source.ok,
+        note: cleanText(source.note, 120),
+        updated_at: cleanText(source.updated_at, 40),
+      })),
     };
 
     // cache freshly resolved products (non-blocking best effort)
     if (barcode && !found.some((s) => s.name === "local_db") && ingredientsFound) {
       try {
-        await admin.from("products").insert(
+        await admin.from("products").upsert(
           {
             barcode,
             name: result.product_name,
@@ -362,6 +423,7 @@ serve(async (req) => {
             analysis_cache: result,
             updated_at: new Date().toISOString(),
           },
+          { onConflict: "barcode", ignoreDuplicates: true },
         );
       } catch (e) {
         console.error("cache upsert failed", (e as Error).message);
