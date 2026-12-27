@@ -1,10 +1,10 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, Check, CheckCircle2, Circle, ClipboardList, Package,
+  ArrowUpRight, CheckCircle2, Circle, ClipboardList, Package,
   Plus, ScanLine, Search, ShoppingBasket, Sparkles, Trash2, Utensils,
-  FlaskConical, MoreHorizontal, X,
+  FlaskConical, X,
 } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -65,16 +65,13 @@ export default function SmartBasket() {
   const [query, setQuery] = useState("");
 
   // The list is intentionally stored on this device; no account or server is required.
-  useState(() => {
+  useEffect(() => {
     try {
-      const initial = loadItems();
-      return initial;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
-      return [];
+      // Keep the current session usable if browser storage is unavailable.
     }
-  });
-
-  ReactUsePersist(items);
+  }, [items]);
 
   const reviewedCount = items.filter((item) => item.status === "reviewed").length;
   const pendingCount = items.length - reviewedCount;
@@ -306,18 +303,3 @@ export default function SmartBasket() {
   );
 }
 
-function ReactUsePersist(items: BasketItem[]) {
-  usePersistEffect(items);
-}
-
-function usePersistEffect(items: BasketItem[]) {
-  React.useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // Keep the current session usable if browser storage is unavailable.
-    }
-  }, [items]);
-}
-
-import React from "react";
