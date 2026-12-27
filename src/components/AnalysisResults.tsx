@@ -1,5 +1,6 @@
 import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot, ArrowLeftRight, BookmarkPlus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { Language } from "@/i18n/translations";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
 import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
@@ -78,7 +79,7 @@ const scoreBg = (score: number) => {
   return "bg-harmful/10 border-harmful/30";
 };
 
-const halalBadge = (status: string, lang: "ar" | "fr" | "en") => {
+const halalBadge = (status: string, lang: Language) => {
   const s = status.toLowerCase().trim();
   if (s.includes("غير معروف") || s.includes("unknown")) {
     return { label: lang === "ar" ? "❔ غير معروف" : lang === "fr" ? "❔ Inconnu" : "❔ Unknown", bg: "bg-muted text-muted-foreground border-border" };
@@ -113,7 +114,7 @@ const VerificationPanel = ({
   rechecking,
 }: {
   result: AnalysisResult;
-  lang: "ar" | "fr" | "en";
+  lang: Language;
   onRecheck?: () => void;
   rechecking?: boolean;
 }) => {
@@ -229,7 +230,7 @@ const originLabel = (origin: string | undefined, t: (k: string) => string) => {
   return null;
 };
 
-const IngredientCard = ({ ingredient, type, t, lang }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string; lang: "ar" | "fr" | "en" }) => {
+const IngredientCard = ({ ingredient, type, t, lang }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string; lang: Language }) => {
   const [expanded, setExpanded] = useState(false);
   const config = {
     safe: { icon: CheckCircle2, bg: "bg-safe/8", border: "border-safe/20", text: "text-safe" },
