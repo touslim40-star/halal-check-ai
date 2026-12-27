@@ -11,7 +11,6 @@ import TrustSignals from "@/components/TrustSignals";
 import HowItWorks from "@/components/HowItWorks";
 import Testimonials from "@/components/Testimonials";
 import InstallPrompt from "@/components/InstallPrompt";
-import AdBanner from "@/components/AdBanner";
 import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
@@ -159,7 +158,6 @@ const Index = () => {
           <div className="space-y-6">
             <HeroSection onScan={() => setAppState("scan-photo")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
             <div className="mx-auto max-w-2xl space-y-6">
-            <AdBanner slot="home-top" size="medium" />
    <OfflineModePack />           
               
             {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
@@ -213,11 +211,9 @@ const Index = () => {
             <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
             <PremiumBanner />
             <ReferralCard />
-            <AdBanner slot="home-mid" size="large" />
             <HowItWorks />
             <Testimonials />
             <TrustSignals />
-            <AdBanner slot="home-bottom" size="medium" />
             </div>
           </div>
         )}
