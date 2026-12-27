@@ -144,7 +144,6 @@ export default function OfflineModePack() {
   const { isPremium, loading: premiumLoading } = usePremium();
   const [photo, setPhoto] = useState<string>("");
   const [photoName, setPhotoName] = useState("");
-  const [checks, setChecks] = useState([false, false, false]);
   const language = lang === "fr" || lang === "en" ? lang : "ar";
   const c = copy[language];
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
@@ -217,10 +216,6 @@ export default function OfflineModePack() {
           }} />
         </label>
         {photo && <div className="flex items-center gap-3 rounded-xl border bg-background p-2"><img src={photo} alt="Ingredient label preview" className="h-20 w-20 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{photoName}</span><button type="button" className="text-xs font-bold text-destructive" onClick={() => { setPhoto(""); setPhotoName(""); setSearched(false); }}>{language === "ar" ? "حذف" : language === "fr" ? "Retirer" : "Remove"}</button></div>}
-        <div className="rounded-xl bg-muted/60 p-3">
-          <p className="mb-2 text-xs font-bold">{language === "ar" ? "تأكد من دقة الصورة:" : language === "fr" ? "Vérifiez la qualité :" : "Confirm photo quality:"}</p>
-          {([language === "ar" ? "كل قائمة المكونات ظاهرة" : language === "fr" ? "Toute la liste est visible" : "The full ingredient list is visible", language === "ar" ? "النص واضح وغير مهتز" : language === "fr" ? "Le texte est net" : "Text is sharp and readable", language === "ar" ? "إضاءة جيدة دون انعكاس" : language === "fr" ? "Bonne lumière, sans reflet" : "Good lighting, no glare"]).map((label, index) => <label key={index} className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={checks[index]} onChange={() => setChecks(old => old.map((value, i) => i === index ? !value : value))} />{label}</label>)}
-        </div>
       </div>
       <form
         className="mt-4 space-y-3"
@@ -268,7 +263,7 @@ export default function OfflineModePack() {
 
       <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{c.hint}</p>
       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{c.footer}</p>
-      <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{language === "ar" ? "الصورة شرط لتوثيق الملصق فقط؛ البحث الحالي يتم في قاعدة نصية محلية محدودة ولا يستخرج النص من الصورة تلقائياً." : language === "fr" ? "La photo sert uniquement de référence ; la recherche actuelle porte sur le texte saisi et n’effectue pas d’OCR." : "The photo is for reference only; lookup uses the text you enter and does not automatically OCR the image."}</p>
+      <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{language === "ar" ? "الصورة اختيارية للرجوع إليها فقط؛ البحث يتم في قاعدة نصية محلية محدودة ولا يوجد استخراج تلقائي للنص أو تحليل ذكاء اصطناعي دون إنترنت." : language === "fr" ? "La photo est facultative ; la recherche utilise le texte saisi dans une base locale limitée, sans OCR ni analyse IA hors ligne." : "The photo is optional; lookup uses your typed text in a limited local database, with no offline OCR or AI analysis."}</p>
         </>
       )}
     </Card>
