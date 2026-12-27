@@ -16,6 +16,7 @@ import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
 import OfflineModePack from "@/components/OfflineModePack";
 import AdvancedProductScan from "@/components/AdvancedProductScan";
+import SmartLabelGuide from "@/components/SmartLabelGuide";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
@@ -213,6 +214,7 @@ const Index = () => {
                 <span className="text-primary font-bold">›</span>
               </div>
             </Link>
+            <SmartLabelGuide />
             <ProductSearch onProductFound={handleSearchResult} />
             <ImageUpload
               onImageSelected={handleImageSelected}
