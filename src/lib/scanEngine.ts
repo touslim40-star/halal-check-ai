@@ -6,6 +6,7 @@ export type Lang = "ar" | "fr" | "en";
 export interface ScanInput {
   barcode?: string;
   image_base64?: string;
+  images_base64?: string[];
   ingredients_text?: string;
   product_name?: string;
   recheck?: boolean;
