@@ -15,12 +15,13 @@ import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
 import OfflineModePack from "@/components/OfflineModePack";
+import AdvancedProductScan from "@/components/AdvancedProductScan";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
 
-type AppState = "idle" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
+type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
 
 const Index = () => {
   const { t, lang } = useLanguage();
@@ -156,7 +157,17 @@ const Index = () => {
       <main className="container max-w-5xl pb-24 pt-5 px-4 sm:pt-8">
         {appState === "idle" && (
           <div className="space-y-6">
-            <HeroSection onScan={() => setAppState("scan-photo")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <HeroSection onScan={() => setAppState("scan-photo")} onAdvanced={() => setAppState("advanced-scan")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <Link to="/chat" className="group mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card to-cyan-500/5 p-4 shadow-md transition hover:-translate-y-0.5 hover:border-primary/45">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-2xl">🤖</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-black text-foreground">{lang === "ar" ? "تحدث مع محمد AI" : lang === "fr" ? "Parlez avec Mohammed AI" : "Talk to Mohammed AI"}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "اسأله عن المكونات والرموز E ونتيجة فحصك — بالصوت أو الكتابة." : lang === "fr" ? "Posez vos questions sur les ingrédients et les résultats, par voix ou texte." : "Ask about ingredients, E-numbers and scan results by voice or text."}</span>
+                <span className="mt-1 block text-[10px] font-semibold text-primary">{lang === "ar" ? "ميزة الذكاء الاصطناعي المتقدم · تتطلب Premium" : lang === "fr" ? "Assistant IA avancé · Premium requis" : "Advanced AI assistant · Premium required"}</span>
+              </span>
+              <span className="text-xl font-black text-primary transition group-hover:translate-x-1">›</span>
+            </Link>
+
             <div className="mx-auto max-w-2xl space-y-6">
    <OfflineModePack />           
               
@@ -216,6 +227,14 @@ const Index = () => {
             <TrustSignals />
             </div>
           </div>
+        )}
+        {appState === "advanced-scan" && (
+          <AdvancedProductScan
+            onAnalyze={(images, productName) => {
+              void runPipeline({ images_base64: images, product_name: productName }, images[0]);
+            }}
+            onClose={() => setAppState("idle")}
+          />
         )}
         {(appState === "scan-barcode" || appState === "scan-photo") && (
           <ScanScreen
