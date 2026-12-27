@@ -179,7 +179,8 @@ const WhyInspect = () => {
     }
   };
 
-  const c = content[lang];
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
+  const c = content[displayLang];
 
   return (
     <div className="min-h-screen bg-background transition-colors">
