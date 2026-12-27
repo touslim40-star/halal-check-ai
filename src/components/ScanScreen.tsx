@@ -60,7 +60,7 @@ const labels = {
 
 const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: ScanScreenProps) => {
   const { lang } = useLanguage();
-  const l = labels[lang];
+  const l = labels[lang as keyof typeof labels] ?? labels.en;
   const [mode, setMode] = useState<Mode>(initialMode);
   const [error, setError] = useState("");
   const [detecting, setDetecting] = useState(false);
