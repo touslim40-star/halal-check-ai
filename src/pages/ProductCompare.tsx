@@ -37,7 +37,7 @@ export default function ProductCompare() {
   };
 
   const summaryRows = [
-    { key: "score", label: tr("درجة الأمان", "Score", "Safety score"), render: (p: ComparableProduct) => <span className="font-black text-lg">{p.overall_score}/100</span> },
+    { key: "score", label: tr("جودة الأدلة", "Qualité des preuves", "Evidence quality"), render: (p: ComparableProduct) => <span className="font-black text-lg">{p.overall_score}/100</span> },
     { key: "confidence", label: tr("جودة الأدلة", "Qualité des preuves", "Evidence quality"), render: (p: ComparableProduct) => <span className="font-bold">{p.confidence == null ? "—" : `${p.confidence}%`}</span> },
     { key: "status", label: tr("الحالة المعروضة", "Statut affiché", "Displayed status"), render: (p: ComparableProduct) => <Badge variant="outline" className={statusClass(p.halal_status)}>{statusLabel(p.halal_status)}</Badge> },
     { key: "verification", label: tr("التحقق", "Vérification", "Verification"), render: (p: ComparableProduct) => <span className="text-xs font-semibold">{p.verification_status === "verified" ? tr("مصادر متوافقة", "Sources cohérentes", "Sources agree") : p.verification_status === "conflict" ? tr("تعارض", "Conflit", "Conflict") : tr("يحتاج مراجعة", "À revoir", "Needs review")}</span> },
@@ -83,7 +83,7 @@ export default function ProductCompare() {
                   <h2 className="pe-7 text-base font-black">{product.product_name}</h2>
                   {product.brand && <p className="mt-1 text-xs text-muted-foreground">{product.brand}</p>}
                   <div className="mt-4 flex items-end justify-between gap-2">
-                    <div><div className="text-3xl font-black tabular-nums">{product.overall_score}<span className="text-sm text-muted-foreground">/100</span></div><div className="text-[10px] text-muted-foreground">{tr("درجة الأمان المعروضة", "Score affiché", "Displayed score")}</div></div>
+                    <div><div className="text-3xl font-black tabular-nums">{product.overall_score}<span className="text-sm text-muted-foreground">/100</span></div><div className="text-[10px] text-muted-foreground">{tr("جودة الأدلة المسجلة", "Qualité des preuves enregistrée", "Recorded evidence quality")}</div></div>
                     <Badge variant="outline" className={statusClass(product.halal_status)}>{statusLabel(product.halal_status)}</Badge>
                   </div>
                   <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-to-r from-primary to-cyan-500" style={{ width: `${product.overall_score}%` }} /></div>
