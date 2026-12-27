@@ -270,7 +270,11 @@ const IngredientCard = ({ ingredient, type, t, lang }: { ingredient: Ingredient;
 const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking }: AnalysisResultsProps) => {
   const { t, lang } = useLanguage();
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const halal = halalBadge(result.halal_status, lang);
+  const displayHalalStatus =
+    result.verification && result.verification.data_sufficient !== true
+      ? "غير معروف"
+      : result.halal_status;
+  const halal = halalBadge(displayHalalStatus, lang);
 
   const speakResult = useCallback(() => {
     if (!("speechSynthesis" in window)) return;
@@ -281,8 +285,8 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
       return;
     }
 
-    const halalText = result.halal_status.includes("حلال") ? t("voiceHalal") :
-                      result.halal_status.includes("حرام") ? t("voiceHaram") :
+    const halalText = displayHalalStatus.includes("حلال") ? t("voiceHalal") :
+                      displayHalalStatus.includes("حرام") ? t("voiceHaram") :
                       t("voiceSuspicious");
 
     const text = `${result.product_name}. ${halalText}. ${result.summary}`;
@@ -294,7 +298,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
 
     setIsSpeaking(true);
     window.speechSynthesis.speak(utterance);
-  }, [result, isSpeaking, lang, t]);
+  }, [result, displayHalalStatus, isSpeaking, lang, t]);
 
   return (
     <div className="space-y-5 animate-fade-up">
