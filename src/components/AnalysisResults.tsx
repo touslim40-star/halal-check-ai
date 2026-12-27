@@ -1,10 +1,9 @@
-import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
 import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
 import { Link } from "react-router-dom";
-import { Bot } from "lucide-react";
 
 export interface Ingredient {
   name: string;
