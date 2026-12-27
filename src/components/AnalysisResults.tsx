@@ -1,9 +1,12 @@
-import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot, ArrowLeftRight, BookmarkPlus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
 import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import IngredientRadarPanel from "@/components/IngredientRadar";
+import { saveComparisonProduct } from "@/lib/productCompare";
 
 export interface Ingredient {
   name: string;
@@ -350,6 +353,33 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
         </div>
       </div>
 
+      <div className="grid gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            const saved = saveComparisonProduct(result);
+            if (saved.status === "limit") {
+              toast.error(lang === "ar" ? "وصلت إلى الحد الأقصى: 4 منتجات. احذف منتجاً من المختبر أولاً." : lang === "fr" ? "Limite de 4 produits atteinte. Retirez-en un du comparateur." : "The 4-product limit is reached. Remove one item from the comparison lab first.");
+            } else if (saved.status === "storage") {
+              toast.error(lang === "ar" ? "تعذّر الحفظ على هذا الجهاز. تحقق من مساحة المتصفح." : lang === "fr" ? "Impossible d’enregistrer sur cet appareil." : "Could not save on this device. Check browser storage.");
+            } else {
+              toast.success(lang === "ar" ? (saved.status === "updated" ? "تم تحديث المنتج في المقارنة" : "أُضيف المنتج إلى المقارنة") : lang === "fr" ? (saved.status === "updated" ? "Produit mis à jour dans la comparaison" : "Produit ajouté à la comparaison") : (saved.status === "updated" ? "Product updated in comparison" : "Product added to comparison"));
+            }
+          }}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm font-bold text-primary transition hover:-translate-y-0.5 hover:bg-primary/15"
+        >
+          <BookmarkPlus className="h-4 w-4" />
+          {lang === "ar" ? "أضف إلى المقارنة الذكية" : lang === "fr" ? "Ajouter à la comparaison" : "Add to smart comparison"}
+        </button>
+        <Link
+          to="/مقارنة-المنتجات"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card/80 px-4 py-3 text-sm font-bold text-foreground transition hover:-translate-y-0.5 hover:border-primary/40"
+        >
+          <ArrowLeftRight className="h-4 w-4" />
+          {lang === "ar" ? "افتح مختبر المقارنة" : lang === "fr" ? "Ouvrir le comparateur" : "Open comparison lab"}
+        </Link>
+      </div>
+
       <Link
         to={`/chat?question=${encodeURIComponent(aiQuestion)}`}
         className="flex items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 to-cyan-500/5 p-4 transition hover:border-primary/50 hover:bg-primary/10"
@@ -366,6 +396,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
 
       {/* Verification engine output */}
       <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
+      <IngredientRadarPanel result={result} />
       {imagePreview.startsWith("data:image/") && (
         <IngredientPhotoHighlights image={imagePreview} result={result} />
       )}
