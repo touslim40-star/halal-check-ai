@@ -1,6 +1,9 @@
-export type Language = "ar" | "fr" | "en";
+import type { AnalysisLanguage } from "@/lib/analysisLanguages";
 
-export const translations: Record<Language, Record<string, string>> = {
+/** Interface locale codes supported by the language picker. */
+export type Language = AnalysisLanguage;
+
+export const translations: Partial<Record<Language, Record<string, string>>> = {
   ar: {
     photoHighlights: "المكونات على الصورة",
     photoRisky: "خطِر",
@@ -266,8 +269,36 @@ export const translations: Record<Language, Record<string, string>> = {
 
 export const languageNames: Record<Language, string> = {
   ar: "العربية",
-  fr: "Français",
   en: "English",
+  fr: "Français",
+  es: "Español",
+  de: "Deutsch",
+  pt: "Português",
+  it: "Italiano",
+  nl: "Nederlands",
+  tr: "Türkçe",
+  ur: "اردو",
+  fa: "فارسی",
+  id: "Bahasa Indonesia",
+  ms: "Bahasa Melayu",
+  bn: "বাংলা",
+  hi: "हिन्दी",
+  ru: "Русский",
+  zh: "简体中文",
+  ja: "日本語",
+  ko: "한국어",
+  sw: "Kiswahili",
+  ha: "Hausa",
+  yo: "Yorùbá",
+  am: "አማርኛ",
+  th: "ไทย",
+  vi: "Tiếng Việt",
+  pl: "Polski",
+  uk: "Українська",
+  sv: "Svenska",
+  el: "Ελληνικά",
+  he: "עברית",
 };
 
-export const isRTL = (lang: Language) => lang === "ar";
+export const isRTL = (lang: Language) =>
+  lang === "ar" || lang === "ur" || lang === "fa" || lang === "he";
