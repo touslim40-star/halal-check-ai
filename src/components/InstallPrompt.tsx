@@ -49,7 +49,7 @@ const InstallPrompt = () => {
     en: { title: "Add to Home Screen", desc: "Quick access with one tap", btn: "Install" },
   };
 
-  const c = text[lang];
+  const c = text[lang as keyof typeof text] ?? text.en;
 
   return (
     <div className="fixed bottom-16 inset-x-0 z-40 px-4 animate-fade-up">
