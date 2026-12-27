@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Language, translations, isRTL } from "@/i18n/translations";
+import { Language, translations, localeEssentials, isRTL } from "@/i18n/translations";
 import { supabase } from "@/integrations/supabase/client";
 import { isAnalysisLanguage, type AnalysisLanguage } from "@/lib/analysisLanguages";
 
@@ -96,7 +96,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.subscription.unsubscribe();
   }, []);
 
-  const t = (key: string) => translations[lang]?.[key]?.trim() || translations.en?.[key]?.trim() || key;
+  const t = (key: string) => translations[lang]?.[key]?.trim() || localeEssentials[lang]?.[key]?.trim() || translations.en?.[key]?.trim() || key;
   return <LanguageContext.Provider value={{ lang, setLang, t, analysisLanguage, setAnalysisLanguage }}>{children}</LanguageContext.Provider>;
 }
 
