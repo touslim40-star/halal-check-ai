@@ -70,3 +70,14 @@ Checkout is created as a Stripe-hosted Checkout Session. HalalCheck AI must not 
 - Test each Stripe plan amount and interval in test mode, then confirm paid access arrives only after the signed webhook succeeds.
 - Test cancelled/expired subscription access, password reset, email confirmation, data deletion requests, and sign-out on shared devices.
 - Do not advertise offline AI image scanning: the present offline mode is a small local text ingredient reference. The photo is a visual prompt only; the image is not automatically OCR'd or analysed offline.
+
+
+## Multilingual analysis and scan rewards
+
+- The interface currently has Arabic, French, and English translations. The AI analysis output selector supports 30 languages in this release; this is a broad first phase, not a claim that every language and dialect is covered.
+- The scan request validates the selected output-language code server-side. Open Food Facts lookup requests localized product and ingredient fields where that locale is available, then falls back to other available label fields.
+- The scan analysis prompt now separates halal-source questions from health warnings, avoids declaring source-dependent ingredients haram without evidence, and asks for explanatory fields in the selected output language. The canonical `halal_status` remains Arabic for app compatibility.
+- Apply `supabase/migrations/20261227190000_secure_unique_scan_rewards.sql` before deploying the updated `scan-verify` function. The migration creates a private reward-event ledger and a service-role-only RPC. A successful scan can earn 5 non-cash in-app points for a distinct product, with a maximum of 3 rewarded products per UTC day; duplicate products do not earn repeat points that day.
+- Deploy the updated `scan-verify` Edge Function after applying both the scan-quota migration and scan-rewards migration. The new rewards UI reads the user's own reward events under RLS.
+- Test concurrent repeated scans of one barcode, three distinct products, a fourth distinct product, invalid scans, and user isolation. Confirm no client can call the award RPC or insert reward events directly.
+
