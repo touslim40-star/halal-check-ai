@@ -71,7 +71,6 @@ const DailyRewards = () => {
   const CHALLENGES = [
     { id: "scan3", reward: 30, title: isAr ? "افحص 3 منتجات اليوم" : isFr ? "Scannez 3 produits" : "Scan 3 products today", to: "/" },
     { id: "community", reward: 50, title: isAr ? "أضف منتجاً للمجتمع" : isFr ? "Ajoutez un produit" : "Add a community product", to: "/المجتمع" },
-    { id: "share", reward: 40, title: isAr ? "شارك التطبيق مع صديق" : isFr ? "Partagez l'app" : "Share the app", to: null },
   ];
 
   const QUIZ = (isAr
@@ -399,7 +398,6 @@ const DailyRewards = () => {
           className="w-full"
           onClick={() => {
             navigator.share?.({ title: "HalalCheck AI", url: location.origin });
-            if (user) runClaim("claim_challenge", "share", "🤝", T.invite);
           }}
         >
           <Share2 className="w-4 h-4 me-2" />{T.invite}
