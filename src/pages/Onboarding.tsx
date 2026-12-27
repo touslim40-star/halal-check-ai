@@ -2,18 +2,21 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/i18n/translations";
+import { ANALYSIS_LANGUAGES } from "@/lib/analysisLanguages";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check, Sparkles, CloudUpload, Trophy, ShieldCheck, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ONBOARD_KEY = "hc_onboarded_v1";
 
+type LocalizedText = Partial<Record<Language, string>>;
+
 type Slide = {
   icon: React.ComponentType<{ className?: string }>;
   emoji: string;
   gradient: string;
-  title: Record<Language, string>;
-  desc: Record<Language, string>;
+  title: LocalizedText;
+  desc: LocalizedText;
 };
 
 const SLIDES: Slide[] = [
@@ -55,11 +58,20 @@ const SLIDES: Slide[] = [
   },
 ];
 
-const LANG_OPTIONS: { code: Language; native: string; english: string; flag: string }[] = [
-  { code: "ar", native: "العربية", english: "Arabic", flag: "🇸🇦" },
-  { code: "fr", native: "Français", english: "French", flag: "🇫🇷" },
-  { code: "en", native: "English", english: "English", flag: "🇬🇧" },
-];
+const LANG_FLAGS: Partial<Record<Language, string>> = {
+  ar: "🇩🇿", en: "🇬🇧", fr: "🇫🇷", es: "🇪🇸", de: "🇩🇪", pt: "🇵🇹",
+  it: "🇮🇹", nl: "🇳🇱", tr: "🇹🇷", ur: "🇵🇰", fa: "🇮🇷", id: "🇮🇩",
+  ms: "🇲🇾", bn: "🇧🇩", hi: "🇮🇳", ru: "🇷🇺", zh: "🇨🇳", ja: "🇯🇵",
+  ko: "🇰🇷", sw: "🇰🇪", ha: "🇳🇬", yo: "🇳🇬", am: "🇪🇹", th: "🇹🇭",
+  vi: "🇻🇳", pl: "🇵🇱", uk: "🇺🇦", sv: "🇸🇪", el: "🇬🇷", he: "🇮🇱",
+};
+
+const LANG_OPTIONS = ANALYSIS_LANGUAGES.map((item) => ({
+  code: item.code as Language,
+  native: item.native,
+  english: item.name,
+  flag: LANG_FLAGS[item.code] ?? "🌐",
+}));
 
 const Onboarding = () => {
   const { lang, setLang } = useLanguage();
@@ -249,7 +261,7 @@ const Onboarding = () => {
   const slide = SLIDES[slideIdx];
   const Icon = slide.icon;
   const isLast = slideIdx === SLIDES.length - 1;
-  const isRTL = lang === "ar";
+  const isRTL = lang === "ar" || lang === "ur" || lang === "fa" || lang === "he";
 
   const next = () => (isLast ? setStep("value") : setSlideIdx((i) => i + 1));
   const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
@@ -297,9 +309,9 @@ const Onboarding = () => {
 
         <div key={`t-${slideIdx}`} className="text-center animate-onb-slide-in">
           <div className="text-4xl mb-3">{slide.emoji}</div>
-          <h2 className="text-2xl font-bold mb-4">{slide.title[lang]}</h2>
+          <h2 className="text-2xl font-bold mb-4">{slide.title[lang] ?? slide.title.en}</h2>
           <p className="text-muted-foreground text-base leading-relaxed px-2">
-            {slide.desc[lang]}
+            {slide.desc[lang] ?? slide.desc.en}
           </p>
         </div>
       </div>
