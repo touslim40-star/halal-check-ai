@@ -38,7 +38,7 @@ export function getWatchedIngredients(): WatchedIngredient[] {
 
 export function addWatchedIngredient(name: string):
   | { ok: true; items: WatchedIngredient[] }
-  | { ok: false; reason: "empty" | "duplicate" | "limit" } {
+  | { ok: false; reason: "empty" | "duplicate" | "limit" | "storage" } {
   const clean = name.trim().replace(/\s+/g, " ").slice(0, 100);
   if (clean.length < 2) return { ok: false, reason: "empty" };
   const items = getWatchedIngredients();
@@ -46,7 +46,7 @@ export function addWatchedIngredient(name: string):
   if (items.some((item) => normalize(item.name) === key)) return { ok: false, reason: "duplicate" };
   if (items.length >= MAX_WATCHED_INGREDIENTS) return { ok: false, reason: "limit" };
   const next = [{ id: globalThis.crypto?.randomUUID?.() ?? `radar-${Date.now()}`, name: clean, created_at: new Date().toISOString() }, ...items];
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { return { ok: false, reason: "limit" }; }
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { return { ok: false, reason: "storage" }; }
   dispatchUpdate();
   return { ok: true, items: next };
 }
