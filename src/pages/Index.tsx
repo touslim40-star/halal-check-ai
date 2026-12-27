@@ -26,7 +26,11 @@ type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barco
 
 const Index = () => {
   const { t, lang, analysisLanguage } = useLanguage();
-  const [appState, setAppState] = useState<AppState>("idle");
+  const [appState, setAppState] = useState<AppState>(() => {
+    if (typeof window === "undefined") return "idle";
+    const requestedScan = new URLSearchParams(window.location.search).get("scan");
+    return requestedScan === "barcode" ? "scan-barcode" : requestedScan === "photo" ? "scan-photo" : "idle";
+  });
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [rechecking, setRechecking] = useState(false);
