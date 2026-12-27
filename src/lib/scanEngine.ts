@@ -1,7 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { AnalysisResult } from "@/components/AnalysisResults";
+import type { Language } from "@/i18n/translations";
 
-export type Lang = "ar" | "fr" | "en";
+type LegacyMessageLanguage = "ar" | "fr" | "en";
+export type Lang = Language;
 
 export interface ScanInput {
   barcode?: string;
@@ -17,7 +19,7 @@ export type ScanOutcome =
   | { ok: true; result: AnalysisResult }
   | { ok: false; code: string; message: string; hint?: string };
 
-const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>> = {
+const MESSAGES: Record<string, Record<LegacyMessageLanguage, { message: string; hint?: string }>> = {
   invalid_barcode: {
     ar: { message: "الباركود غير صالح.", hint: "استخدم باركوداً مكوّناً من 8 أو 12 أو 13 أو 14 رقماً." },
     fr: { message: "Code-barres invalide.", hint: "Utilisez un code de 8, 12, 13 ou 14 chiffres." },
@@ -102,7 +104,8 @@ const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>>
 
 export function scanErrorText(code: string, lang: Lang) {
   const entry = MESSAGES[code] || MESSAGES.ai_failed;
-  return entry[lang] || entry.ar;
+  const messageLanguage: LegacyMessageLanguage = lang === "ar" ? "ar" : lang === "fr" ? "fr" : "en";
+  return entry[messageLanguage] || entry.en || entry.ar;
 }
 
 /**
