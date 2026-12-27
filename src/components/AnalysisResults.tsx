@@ -52,6 +52,7 @@ export interface AnalysisResult {
   verification?: VerificationInfo;
   confidence_factors?: ConfidenceFactor[];
   sources?: { name: string; ok: boolean; note?: string; updated_at?: string }[];
+  scan_reward?: { awarded: boolean; points: number; reason?: string; total_points?: number };
 }
 
 interface AnalysisResultsProps {
