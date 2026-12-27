@@ -135,6 +135,7 @@ serve(async (req) => {
     }
     const { barcode, image_base64, images_base64, ingredients_text, product_name_hint, recheck } = validated.value;
     const scanImages = images_base64?.length ? images_base64 : image_base64 ? [image_base64] : [];
+    const hasScanImages = scanImages.length > 0;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) return fail("service_unavailable", 500);
@@ -332,11 +333,11 @@ serve(async (req) => {
       missing.push("التحليل يعتمد على قائمة المكونات المقدمة ولا يؤكد هوية المنتج");
     }
 
-    const rawOcrQuality = image_base64 ? cleanText(a.ocr_quality, 20).toLowerCase() : "none";
+    const rawOcrQuality = hasScanImages ? cleanText(a.ocr_quality, 20).toLowerCase() : "none";
     const ocrQuality = ["good", "partial", "poor", "none"].includes(rawOcrQuality)
       ? rawOcrQuality
-      : image_base64 ? "partial" : "none";
-    if (image_base64 && (ocrQuality === "poor" || ocrQuality === "none")) {
+      : hasScanImages ? "partial" : "none";
+    if (hasScanImages && (ocrQuality === "poor" || ocrQuality === "none")) {
       missing.push("صورة المكونات غير واضحة للقراءة");
     }
 
@@ -351,8 +352,8 @@ serve(async (req) => {
     else if (sourceIngredientRows.length === 1) push("sources", "توفرت قائمة مكونات في مصدر واحد", 25);
     if (ingredientsFound) push("ingredients", "تم استخراج " + ingredientCount + " مكوّناً", 25);
     if (barcode && found.length > 0) push("barcode", "تم العثور على المنتج بالباركود", 10);
-    if (image_base64 && ocrQuality === "good") push("ocr", "قراءة الصورة واضحة", 15);
-    else if (image_base64 && ocrQuality === "partial") push("ocr", "قراءة الصورة جزئية", 5);
+    if (hasScanImages && ocrQuality === "good") push("ocr", "قراءة الصورة واضحة", 15);
+    else if (hasScanImages && ocrQuality === "partial") push("ocr", "قراءة الصورة جزئية", 5);
     if (conflicts.length > 0) push("conflicts", "تعارض أو اختلاف في البيانات", -30 * Math.min(conflicts.length, 2));
 
     const evidenceQuality = Math.max(0, Math.min(100, Math.round(evidenceScore)));
@@ -362,7 +363,7 @@ serve(async (req) => {
       sourceListsAgree &&
       conflicts.length === 0 &&
       evidenceQuality >= 70 &&
-      (!image_base64 || (ocrQuality !== "poor" && ocrQuality !== "none"));
+      (!hasScanImages || (ocrQuality !== "poor" && ocrQuality !== "none"));
 
     const verificationStatus: "verified" | "needs_check" | "conflict" =
       conflicts.length > 0 ? "conflict" : dataSufficient ? "verified" : "needs_check";
