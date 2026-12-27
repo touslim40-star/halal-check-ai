@@ -27,7 +27,7 @@ const MohammedAI = () => {
   const { isPremium, loading: premiumLoading } = usePremium();
   const { lang } = useLanguage();
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: WELCOME }]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => new URLSearchParams(window.location.search).get("question")?.slice(0, 1_000) ?? "");
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceOn, setVoiceOn] = useState<boolean>(() => localStorage.getItem("mohammedai-voice") === "1");
