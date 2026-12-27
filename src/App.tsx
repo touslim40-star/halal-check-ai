@@ -114,6 +114,8 @@ const App = () => (
                 <Route path="/account" element={<Account />} />
                 <Route path="/profile" element={<Account />} />
                 <Route path="/الاشتراك" element={<Pricing />} />
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/upgrade" element={<Pricing />} />
                 <Route path="/النقاط" element={<Gamification />} />
                 <Route path="/سجل-الفحص" element={<ScanHistory />} />
                 <Route path="/التقارير" element={<Reports />} />
