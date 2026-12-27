@@ -198,7 +198,7 @@ const Onboarding = () => {
 
   // ---- Value / Demo step ----
   if (step === "value") {
-    const items = [
+    const items: { icon: React.ComponentType<{ className?: string }>; t: LocalizedText; d: LocalizedText }[] = [
       { icon: CloudUpload, t: { ar: "مزامنة سحابية آمنة", fr: "Synchronisation cloud", en: "Secure cloud sync" }, d: { ar: "بياناتك محفوظة عبر كل أجهزتك.", fr: "Vos données sur tous vos appareils.", en: "Your data across all your devices." } },
       { icon: Trophy, t: { ar: "إنجازات ومكافآت", fr: "Succès & récompenses", en: "Achievements & rewards" }, d: { ar: "احتفظ بتقدمك وشاراتك.", fr: "Conservez vos progrès et badges.", en: "Keep your progress and badges." } },
       { icon: ScanLine, t: { ar: "سجل فحص كامل", fr: "Historique complet", en: "Full scan history" }, d: { ar: "راجع كل ما فحصته سابقاً.", fr: "Consultez tous vos scans passés.", en: "Review every past scan." } },
