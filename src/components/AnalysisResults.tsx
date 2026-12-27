@@ -2,7 +2,6 @@ import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, 
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
-import AdBanner from "./AdBanner";
 import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
 
 export interface Ingredient {
@@ -72,12 +71,18 @@ const scoreBg = (score: number) => {
   return "bg-harmful/10 border-harmful/30";
 };
 
-const halalBadge = (status: string) => {
-  const s = status.toLowerCase();
-  if (s.includes("حلال") || s.includes("halal")) return { label: "✅ حلال", bg: "bg-safe/15 text-safe border-safe/30" };
-  if (s.includes("حرام") || s.includes("haram")) return { label: "❌ حرام", bg: "bg-harmful/15 text-harmful border-harmful/30" };
-  if (s.includes("غير معروف") || s.includes("unknown")) return { label: "❔ غير معروف", bg: "bg-muted text-muted-foreground border-border" };
-  return { label: "⚠️ مشبوه", bg: "bg-suspicious/15 text-suspicious border-suspicious/30" };
+const halalBadge = (status: string, lang: "ar" | "fr" | "en") => {
+  const s = status.toLowerCase().trim();
+  if (s.includes("غير معروف") || s.includes("unknown")) {
+    return { label: lang === "ar" ? "❔ غير معروف" : lang === "fr" ? "❔ Inconnu" : "❔ Unknown", bg: "bg-muted text-muted-foreground border-border" };
+  }
+  if (s === "حلال" || s === "halal") {
+    return { label: lang === "ar" ? "✅ حلال" : "✅ Halal", bg: "bg-safe/15 text-safe border-safe/30" };
+  }
+  if (s === "حرام" || s === "haram") {
+    return { label: lang === "ar" ? "❌ حرام" : "❌ Haram", bg: "bg-harmful/15 text-harmful border-harmful/30" };
+  }
+  return { label: lang === "ar" ? "⚠️ يحتاج إلى تحقق" : lang === "fr" ? "⚠️ À vérifier" : "⚠️ Needs verification", bg: "bg-suspicious/15 text-suspicious border-suspicious/30" };
 };
 
 const VERIF_TEXT = {
@@ -168,8 +173,8 @@ const VerificationPanel = ({
         <>
           <button onClick={() => setOpen(!open)} className="text-xs font-bold mt-3 underline underline-offset-2">
             {open
-              ? L("إخفاء تفاصيل الثقة", "Masquer les détails", "Hide confidence details")
-              : L("لماذا هذه النسبة من الثقة؟", "Pourquoi ce niveau de confiance ?", "Why this confidence level?")}
+              ? L("إخفاء تفاصيل الأدلة", "Masquer les détails des preuves", "Hide evidence details")
+              : L("كيف قُيّمت جودة الأدلة؟", "Comment les preuves ont-elles été évaluées ?", "How was evidence quality assessed?")}
           </button>
           {open && (
             <div className="mt-2 space-y-1">
@@ -204,7 +209,7 @@ const originLabel = (origin: string | undefined, t: (k: string) => string) => {
   return { label: t("synthetic"), color: "bg-muted text-muted-foreground" };
 };
 
-const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string }) => {
+const IngredientCard = ({ ingredient, type, t, lang }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string; lang: "ar" | "fr" | "en" }) => {
   const [expanded, setExpanded] = useState(false);
   const config = {
     safe: { icon: CheckCircle2, bg: "bg-safe/8", border: "border-safe/20", text: "text-safe" },
@@ -214,7 +219,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 
   const Icon = config.icon;
   const origin = originLabel(ingredient.origin, t);
-  const halal = ingredient.halal_status ? halalBadge(ingredient.halal_status) : null;
+  const halal = ingredient.halal_status ? halalBadge(ingredient.halal_status, lang) : null;
   const hasDetails = ingredient.reason || ingredient.e_number;
 
   return (
@@ -242,12 +247,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
                 {origin.label}
               </span>
             )}
-            {ingredient.confidence != null && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
-                🎯 {ingredient.confidence}%
-              </span>
-            )}
-          </div>
+</div>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{ingredient.description}</p>
           {expanded && ingredient.reason && (
             <div className={`mt-3 pt-3 border-t ${config.border}`}>
@@ -270,7 +270,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking }: AnalysisResultsProps) => {
   const { t, lang } = useLanguage();
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const halal = halalBadge(result.halal_status);
+  const halal = halalBadge(result.halal_status, lang);
 
   const speakResult = useCallback(() => {
     if (!("speechSynthesis" in window)) return;
@@ -320,7 +320,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           {result.confidence != null && (
             <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "نسبة الثقة" : "Confidence"}</p>
+              <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "جودة الأدلة" : lang === "fr" ? "Qualité des preuves" : "Evidence quality"}</p>
               <span className={`text-3xl font-black ${scoreColor(result.confidence)}`}>
                 {result.confidence}%
               </span>
@@ -355,16 +355,13 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           <div className="space-y-3">
             {result.harmful_ingredients.map((ing, i) => (
-              <IngredientCard key={i} ingredient={ing} type="harmful" t={t} />
+              <IngredientCard key={i} ingredient={ing} type="harmful" t={t} lang={lang} />
             ))}
           </div>
         </div>
       )}
 
-      {/* Ad after harmful */}
-      <AdBanner slot="results-mid" size="medium" />
-
-      {/* Suspicious */}
+{/* Suspicious */}
       {result.suspicious_ingredients.length > 0 && (
         <div className="animate-fade-up" style={{ animationDelay: "0.2s" }}>
           <div className="flex items-center gap-2 mb-3">
@@ -373,7 +370,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           <div className="space-y-3">
             {result.suspicious_ingredients.map((ing, i) => (
-              <IngredientCard key={i} ingredient={ing} type="suspicious" t={t} />
+              <IngredientCard key={i} ingredient={ing} type="suspicious" t={t} lang={lang} />
             ))}
           </div>
         </div>
@@ -388,7 +385,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           <div className="space-y-3">
             {result.safe_ingredients.map((ing, i) => (
-              <IngredientCard key={i} ingredient={ing} type="safe" t={t} />
+              <IngredientCard key={i} ingredient={ing} type="safe" t={t} lang={lang} />
             ))}
           </div>
         </div>
