@@ -1,47 +1,237 @@
-import { Camera, ScanLine, ArrowUpRight, ShieldCheck, Sparkles, TextCursorInput } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  Camera,
+  Globe2,
+  ScanBarcode,
+  ScanLine,
+  ShieldCheck,
+  Sparkles,
+  TextCursorInput,
+} from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const copy = {
-  ar: { badge: "تسوّق بوعي. اختر بثقة.", title: "قبل أن تشتريه،", accent: "اعرف ما بداخله.", subtitle: "وجّه الكاميرا إلى المكونات. اكتشف ما هو حلال، وما يحتاج إلى تحقق — مع الأسباب، لا مجرد حكم.", scan: "افحص منتجك الآن", manual: "أدخل المكونات نصيًا", note: "صورة أو باركود · لا تحتاج خبرة", label: "من المكونات إلى قرار أوضح", ingredient: "قائمة المكونات", sample: "سكر · كاكاو · E471", caution: "المصدر يحتاج إلى تحقق", demo: "مثال توضيحي، وليس نتيجة فحص", trust: "أسباب واضحة", confidence: "مستوى ثقة", step: "صوّر. افهم. اختر." },
-  fr: { badge: "Achetez en conscience. Choisissez avec confiance.", title: "Avant de l’acheter,", accent: "sachez ce qu’il contient.", subtitle: "Photographiez les ingrédients. Découvrez ce qui est halal et ce qui doit être vérifié, avec des explications claires.", scan: "Scanner mon produit", manual: "Saisir les ingrédients", note: "Photo ou code-barres · Simple à utiliser", label: "Des ingrédients à un choix éclairé", ingredient: "Liste des ingrédients", sample: "Sucre · Cacao · E471", caution: "Origine à vérifier", demo: "Illustration, pas un résultat d’analyse", trust: "Raisons claires", confidence: "Niveau de confiance", step: "Scannez. Comprenez. Choisissez." },
-  en: { badge: "Shop mindfully. Choose with confidence.", title: "Before you buy it,", accent: "know what’s inside.", subtitle: "Point your camera at the ingredients. Discover what is halal and what needs verification, with clear reasons behind the result.", scan: "Scan my product", manual: "Type the ingredients", note: "Photo or barcode · No expertise needed", label: "From ingredients to an informed choice", ingredient: "Ingredient list", sample: "Sugar · Cocoa · E471", caution: "Origin needs verification", demo: "Illustration, not a scan result", trust: "Clear reasons", confidence: "Confidence level", step: "Scan. Understand. Choose." },
+  ar: {
+    eyebrow: "منصة ذكية لفهم مكونات المنتجات",
+    title: "اعرف ما بداخل",
+    accent: "منتجك قبل شرائه.",
+    body: "افحص المكونات بالصورة أو الباركود، وافهم سبب النتيجة ومصدر المعلومات. وعندما لا تكفي الأدلة، سنخبرك بذلك بوضوح.",
+    scan: "ابدأ فحص منتج",
+    manual: "أدخل المكونات يدويًا",
+    barcode: "باركود",
+    photo: "صورة ذكية",
+    evidence: "مصادر وأسباب واضحة",
+    confidence: "مستوى ثقة مفسّر",
+    globe: "عربي · Français · English",
+    visualLabel: "عرض ثلاثي الأبعاد توضيحي لعملية فحص منتج",
+    package: "فحص المكونات",
+    packageSub: "تحليل متعدد المصادر",
+    sample: "سكر · كاكاو · E471",
+    status: "يحتاج إلى تحقق",
+    statusSub: "نعرض المعلومة بدل التخمين",
+    scanTag: "AI SCAN",
+    demo: "واجهة توضيحية — ليست نتيجة فحص حقيقية",
+    footer: "افحص. افهم الدليل. اختر بوعي.",
+  },
+  fr: {
+    eyebrow: "Une plateforme intelligente pour comprendre les ingrédients",
+    title: "Sachez ce que contient",
+    accent: "votre produit avant l’achat.",
+    body: "Analysez les ingrédients par photo ou code-barres. Comprenez les raisons et les sources. Lorsque les preuves sont insuffisantes, nous vous le signalons clairement.",
+    scan: "Analyser un produit",
+    manual: "Saisir les ingrédients",
+    barcode: "Code-barres",
+    photo: "Photo intelligente",
+    evidence: "Sources et explications",
+    confidence: "Niveau de confiance expliqué",
+    globe: "العربية · Français · English",
+    visualLabel: "Illustration tridimensionnelle du contrôle d’un produit",
+    package: "Analyse des ingrédients",
+    packageSub: "Vérification multi-sources",
+    sample: "Sucre · Cacao · E471",
+    status: "À vérifier",
+    statusSub: "Des informations, pas des suppositions",
+    scanTag: "AI SCAN",
+    demo: "Illustration de l’interface — pas un vrai résultat",
+    footer: "Scannez. Comprenez les preuves. Choisissez.",
+  },
+  en: {
+    eyebrow: "A smarter way to understand product ingredients",
+    title: "Know what is inside",
+    accent: "before you buy.",
+    body: "Check ingredients with a photo or barcode. Understand the reasons and information sources. When evidence is incomplete, we make that clear.",
+    scan: "Scan a product",
+    manual: "Enter ingredients",
+    barcode: "Barcode",
+    photo: "Smart photo scan",
+    evidence: "Clear sources and reasons",
+    confidence: "Explained confidence level",
+    globe: "العربية · Français · English",
+    visualLabel: "Three-dimensional illustration of a product scan",
+    package: "Ingredient scan",
+    packageSub: "Multi-source analysis",
+    sample: "Sugar · Cocoa · E471",
+    status: "Needs verification",
+    statusSub: "Evidence, not guesswork",
+    scanTag: "AI SCAN",
+    demo: "Interface illustration — not a real scan result",
+    footer: "Scan. Understand the evidence. Choose.",
+  },
 };
 
-const HeroSection = ({ onScan, onManual }: { onScan: () => void; onManual: () => void }) => {
+type HeroSectionProps = {
+  onScan: () => void;
+  onManual: () => void;
+  onBarcode?: () => void;
+};
+
+const HeroSection = ({ onScan, onManual, onBarcode }: HeroSectionProps) => {
   const { lang } = useLanguage();
-  const c = copy[lang];
+  const c = copy[lang] ?? copy.en;
+
   return (
-    <section className="home-intro relative overflow-hidden rounded-[2rem] border border-primary/15 bg-card/80 shadow-xl shadow-primary/5">
-      <div aria-hidden="true" className="home-intro-glow" />
-      <div className="relative grid items-center gap-8 p-6 sm:p-9 md:grid-cols-[1.2fr_1fr] md:p-12">
-        <div className="space-y-5 text-start">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary"><Sparkles className="h-3.5 w-3.5" />{c.badge}</span>
-          <h1 className="text-4xl font-bold leading-[1.3] tracking-tight text-foreground sm:text-5xl">{c.title}<span className="block text-primary">{c.accent}</span></h1>
-          <p className="max-w-md text-base leading-relaxed text-muted-foreground">{c.subtitle}</p>
-          <div className="space-y-3 pt-1">
-            <button onClick={onScan} className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-primary px-6 py-4 text-lg font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-[1.02] active:scale-[0.98] sm:w-auto"><Camera className="h-5 w-5" />{c.scan}<ArrowUpRight className="h-5 w-5" /></button>
-            <p className="text-xs text-muted-foreground">{c.note}</p>
-            <button onClick={onManual} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"><TextCursorInput className="h-4 w-4" />{c.manual}</button>
+    <section className="hc-hero3d relative isolate overflow-hidden rounded-[2rem] border border-primary/20 shadow-2xl shadow-primary/10">
+      <div aria-hidden="true" className="hc-hero3d-glow hc-hero3d-glow-a" />
+      <div aria-hidden="true" className="hc-hero3d-glow hc-hero3d-glow-b" />
+      <div aria-hidden="true" className="hc-hero3d-grid" />
+
+      <div className="relative z-10 grid items-center gap-8 px-5 py-8 sm:px-9 sm:py-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-5 lg:px-12 lg:py-12">
+        <div className="order-2 space-y-5 text-start lg:order-1">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary backdrop-blur">
+            <Sparkles className="h-4 w-4" />
+            {c.eyebrow}
           </div>
-          <div className="flex flex-wrap gap-4 border-t border-border/60 pt-4 text-xs font-medium text-muted-foreground"><span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" />{c.trust}</span><span className="flex items-center gap-1.5"><ScanLine className="h-4 w-4 text-primary" />{c.confidence}</span></div>
-        </div>
-        <div className="relative mx-auto w-full max-w-xs" aria-label={c.label}>
-          <div className="home-scan-demo relative flex min-h-64 flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-primary/20 bg-secondary/40 p-8">
-            <div aria-hidden="true" className="home-demo-grid absolute inset-0" />
-            <div className="home-product relative w-36 rounded-2xl border border-primary/20 bg-card p-4 shadow-xl shadow-primary/10">
-              <div className="mx-auto mb-3 h-2 w-12 rounded-full bg-primary/20" />
-              <div className="flex h-16 items-center justify-center rounded-xl bg-primary/10"><ScanLine className="h-9 w-9 text-primary" /></div>
-              <p className="mt-3 text-center text-xs font-bold text-foreground">{c.ingredient}</p><p className="mt-2 text-center text-[10px] text-muted-foreground">{c.sample}</p>
-              <div aria-hidden="true" className="mt-3 flex h-5 justify-center gap-1">{Array.from({ length: 16 }, (_, i) => <span key={i} className="bg-foreground/60" style={{ width: i % 3 === 0 ? 3 : 1 }} />)}</div>
+
+          <div className="space-y-1">
+            <h1 className="text-4xl font-black leading-[1.28] tracking-tight text-foreground sm:text-5xl xl:text-[3.6rem]">
+              {c.title}
+              <span className="block bg-gradient-to-l from-primary via-emerald-500 to-cyan-500 bg-clip-text text-transparent">
+                {c.accent}
+              </span>
+            </h1>
+          </div>
+
+          <p className="max-w-xl text-sm leading-8 text-muted-foreground sm:text-base">
+            {c.body}
+          </p>
+
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+            <button
+              type="button"
+              onClick={onScan}
+              className="hc-hero3d-primary inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-base font-extrabold text-primary-foreground transition duration-300 hover:-translate-y-1 active:translate-y-0"
+            >
+              <Camera className="h-5 w-5" />
+              {c.scan}
+              <ArrowUpRight className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={onManual}
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card/70 px-5 py-4 text-sm font-bold text-foreground backdrop-blur transition hover:border-primary/40 hover:bg-primary/5"
+            >
+              <TextCursorInput className="h-4 w-4 text-primary" />
+              {c.manual}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-5 sm:max-w-lg">
+            <div className="flex items-center gap-2 rounded-xl bg-card/50 p-3">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
+              <span className="text-xs font-semibold leading-5 text-muted-foreground">{c.evidence}</span>
             </div>
-            <div aria-hidden="true" className="home-laser" />
-            <div className="relative mt-5 flex items-center gap-2 rounded-full border border-suspicious/25 bg-card px-3 py-2 text-[11px] font-medium text-foreground"><span className="h-2 w-2 rounded-full bg-suspicious" /> E471 · {c.caution}</div>
+            <div className="flex items-center gap-2 rounded-xl bg-card/50 p-3">
+              <BadgeCheck className="h-5 w-5 shrink-0 text-primary" />
+              <span className="text-xs font-semibold leading-5 text-muted-foreground">{c.confidence}</span>
+            </div>
           </div>
-          <p className="mt-3 text-center text-[10px] text-muted-foreground">{c.demo}</p>
+
+          <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+            <Globe2 className="h-4 w-4 text-primary" />
+            {c.globe}
+          </div>
+        </div>
+
+        <div className="order-1 mx-auto w-full max-w-[430px] lg:order-2">
+          <div className="hc-3d-stage" role="img" aria-label={c.visualLabel}>
+            <div aria-hidden="true" className="hc-3d-orbit hc-3d-orbit-one" />
+            <div aria-hidden="true" className="hc-3d-orbit hc-3d-orbit-two" />
+            <div aria-hidden="true" className="hc-3d-pedestal" />
+
+            <div className="hc-3d-product-wrap">
+              <div className="hc-3d-product">
+                <div className="hc-3d-product-side" />
+                <div className="hc-3d-product-front">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                      <ShieldCheck className="h-5 w-5 text-emerald-200" />
+                    </div>
+                    <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-black tracking-[.18em] text-emerald-100">
+                      HALALCHECK
+                    </span>
+                  </div>
+                  <div className="mt-8 text-center">
+                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[1.6rem] border border-emerald-200/25 bg-gradient-to-br from-emerald-300/20 to-cyan-300/10 shadow-[0_0_45px_rgba(52,211,153,.2)]">
+                      <ScanLine className="h-11 w-11 text-emerald-100" />
+                    </div>
+                    <p className="mt-5 text-lg font-black text-white">{c.package}</p>
+                    <p className="mt-1 text-[10px] font-medium tracking-wide text-emerald-100/65">{c.packageSub}</p>
+                  </div>
+                  <div className="mt-7 rounded-xl border border-white/15 bg-black/20 px-3 py-3">
+                    <div className="mb-2 flex items-center justify-between text-[9px] text-emerald-50/70">
+                      <span>{c.sample}</span>
+                      <ScanBarcode className="h-3.5 w-3.5" />
+                    </div>
+                    <div aria-hidden="true" className="hc-3d-barcode">
+                      {Array.from({ length: 29 }, (_, i) => (
+                        <span key={i} style={{ width: i % 4 === 0 ? 3 : i % 3 === 0 ? 2 : 1 }} />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="hc-3d-product-top" />
+              </div>
+            </div>
+
+            <div aria-hidden="true" className="hc-3d-scan-beam" />
+
+            <div className="hc-3d-float-card hc-3d-float-top">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
+                <ScanLine className="h-4 w-4" />
+              </span>
+              <span>
+                <strong className="block text-[11px] text-foreground">{c.scanTag}</strong>
+                <small className="text-[9px] text-muted-foreground">{c.photo}</small>
+              </span>
+            </div>
+
+            <div className="hc-3d-float-card hc-3d-float-bottom">
+              <span className="hc-3d-status-dot" />
+              <span>
+                <strong className="block text-[11px] text-foreground">{c.status}</strong>
+                <small className="text-[9px] text-muted-foreground">{c.statusSub}</small>
+              </span>
+            </div>
+          </div>
+          <p className="mt-1 text-center text-[10px] text-muted-foreground">{c.demo}</p>
         </div>
       </div>
-      <div className="relative border-t border-border/60 bg-primary/5 py-3 text-center text-xs font-medium tracking-wide text-primary">{c.step}</div>
+
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-primary/15 bg-primary/5 px-4 py-3 text-center text-xs font-bold text-primary">
+        <span>{c.footer}</span>
+        <span className="hidden h-1 w-1 rounded-full bg-primary/50 sm:block" />
+        <button
+          type="button"
+          onClick={onBarcode ?? onScan}
+          className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-card/70 px-3 py-1.5 transition hover:bg-primary/10"
+        >
+          <ScanBarcode className="h-3.5 w-3.5" />
+          {c.barcode}
+        </button>
+      </div>
     </section>
   );
 };
+
 export default HeroSection;
