@@ -114,7 +114,13 @@ serve(async (req) => {
         ? productValue
         : (productValue as { id?: string } | null)?.id || "";
     const priceId = firstItem?.price?.id || "";
-    const tier = PRODUCT_TO_TIER[productId] || PRICE_TO_TIER[priceId] || "free";
+    // requested_tier is added by the authenticated checkout function and is covered
+    // by Stripe's verified webhook signature. Validate it before falling back to legacy IDs.
+    const requestedTier = subscription.metadata?.requested_tier;
+    const tier =
+      requestedTier === "vip" || requestedTier === "premium"
+        ? requestedTier
+        : PRODUCT_TO_TIER[productId] || PRICE_TO_TIER[priceId] || "free";
     const periodEndSeconds =
       firstItem?.current_period_end ??
       subscriptionAny.current_period_end ??
