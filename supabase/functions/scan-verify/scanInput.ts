@@ -20,7 +20,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Validate the GS1 Mod-10 check digit for GTIN-8/12/13/14. */
 export function isValidGtin(value: string): boolean {
-  if (!/^\\d+$/.test(value) || !GTIN_LENGTHS.has(value.length)) return false;
+  if (!/^\d+$/.test(value) || !GTIN_LENGTHS.has(value.length)) return false;
 
   const digits = Array.from(value, Number);
   const checkDigit = digits.pop();
