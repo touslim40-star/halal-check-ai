@@ -593,6 +593,19 @@ export default function SmartBasket() {
             <div className="flex gap-2 text-[11px] font-semibold"><span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-300">{pendingCount} {tr("متبقي", "à voir", "to review")}</span><span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">{reviewedCount} {tr("مكتمل", "faits", "done")}</span></div>
           </div>
 
+          {isVip && (
+            <div className="mb-3 flex flex-col gap-2 rounded-2xl border border-violet-500/20 bg-violet-500/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300">
+                <Store className="h-5 w-5" />
+                <div>
+                  <p className="text-xs font-black">{tr("مختبر أسعار VIP", "Laboratoire de prix VIP", "VIP Price Lab")}</p>
+                  <p className="text-[11px] text-muted-foreground">{tr("قارن أسعار المنتج نفسه بين المتاجر التي تسجلها يدوياً.", "Comparez les prix saisis pour un même produit entre magasins.", "Compare manually recorded prices for the same product across stores.")}</p>
+                </div>
+              </div>
+              <span className="rounded-full bg-background px-3 py-1.5 text-[11px] font-black text-violet-700 dark:text-violet-300">{comparedProductsCount} {tr("منتج بأسعار مقارنة", "produit(s) comparé(s)", "product(s) compared")}</span>
+            </div>
+          )}
+
           <div className="mb-3 flex flex-wrap gap-2">
             {filters.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} className={`rounded-full border px-3 py-2 text-xs font-bold transition ${filter === item.id ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/40"}`}>{item.label} <span className="ms-1 opacity-75">{item.count}</span></button>)}
           </div>
