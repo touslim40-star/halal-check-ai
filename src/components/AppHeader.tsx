@@ -19,8 +19,15 @@ const AppHeader = () => {
         setShowLangMenu(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowLangMenu(false);
+    };
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const languages: Language[] = ["ar", "fr", "en"];
@@ -48,7 +55,10 @@ const AppHeader = () => {
           {/* Language selector */}
           <div className="relative" ref={menuRef}>
             <button
-              aria-label="Change language / تغيير اللغة"
+              aria-label={t("changeLanguage")}
+              aria-haspopup="true"
+              aria-expanded={showLangMenu}
+              aria-controls="app-language-menu"
               onClick={() => setShowLangMenu(!showLangMenu)}
               className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
               title={t("language")}
@@ -56,27 +66,29 @@ const AppHeader = () => {
               <Globe className="w-4 h-4" />
             </button>
             {showLangMenu && (
-              <div className="absolute top-full end-0 mt-1 bg-card border rounded-xl shadow-lg overflow-hidden min-w-[120px] z-50">
+              <div id="app-language-menu" className="absolute top-full end-0 mt-1 bg-card border rounded-xl shadow-lg overflow-hidden min-w-[120px] z-50">
                 <div className="border-b px-3 py-2 text-[11px] font-bold text-muted-foreground">
-                  {lang === "ar" ? "لغة الواجهة" : lang === "fr" ? "Langue de l’interface" : "Interface language"}
+                  {t("interfaceLanguage")}
                 </div>
                 {languages.map((l) => (
                   <button
                     key={l}
                     onClick={() => { setLang(l); setShowLangMenu(false); }}
+                    aria-pressed={lang === l}
                     className={`w-full px-3 py-2 text-sm text-start hover:bg-secondary transition-colors ${lang === l ? "text-primary font-semibold bg-primary/5" : "text-foreground"}`}
                   >
                     {languageNames[l]}
                   </button>
                 ))}
                 <div className="border-y px-3 py-2 text-[11px] font-bold text-muted-foreground">
-                  {lang === "ar" ? "لغة نتائج الذكاء الاصطناعي" : lang === "fr" ? "Langue des résultats IA" : "AI result language"}
+                  {t("analysisLanguage")}
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {ANALYSIS_LANGUAGES.map((item) => (
                     <button
                       key={item.code}
                       onClick={() => { setAnalysisLanguage(item.code); setShowLangMenu(false); }}
+                      aria-pressed={analysisLanguage === item.code}
                       className={`w-full px-3 py-2 text-sm text-start hover:bg-secondary transition-colors ${analysisLanguage === item.code ? "text-primary font-semibold bg-primary/5" : "text-foreground"}`}
                     >
                       <span>{item.native}</span>
@@ -91,7 +103,7 @@ const AppHeader = () => {
 
           {/* Theme toggle */}
           <button
-            aria-label="Toggle dark mode / الوضع الداكن"
+            aria-label={t("toggleTheme")}
             onClick={toggleTheme}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
             title={theme === "dark" ? t("lightMode") : t("darkMode")}
