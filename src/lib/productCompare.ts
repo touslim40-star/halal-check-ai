@@ -73,7 +73,11 @@ export function saveComparisonProduct(result: AnalysisResult):
   const next = [...products];
   if (existingIndex >= 0) next.splice(existingIndex, 1);
   next.unshift(item);
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, MAX_COMPARISON_PRODUCTS)));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, MAX_COMPARISON_PRODUCTS)));
+  } catch {
+    return { status: "storage", products };
+  }
   dispatchUpdate();
   return { status: existingIndex >= 0 ? "updated" : "saved", products: getComparisonProducts() };
 }
