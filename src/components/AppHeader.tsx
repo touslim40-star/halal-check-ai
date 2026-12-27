@@ -30,7 +30,7 @@ const AppHeader = () => {
     };
   }, []);
 
-  const languages: Language[] = ["ar", "fr", "en"];
+  const languages: Language[] = ANALYSIS_LANGUAGES.map((item) => item.code);
 
   return (
     <header className="sticky top-0 z-50 bg-card/70 backdrop-blur-xl border-b border-border/60 shadow-sm">
