@@ -333,9 +333,6 @@ serve(async (req) => {
     const sourceIngredientRows = found.filter(
       (source) => typeof source.ingredients_text === "string" && source.ingredients_text.trim().length > 8,
     );
-    const fingerprints = sourceIngredientRows.map((source) =>
-      norm(source.ingredients_text).split(" ").filter(Boolean).sort().join(" "),
-    );
     // The local products table is also populated from Open Food Facts below,
     // so local_db + open_food_facts may be the same underlying record. Never
     // count the local cache as an independent source of product verification.
@@ -364,7 +361,7 @@ serve(async (req) => {
     }
     if (barcode && found.length === 0) missing.push("الباركود غير موجود في قواعد البيانات المتاحة");
     if (!ingredientsFound) missing.push("لم يتم استخراج أي مكوّن");
-    if (sourceIngredientRows.length < 2) {
+    if (independentSourceRows.length < 2) {
       missing.push("لم تتوفر مقارنة لقائمة المكونات بين مصدرين");
     }
     if (!barcode && !sourceIngredientRows.length) {
@@ -397,7 +394,7 @@ serve(async (req) => {
       factors.push({ key, label, delta });
     };
     if (sourceListsAgree) push("sources", "قائمة المكونات متطابقة في المصدرين المتاحين", 50);
-    else if (sourceIngredientRows.length === 1) push("sources", "توفرت قائمة مكونات في مصدر واحد", 25);
+    else if (independentSourceRows.length === 1) push("sources", "توفرت قائمة مكونات في مصدر واحد", 25);
     if (ingredientsFound) push("ingredients", "تم استخراج " + ingredientCount + " مكوّناً", 25);
     if (barcode && found.length > 0) push("barcode", "تم العثور على المنتج بالباركود", 10);
     if (hasScanImages && ocrQuality === "good") push("ocr", "قراءة الصورة واضحة", 15);
