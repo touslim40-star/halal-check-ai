@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Language, translations, isRTL } from "@/i18n/translations";
 import { supabase } from "@/integrations/supabase/client";
+import { isAnalysisLanguage, type AnalysisLanguage } from "@/lib/analysisLanguages";
 
 interface LanguageContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: (key: string) => string;
+  analysisLanguage: AnalysisLanguage;
+  setAnalysisLanguage: (lang: AnalysisLanguage) => void;
 }
 
 const SUPPORTED_LANGUAGES: readonly Language[] = ["ar", "fr", "en"];
@@ -29,6 +32,18 @@ const LanguageContext = createContext<LanguageContextType>({
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Language>(readSavedLanguage);
+  const [analysisLanguage, setAnalysisLanguageState] = useState<AnalysisLanguage>(() => {
+    try {
+      const saved = localStorage.getItem("halalcheck-analysis-lang");
+      return isAnalysisLanguage(saved) ? saved : readSavedLanguage();
+    } catch {
+      return readSavedLanguage();
+    }
+  });
+  const setAnalysisLanguage = (next: AnalysisLanguage) => {
+    setAnalysisLanguageState(next);
+    try { localStorage.setItem("halalcheck-analysis-lang", next); } catch { /* local setting is optional */ }
+  };
 
   useEffect(() => {
     document.documentElement.dir = isRTL(lang) ? "rtl" : "ltr";
@@ -82,7 +97,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = (key: string) => translations[lang]?.[key] || key;
-  return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>;
+  return <LanguageContext.Provider value={{ lang, setLang, t, analysisLanguage, setAnalysisLanguage }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
