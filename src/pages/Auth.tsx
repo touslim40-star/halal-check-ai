@@ -25,9 +25,9 @@ const L = {
   phone: { ar: "رقم الهاتف", fr: "Téléphone", en: "Phone number" },
   password: { ar: "كلمة المرور", fr: "Mot de passe", en: "Password" },
   passwordConfirm: { ar: "تأكيد كلمة المرور", fr: "Confirmer le mot de passe", en: "Confirm password" },
-  passwordHint: { ar: "لإنشاء حساب جديد: 12 حرفاً على الأقل مع حرف كبير وآخر صغير ورقم.", fr: "Pour un nouveau compte : 12 caractères minimum, une majuscule, une minuscule et un chiffre.", en: "For new accounts: at least 12 characters, including uppercase, lowercase, and a number." },
+  passwordHint: { ar: "لإنشاء حساب جديد: 12 حرفاً على الأقل مع حرف كبير وآخر صغير ورقم ورمز خاص.", fr: "Pour un nouveau compte : 12 caractères minimum, une majuscule, une minuscule, un chiffre et un symbole.", en: "For new accounts: at least 12 characters, including uppercase, lowercase, a number, and a symbol." },
   nameRequired: { ar: "أدخل اسماً صحيحاً من حرفين على الأقل.", fr: "Saisissez un nom d’au moins deux caractères.", en: "Enter a name with at least two characters." },
-  passwordRules: { ar: "كلمة المرور الجديدة يجب أن تضم 12 حرفاً على الأقل، وحرفاً كبيراً وصغيراً ورقماً.", fr: "Le nouveau mot de passe doit contenir au moins 12 caractères, une majuscule, une minuscule et un chiffre.", en: "The new password must be at least 12 characters and include uppercase, lowercase, and a number." },
+  passwordRules: { ar: "كلمة المرور الجديدة يجب أن تضم 12 حرفاً على الأقل، وحرفاً كبيراً وصغيراً ورقماً ورمزاً خاصاً.", fr: "Le nouveau mot de passe doit contenir au moins 12 caractères, une majuscule, une minuscule, un chiffre et un symbole.", en: "The new password must be at least 12 characters and include uppercase, lowercase, a number, and a symbol." },
   passwordMismatch: { ar: "كلمتا المرور غير متطابقتين.", fr: "Les mots de passe ne correspondent pas.", en: "The passwords do not match." },
   name: { ar: "الاسم", fr: "Nom", en: "Name" },
   signIn: { ar: "دخول", fr: "Se connecter", en: "Sign in" },
@@ -90,7 +90,7 @@ const humanError = (raw: string, lang: Lang): string => {
   if (m.includes("already registered") || m.includes("user already"))
     return pick("هذا الحساب موجود مسبقاً — سجّل الدخول", "Ce compte existe déjà — connectez-vous", "This account already exists — sign in instead");
   if (m.includes("password") && (m.includes("6") || m.includes("short") || m.includes("weak")))
-    return pick("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "Le mot de passe doit contenir au moins 6 caractères", "Password must be at least 6 characters");
+    return pick("تحقق من طول كلمة المرور وقوتها، ثم أعد المحاولة.", "Vérifiez la longueur et la complexité du mot de passe.", "Check the password length and complexity, then try again.");
   if (m.includes("rate limit") || m.includes("too many"))
     return pick("محاولات كثيرة، حاول بعد قليل", "Trop de tentatives, réessayez plus tard", "Too many attempts, try again shortly");
   if (m.includes("otp") && m.includes("expired"))
@@ -179,7 +179,7 @@ const Auth = () => {
         toast.error(tr("nameRequired"));
         return;
       }
-      if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password)) {
+      if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[!@#$%^&*()_+\-=[\]{};\':"\\|<>?,./`~]/.test(password)) {
         busyRef.current = false;
         setLoading(null);
         toast.error(tr("passwordRules"));
