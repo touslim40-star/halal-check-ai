@@ -359,7 +359,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-black text-foreground">{lang === "ar" ? "اسأل محمد AI عن هذه النتيجة" : lang === "fr" ? "Demander à Mohammed AI à propos du résultat" : "Ask Mohammed AI about this result"}</span>
-          <span className="mt-1 block text-xs text-muted-foreground">{lang === "ar" ? "يفتح المحادثة بسؤال جاهز عن هذا المنتج." : lang === "fr" ? "Ouvre la discussion avec une question sur ce produit." : "Opens a chat with a ready question about this product."}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{lang === "ar" ? "يفتح محادثة بسؤال جاهز عن المنتج · يتطلب Premium." : lang === "fr" ? "Ouvre une discussion préremplie · Premium requis." : "Opens a pre-filled chat · Premium required."}</span>
         </span>
         <span className="text-primary">›</span>
       </Link>
