@@ -103,11 +103,7 @@
     @apply border-border;
   }
 
-  html {
-    direction: rtl;
-  }
-
-  body {
+body {
     @apply bg-background text-foreground antialiased;
     font-family: 'IBM Plex Sans Arabic', sans-serif;
   }
