@@ -446,8 +446,49 @@ serve(async (req) => {
     }
 
     const scanId = await saveTrustedScan(admin, userData.user.id, result);
+
+    // Award small in-app points only for a successful result with extracted ingredients.
+    // The database enforces one reward per distinct product and a maximum of three per UTC day.
+    let scanReward: { awarded: boolean; points: number; reason?: string; total_points?: number } = {
+      awarded: false,
+      points: 0,
+      reason: "not_eligible",
+    };
+    if (ingredientsFound && verificationStatus !== "conflict") {
+      try {
+        const fingerprintInput = barcode
+          ? `barcode:${barcode}`
+          : [
+              norm(result.product_name),
+              ...safeIngredients.map((item) => norm(item.name)),
+              ...harmfulIngredients.map((item) => norm(item.name)),
+              ...suspiciousIngredients.map((item) => norm(item.name)),
+            ].filter(Boolean).sort().join("|");
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(fingerprintInput));
+        const fingerprint = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+        const { data: rewardData, error: rewardError } = await admin.rpc("award_scan_reward", {
+          p_user_id: userData.user.id,
+          p_scan_fingerprint: fingerprint,
+        });
+        if (rewardError) {
+          console.error("[scan-verify] scan reward RPC failed:", rewardError.message);
+          scanReward.reason = "reward_service_unavailable";
+        } else if (rewardData && typeof rewardData === "object") {
+          scanReward = {
+            awarded: rewardData.awarded === true,
+            points: Number(rewardData.points) || 0,
+            reason: typeof rewardData.reason === "string" ? rewardData.reason : undefined,
+            total_points: Number.isFinite(Number(rewardData.total_points)) ? Number(rewardData.total_points) : undefined,
+          };
+        }
+      } catch (rewardError) {
+        console.error("[scan-verify] scan reward failed:", (rewardError as Error).message);
+        scanReward.reason = "reward_service_unavailable";
+      }
+    }
+
     // Referral payouts remain paused until anti-abuse verification is implemented.
-    return json({ ...result, scan_id: scanId });
+    return json({ ...result, scan_id: scanId, scan_reward: scanReward });
   } catch (e) {
     console.error("[scan-verify]", (e as Error).message);
     return fail("unexpected", 500);
