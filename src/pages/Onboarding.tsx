@@ -228,8 +228,8 @@ const Onboarding = () => {
                     <IIcon className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-sm">{it.t[lang]}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{it.d[lang]}</div>
+                    <div className="font-semibold text-sm">{it.t[lang] ?? it.t.en}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{it.d[lang] ?? it.d.en}</div>
                   </div>
                 </div>
               );
