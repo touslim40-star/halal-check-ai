@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 
 type Localized = { ar: string; fr: string; en: string };
 type Plan = {
-  id: "free" | "monthly_199" | "premium_monthly_299" | "premium_annual_999" | "vip_annual_999";
+  id: "free" | "monthly_199" | "premium_monthly_299" | "premium_annual_999" | "vip_annual_2999";
   tier: "free" | "premium" | "vip";
   icon: typeof Zap;
   iconColor: string;
@@ -87,7 +87,7 @@ const plans: ReadonlyArray<Plan> = [
     icon: Sparkles,
     iconColor: "text-purple-500",
     name: { ar: "VIP سنوي", fr: "VIP annuel", en: "VIP Annual" },
-    price: "$9.99",
+    price: "$29.99",
     period: { ar: "/سنة", fr: "/an", en: "/year" },
     badge: { ar: "الخطة الأعلى", fr: "Offre supérieure", en: "Top tier" },
     features: [
@@ -222,7 +222,7 @@ const Pricing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="pricing-page relative isolate min-h-screen overflow-hidden bg-background">\n      <div aria-hidden="true" className="pricing-3d-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden">\n        <div className="pricing-3d-grid" />\n        <div className="pricing-3d-orb pricing-3d-orb-a" />\n        <div className="pricing-3d-orb pricing-3d-orb-b" />\n        <div className="pricing-3d-ring pricing-3d-ring-a" />\n        <div className="pricing-3d-ring pricing-3d-ring-b" />\n        <div className="pricing-3d-particles" />\n      </div>
       <Helmet>
         <title>{lang === "ar" ? "الاشتراكات المميزة - HalalCheck AI" : "Premium Plans - HalalCheck AI"}</title>
         <meta name="description" content={lang === "ar"
@@ -235,7 +235,7 @@ const Pricing = () => {
         <meta property="og:type" content="website" />
       </Helmet>
       <AppHeader />
-      <main className="container max-w-7xl py-8 px-4 pb-24">
+      <main className="container relative z-10 max-w-7xl py-8 px-4 pb-24">
         <div className="text-center mb-8 animate-fade-in">
           <Badge variant="secondary" className="mb-3">{lang === "ar" ? "🌟 خطط احترافية" : "🌟 Pro Plans"}</Badge>
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
@@ -262,6 +262,7 @@ const Pricing = () => {
             const Icon = plan.icon;
             const isCurrent = plan.tier === "vip" && currentTier === "vip";
             const isFeatured = plan.id === "premium_monthly_299";
+            const isVip = plan.tier === "vip";
             return (
               <Card
                 key={plan.id}
@@ -272,7 +273,7 @@ const Pricing = () => {
                 }`}
                 style={{ animationDelay: `${idx * 100}ms` }}
               >
-                {plan.badge && !isCurrent && (
+                {isVip && <div className="pricing-vip-sheen" aria-hidden="true" />}\n                {plan.badge && !isCurrent && (
                   <div className="absolute top-0 end-0">
                     <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-gradient-to-r from-primary to-purple-500">
                       {plan.badge[lang]}
