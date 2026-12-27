@@ -18,6 +18,10 @@ import { toast } from "sonner";
 const SPIN_MS = 5200;
 
 type Claim = { kind: string; claim_key: string; points_awarded: number };
+type RpcResult = { awarded?: boolean; points?: number; prize_index?: number; reason?: string };
+const asRpcResult = (value: unknown): RpcResult =>
+  value && typeof value === "object" ? (value as RpcResult) : {};
+
 
 const DailyRewards = () => {
   const { lang } = useLanguage();
@@ -142,7 +146,7 @@ const DailyRewards = () => {
     checkedIn.current = true;
     (async () => {
       const { data } = await supabase.rpc("claim_daily_checkin");
-      const res = data as any;
+      const res = asRpcResult(data);
       if (res?.awarded) {
         toast.success(`🎁 ${T.checkin} +${res.points}`);
         await refresh();
@@ -159,7 +163,7 @@ const DailyRewards = () => {
         "postgres_changes",
         { event: "*", schema: "public", table: "user_points", filter: `user_id=eq.${user.id}` },
         (payload) => {
-          const row = payload.new as any;
+          const row = payload.new as { points?: number; streak_days?: number };
           if (row?.points != null) setPoints(row.points);
           if (row?.streak_days != null) setStreak(row.streak_days);
         },
@@ -179,7 +183,7 @@ const DailyRewards = () => {
     }
     if (soundOn) {
       try {
-        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const ctx = new AudioContext();
         [523, 659, 784, 1047].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -203,7 +207,7 @@ const DailyRewards = () => {
     if (claimed("spin")) return toast.error(T.wheelUsed);
     setSpinning(true);
     const { data, error } = await supabase.rpc("claim_daily_spin");
-    const res = data as any;
+    const res = asRpcResult(data);
     if (error || !res?.awarded) {
       setSpinning(false);
       return toast.error(res?.reason === "already_claimed" ? T.wheelUsed : (error?.message ?? "Error"));
