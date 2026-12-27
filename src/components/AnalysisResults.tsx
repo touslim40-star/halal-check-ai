@@ -3,6 +3,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
 import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
+import { Link } from "react-router-dom";
+import { Bot } from "lucide-react";
 
 export interface Ingredient {
   name: string;
@@ -275,6 +277,11 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
       ? "غير معروف"
       : result.halal_status;
   const halal = halalBadge(displayHalalStatus, lang);
+  const aiQuestion = lang === "ar"
+    ? `اشرح لي نتيجة فحص المنتج "${result.product_name}" في HalalCheck AI. الحالة المعروضة: ${displayHalalStatus}. الملخص: ${result.summary.slice(0, 450)}. ما أسباب النتيجة وما المعلومات التي لا تزال تحتاج إلى تحقق؟`
+    : lang === "fr"
+    ? `Expliquez le résultat HalalCheck AI pour "${result.product_name}". Statut affiché : ${displayHalalStatus}. Résumé : ${result.summary.slice(0, 450)}. Pourquoi ce résultat et que faut-il encore vérifier ?`
+    : `Explain the HalalCheck AI result for "${result.product_name}". Displayed status: ${displayHalalStatus}. Summary: ${result.summary.slice(0, 450)}. Why was this result returned, and what still needs verification?`;
 
   const speakResult = useCallback(() => {
     if (!("speechSynthesis" in window)) return;
@@ -343,6 +350,20 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </button>
         </div>
       </div>
+
+      <Link
+        to={`/chat?question=${encodeURIComponent(aiQuestion)}`}
+        className="flex items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 to-cyan-500/5 p-4 transition hover:border-primary/50 hover:bg-primary/10"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <Bot className="h-6 w-6" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-black text-foreground">{lang === "ar" ? "اسأل محمد AI عن هذه النتيجة" : lang === "fr" ? "Demander à Mohammed AI à propos du résultat" : "Ask Mohammed AI about this result"}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{lang === "ar" ? "يفتح المحادثة بسؤال جاهز عن هذا المنتج." : lang === "fr" ? "Ouvre la discussion avec une question sur ce produit." : "Opens a chat with a ready question about this product."}</span>
+        </span>
+        <span className="text-primary">›</span>
+      </Link>
 
       {/* Verification engine output */}
       <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
