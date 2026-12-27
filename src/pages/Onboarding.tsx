@@ -64,7 +64,7 @@ const LANG_OPTIONS: { code: Language; native: string; english: string; flag: str
 const Onboarding = () => {
   const { lang, setLang } = useLanguage();
   const navigate = useNavigate();
-  const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("splash");
+  const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("lang");
   const [slideIdx, setSlideIdx] = useState(0);
 
   // Auto-advance splash after 2.4s
@@ -94,7 +94,7 @@ const Onboarding = () => {
           onClick={() => setStep("lang")}
           className="absolute top-5 end-5 z-10 text-xs text-white/80 hover:text-white bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 transition-colors"
         >
-          Skip
+          {lang === "ar" ? "تخطي" : lang === "fr" ? "Passer" : "Skip"}
         </button>
 
         <div className="relative flex flex-col items-center">
@@ -141,7 +141,7 @@ const Onboarding = () => {
               HalalCheck AI
             </h1>
             <p className="text-muted-foreground mt-3 text-sm">
-              اختر اللغة · Choose language · Choisir la langue
+              {lang === "ar" ? "اختر لغة التطبيق" : lang === "fr" ? "Choisissez la langue de l’application" : "Choose your app language"}
             </p>
           </div>
 
