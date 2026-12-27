@@ -49,7 +49,7 @@ const TrustSignals = () => {
     }
   };
 
-  const c = content[lang];
+  const c = content[lang as keyof typeof content] ?? content.en;
 
   return (
     <div className="space-y-4 animate-fade-up" style={{ animationDelay: "0.3s" }}>
