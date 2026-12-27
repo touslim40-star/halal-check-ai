@@ -100,6 +100,7 @@ const DailyRewards = () => {
   const [points, setPoints] = useState(0);
   const [streak, setStreak] = useState(0);
   const [totalScans, setTotalScans] = useState(0);
+  const [dailyScanRewards, setDailyScanRewards] = useState<number | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
   const [spinning, setSpinning] = useState(false);
@@ -121,14 +122,16 @@ const DailyRewards = () => {
       return;
     }
     const today = new Date().toISOString().slice(0, 10);
-    const [pointsRes, claimsRes] = await Promise.all([
+    const [pointsRes, claimsRes, scanRewardsRes] = await Promise.all([
       supabase.from("user_points").select("points, streak_days, total_scans").eq("user_id", user.id).maybeSingle(),
       supabase.from("reward_claims").select("kind, claim_key, points_awarded").eq("user_id", user.id).eq("claim_date", today),
+      supabase.from("scan_reward_events").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("reward_date", today),
     ]);
     setPoints(pointsRes.data?.points ?? 0);
     setStreak(pointsRes.data?.streak_days ?? 0);
     setTotalScans(pointsRes.data?.total_scans ?? 0);
     setClaims((claimsRes.data as Claim[]) ?? []);
+    setDailyScanRewards(scanRewardsRes.error ? null : (scanRewardsRes.count ?? 0));
     setLoading(false);
   }, [user]);
 
@@ -319,6 +322,23 @@ const DailyRewards = () => {
             <p className="text-[11px] mt-1 opacity-90">{100 - progress} {T.nextRank}</p>
           </div>
         </Card>
+
+        {user && (
+          <Card className="border-emerald-500/25 bg-gradient-to-r from-emerald-500/10 via-card to-cyan-500/10 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-bold text-sm">{isAr ? "مكافأة الفحص الذكي" : isFr ? "Bonus d’analyse intelligente" : "Smart scan bonus"}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  {isAr ? "اربح 5 نقاط عن كل منتج مختلف تنجح في فحصه، حتى 3 منتجات يومياً. تكرار المنتج نفسه لا يمنح نقاطاً إضافية." : isFr ? "Gagnez 5 points par produit distinct analysé avec succès, jusqu’à 3 par jour. Les doublons ne rapportent rien." : "Earn 5 points for each distinct product scanned successfully, up to 3 per day. Re-scanning the same product earns no extra points."}
+                </p>
+              </div>
+              <div className="shrink-0 rounded-xl bg-emerald-500/15 px-3 py-2 text-center">
+                <p className="text-xl font-black text-emerald-600">{dailyScanRewards === null ? "—" : dailyScanRewards + "/3"}</p>
+                <p className="text-[10px] text-muted-foreground">{isAr ? "اليوم" : isFr ? "Aujourd’hui" : "Today"}</p>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {!user && !accountLoading && (
           <Card className="p-4 text-center space-y-2">
