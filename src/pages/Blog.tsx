@@ -69,6 +69,7 @@ export const blogPosts: BlogArticle[] = [
 
 const Blog = () => {
   const { lang } = useLanguage();
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
   const title = lang === "ar" ? "مقالات ودليل الحلال" : lang === "fr" ? "Articles et guide halal" : "Articles & Halal Guide";
   const desc = lang === "ar" ? "مقالات تعليمية حول المكونات الحلال والحرام" : lang === "fr" ? "Articles éducatifs sur les ingrédients halal/haram" : "Educational articles about halal/haram ingredients";
 
@@ -100,7 +101,7 @@ const Blog = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                    <Tag className="w-2.5 h-2.5 inline me-0.5" />{article.category[lang]}
+                    <Tag className="w-2.5 h-2.5 inline me-0.5" />{article.category[displayLang]}
                   </span>
                   <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
                     <Clock className="w-2.5 h-2.5" /> {article.readTime}
