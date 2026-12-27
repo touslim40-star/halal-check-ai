@@ -10,6 +10,7 @@ export interface ScanInput {
   ingredients_text?: string;
   product_name?: string;
   recheck?: boolean;
+  response_language?: string;
 }
 
 export type ScanOutcome =
@@ -110,7 +111,7 @@ export function scanErrorText(code: string, lang: Lang) {
  */
 export const SCAN_TIMEOUT_MS = 60_000;
 
-export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal): Promise<ScanOutcome> {
+export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal, responseLanguage: string = lang): Promise<ScanOutcome> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, code: "offline", ...scanErrorText("offline", lang) };
   }
@@ -123,7 +124,7 @@ export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, SCAN_TIMEOUT_MS);
   let response: { data: (AnalysisResult & { error_code?: string }) | null; error: Error | null };
   try {
-    response = await supabase.functions.invoke<AnalysisResult & { error_code?: string }>("scan-verify", { body: input, signal: controller.signal });
+    response = await supabase.functions.invoke<AnalysisResult & { error_code?: string }>("scan-verify", { body: { ...input, response_language: responseLanguage }, signal: controller.signal });
   } catch {
     const code = timedOut ? "scan_timeout" : signal?.aborted ? "cancelled" : "ai_failed";
     return { ok: false, code, ...scanErrorText(code, lang) };
