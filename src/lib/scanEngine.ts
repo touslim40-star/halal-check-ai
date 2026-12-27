@@ -16,6 +16,21 @@ export type ScanOutcome =
   | { ok: false; code: string; message: string; hint?: string };
 
 const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>> = {
+  invalid_barcode: {
+    ar: { message: "الباركود غير صالح.", hint: "استخدم باركوداً مكوّناً من 8 أو 12 أو 13 أو 14 رقماً." },
+    fr: { message: "Code-barres invalide.", hint: "Utilisez un code de 8, 12, 13 ou 14 chiffres." },
+    en: { message: "Invalid barcode.", hint: "Use an 8, 12, 13 or 14-digit product barcode." },
+  },
+  invalid_image: {
+    ar: { message: "صيغة الصورة غير مدعومة.", hint: "استخدم صورة JPG أو PNG أو WebP." },
+    fr: { message: "Format d’image non pris en charge.", hint: "Utilisez une image JPG, PNG ou WebP." },
+    en: { message: "Unsupported image format.", hint: "Use a JPG, PNG or WebP image." },
+  },
+  ai_timeout: {
+    ar: { message: "تأخر محرك التحليل في الاستجابة.", hint: "تحقق من الاتصال ثم أعد المحاولة." },
+    fr: { message: "Le moteur d’analyse met trop de temps à répondre.", hint: "Vérifiez votre connexion puis réessayez." },
+    en: { message: "The analysis service timed out.", hint: "Check your connection and try again." },
+  },
   no_input: {
     ar: { message: "لا يوجد ما يمكن تحليله.", hint: "امسح باركود أو صوّر قائمة المكونات." },
     fr: { message: "Rien à analyser.", hint: "Scannez un code-barres ou photographiez les ingrédients." },

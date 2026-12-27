@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -8,62 +8,146 @@ interface ProductSearchProps {
 }
 
 const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [error, setError] = useState("");
+
+  const copy = {
+    ar: {
+      empty: "لم نعثر على منتج مطابق. جرّب اسماً آخر أو امسح الباركود.",
+      error: "تعذّر البحث الآن. تحقق من الاتصال وأعد المحاولة.",
+      min: "أدخل حرفين على الأقل أو باركود المنتج.",
+    },
+    fr: {
+      empty: "Aucun produit trouvé. Essayez un autre nom ou scannez le code-barres.",
+      error: "Recherche indisponible. Vérifiez votre connexion et réessayez.",
+      min: "Saisissez au moins deux caractères ou un code-barres.",
+    },
+    en: {
+      empty: "No matching product found. Try another name or scan the barcode.",
+      error: "Search is unavailable. Check your connection and try again.",
+      min: "Enter at least two characters or a product barcode.",
+    },
+  }[lang];
 
   const handleSearch = async () => {
-    if (!query.trim()) return;
+    const raw = query.trim().slice(0, 100);
+    if (raw.length < 2) {
+      setError(copy.min);
+      setResults([]);
+      setSearched(false);
+      return;
+    }
+
+    // Treat input as a value, never as a raw PostgREST filter expression.
+    const nameTerm = raw.replace(/[%_\\]/g, " ").replace(/\s+/g, " ").trim();
+    const validBarcode = /^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(raw);
+
     setLoading(true);
+    setError("");
+    setSearched(false);
+
     try {
-      const { data } = await supabase
-        .from("products")
-        .select("*")
-        .or(`name.ilike.%${query}%,barcode.eq.${query}`)
-        .limit(5);
-      setResults(data || []);
+      const requests: Array<PromiseLike<any>> = [
+        supabase
+          .from("products")
+          .select("id,name,brand,barcode,image_url,analysis_cache")
+          .ilike("name", "%" + nameTerm + "%")
+          .limit(5),
+      ];
+
+      if (validBarcode) {
+        requests.push(
+          supabase
+            .from("products")
+            .select("id,name,brand,barcode,image_url,analysis_cache")
+            .eq("barcode", raw)
+            .limit(2),
+        );
+      }
+
+      const responses = await Promise.all(requests);
+      const failed = responses.find((response) => response.error);
+      if (failed?.error) throw failed.error;
+
+      const unique = new Map<string, any>();
+      responses.forEach((response) => {
+        (response.data || []).forEach((product: any) => {
+          const key = String(product.id ?? product.barcode ?? product.name);
+          if (!unique.has(key)) unique.set(key, product);
+        });
+      });
+
+      setResults(Array.from(unique.values()).slice(0, 7));
+      setSearched(true);
     } catch {
       setResults([]);
+      setError(copy.error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
     <div className="animate-fade-up" style={{ animationDelay: "0.05s" }}>
       <div className="flex gap-2">
-        <div className="flex-1 relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="relative flex-1">
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
-            type="text"
+            type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            maxLength={100}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setError("");
+              setSearched(false);
+            }}
+            onKeyDown={(event) => event.key === "Enter" && void handleSearch()}
             placeholder={t("searchPlaceholder")}
-            className="w-full ps-9 pe-3 py-2.5 rounded-xl border bg-card text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            aria-label={t("searchPlaceholder")}
+            className="w-full rounded-xl border bg-card py-2.5 ps-9 pe-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
         <button
-          onClick={handleSearch}
+          type="button"
+          onClick={() => void handleSearch()}
           disabled={loading}
-          className="px-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 active:scale-[0.97] disabled:opacity-50"
+          className="flex min-w-20 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 active:scale-[0.97] disabled:opacity-50"
         >
-          {t("searchBtn")}
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("searchBtn")}
         </button>
       </div>
+
+      {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
+
       {results.length > 0 && (
-        <div className="mt-2 rounded-xl border bg-card overflow-hidden">
-          {results.map((p) => (
+        <div className="mt-2 overflow-hidden rounded-xl border bg-card" aria-live="polite">
+          {results.map((product) => (
             <button
-              key={p.id}
-              onClick={() => { onProductFound(p); setResults([]); setQuery(""); }}
-              className="w-full text-start px-3 py-2.5 text-sm hover:bg-secondary transition-colors border-b last:border-b-0 flex items-center gap-2"
+              type="button"
+              key={product.id ?? product.barcode ?? product.name}
+              onClick={() => {
+                onProductFound(product);
+                setResults([]);
+                setQuery("");
+                setSearched(false);
+              }}
+              className="flex w-full items-center gap-2 border-b px-3 py-3 text-start text-sm transition-colors last:border-b-0 hover:bg-secondary"
             >
-              <span className="font-medium text-foreground">{p.name}</span>
-              {p.brand && <span className="text-xs text-muted-foreground">({p.brand})</span>}
+              <span className="min-w-0 flex-1 truncate font-medium text-foreground">{product.name}</span>
+              {product.brand && <span className="max-w-[38%] truncate text-xs text-muted-foreground">{product.brand}</span>}
             </button>
           ))}
         </div>
+      )}
+
+      {searched && results.length === 0 && !error && (
+        <p className="mt-2 rounded-xl border border-dashed p-3 text-center text-xs text-muted-foreground" role="status">
+          {copy.empty}
+        </p>
       )}
     </div>
   );

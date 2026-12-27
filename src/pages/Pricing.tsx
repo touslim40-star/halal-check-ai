@@ -138,7 +138,7 @@ const Pricing = () => {
       const { data, error } = await supabase.functions.invoke("create-checkout", { body: { tier } });
       if (error) throw error;
       if (!data?.url) throw new Error("no url");
-      window.open(data.url, "_blank");
+      window.location.assign(data.url);
     } catch {
       toast.error(msg("تعذّر فتح صفحة الدفع، حاول مرة أخرى", "Impossible d'ouvrir le paiement, réessayez", "Couldn't open checkout, please try again"));
     } finally {
@@ -160,7 +160,7 @@ const Pricing = () => {
       const { data, error } = await supabase.functions.invoke("customer-portal");
       if (error) throw error;
       if (!data?.url) throw new Error("no url");
-      window.open(data.url, "_blank");
+      window.location.assign(data.url);
     } catch {
       toast.error(msg("تعذّر فتح صفحة إدارة الاشتراك", "Impossible d'ouvrir la gestion de l'abonnement", "Couldn't open the billing portal"));
     } finally {
@@ -189,7 +189,7 @@ const Pricing = () => {
             {lang === "ar" ? "اختر خطتك المثالية" : "Choose Your Perfect Plan"}
           </h1>
           <p className="text-muted-foreground">
-            {lang === "ar" ? "وفّر أكثر من 90% مع الاشتراك السنوي" : "Save 90%+ with yearly plans"}
+            {lang === "ar" ? "خطط واضحة ومزايا محددة قبل إتمام الدفع" : "Clear plans and benefits before checkout"}
           </p>
           {currentTier !== "free" && (
             <Badge className="mt-3 bg-green-500 text-white">

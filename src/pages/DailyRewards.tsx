@@ -71,7 +71,6 @@ const DailyRewards = () => {
   const CHALLENGES = [
     { id: "scan3", reward: 30, title: isAr ? "افحص 3 منتجات اليوم" : isFr ? "Scannez 3 produits" : "Scan 3 products today", to: "/" },
     { id: "community", reward: 50, title: isAr ? "أضف منتجاً للمجتمع" : isFr ? "Ajoutez un produit" : "Add a community product", to: "/المجتمع" },
-    { id: "share", reward: 40, title: isAr ? "شارك التطبيق مع صديق" : isFr ? "Partagez l'app" : "Share the app", to: null },
   ];
 
   const QUIZ = (isAr
@@ -100,6 +99,7 @@ const DailyRewards = () => {
 
   const [points, setPoints] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [totalScans, setTotalScans] = useState(0);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [loading, setLoading] = useState(true);
   const [spinning, setSpinning] = useState(false);
@@ -122,11 +122,12 @@ const DailyRewards = () => {
     }
     const today = new Date().toISOString().slice(0, 10);
     const [pointsRes, claimsRes] = await Promise.all([
-      supabase.from("user_points").select("points, streak_days").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_points").select("points, streak_days, total_scans").eq("user_id", user.id).maybeSingle(),
       supabase.from("reward_claims").select("kind, claim_key, points_awarded").eq("user_id", user.id).eq("claim_date", today),
     ]);
     setPoints(pointsRes.data?.points ?? 0);
     setStreak(pointsRes.data?.streak_days ?? 0);
+    setTotalScans(pointsRes.data?.total_scans ?? 0);
     setClaims((claimsRes.data as Claim[]) ?? []);
     setLoading(false);
   }, [user]);
@@ -208,7 +209,13 @@ const DailyRewards = () => {
       setSpinning(false);
       return toast.error(res?.reason === "already_claimed" ? T.wheelUsed : (error?.message ?? "Error"));
     }
-    const idx: number = res.prize_index ?? 0;
+    const idx = Number(res.prize_index);
+    const awardedPoints = Number(res.points);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= PRIZES.length || !Number.isFinite(awardedPoints) || awardedPoints < 0 || awardedPoints > 1000) {
+      setSpinning(false);
+      await refresh();
+      return toast.error(isAr ? "تعذّر قراءة المكافأة. تم تحديث رصيدك." : isFr ? "Récompense invalide. Votre solde a été actualisé." : "The reward response was invalid. Your balance has been refreshed.");
+    }
     const slice = 360 / PRIZES.length;
     const target = (360 - (idx + 0.5) * slice) % 360;
     const currentMod = ((rotation % 360) + 360) % 360;
@@ -216,7 +223,7 @@ const DailyRewards = () => {
     setRotation(rotation + 360 * 8 + delta);
     window.setTimeout(async () => {
       setSpinning(false);
-      celebrate(PRIZES[idx].emoji, PRIZES[idx].label, res.points);
+      celebrate(PRIZES[idx].emoji, PRIZES[idx].label, awardedPoints);
       await refresh();
     }, SPIN_MS + 120);
   };
@@ -224,14 +231,34 @@ const DailyRewards = () => {
   const runClaim = async (rpc: "claim_challenge" | "claim_quiz", arg: string, emoji: string, label: string, answerIdx?: number) => {
     if (!user || busy) return;
     setBusy(arg);
-    const args = rpc === "claim_challenge" ? { _challenge_id: arg } : { _quiz_id: arg, _answer: answerIdx };
-    const { data, error } = await supabase.rpc(rpc as any, args as any);
-    setBusy(null);
-    const res = data as any;
-    if (error) return toast.error(error.message);
-    if (!res?.awarded) return toast.error(T.already);
-    celebrate(emoji, label, res.points);
-    await refresh();
+    try {
+      const args = rpc === "claim_challenge" ? { _challenge_id: arg } : { _quiz_id: arg, _answer: answerIdx };
+      const { data, error } = await supabase.rpc(rpc as any, args as any);
+      if (error) {
+        toast.error(isAr ? "تعذّر تسجيل المكافأة. حاول مجدداً." : isFr ? "Impossible d’enregistrer la récompense. Réessayez." : "Could not record the reward. Please try again.");
+        return;
+      }
+      const res = data as any;
+      if (!res?.awarded) {
+        const message = res?.reason === "not_completed"
+          ? (isAr ? "أكمل التحدي أولاً ثم استلم المكافأة." : isFr ? "Terminez d’abord le défi." : "Complete the challenge first.")
+          : T.already;
+        toast.error(message);
+        return;
+      }
+      const awarded = Number(res.points);
+      if (!Number.isFinite(awarded) || awarded < 0 || awarded > 1000) {
+        toast.error(isAr ? "استجابة المكافأة غير صالحة." : isFr ? "Réponse de récompense invalide." : "Invalid reward response.");
+        await refresh();
+        return;
+      }
+      celebrate(emoji, label, awarded);
+      await refresh();
+    } catch {
+      toast.error(isAr ? "حدث خطأ في الاتصال بنظام المكافآت." : isFr ? "Erreur de connexion au système de récompenses." : "Could not connect to the rewards service.");
+    } finally {
+      setBusy(null);
+    }
   };
 
   const answer = (i: number) => {
@@ -387,7 +414,7 @@ const DailyRewards = () => {
         <Card className="p-4 space-y-2">
           <h2 className="font-bold flex items-center gap-2"><Award className="w-5 h-5 text-primary" />{T.achievements}</h2>
           <ul className="grid grid-cols-2 gap-2 text-sm">
-            <li className={`p-2 rounded-lg ${points >= 10 ? "bg-primary/10" : "bg-secondary opacity-50"}`}>{T.firstScan}</li>
+            <li className={`p-2 rounded-lg ${totalScans > 0 ? "bg-primary/10" : "bg-secondary opacity-50"}`}>{T.firstScan}</li>
             <li className={`p-2 rounded-lg ${points >= 100 ? "bg-primary/10" : "bg-secondary opacity-50"}`}>{T.hundred}</li>
             <li className={`p-2 rounded-lg ${points >= 500 ? "bg-primary/10" : "bg-secondary opacity-50"}`}>{T.fiveHundred}</li>
             <li className={`p-2 rounded-lg ${streak >= 7 ? "bg-primary/10" : "bg-secondary opacity-50"}`}>{T.sevenDays}</li>
@@ -397,9 +424,19 @@ const DailyRewards = () => {
         <Button
           variant="outline"
           className="w-full"
-          onClick={() => {
-            navigator.share?.({ title: "HalalCheck AI", url: location.origin });
-            if (user) runClaim("claim_challenge", "share", "🤝", T.invite);
+          onClick={async () => {
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: "HalalCheck AI", url: location.origin });
+              } else {
+                await navigator.clipboard.writeText(location.origin);
+                toast.success(isAr ? "تم نسخ رابط التطبيق" : isFr ? "Lien de l’application copié" : "App link copied");
+              }
+            } catch (shareError) {
+              if ((shareError as Error)?.name !== "AbortError") {
+                toast.error(isAr ? "تعذّرت مشاركة الرابط." : isFr ? "Impossible de partager le lien." : "Could not share the link.");
+              }
+            }
           }}
         >
           <Share2 className="w-4 h-4 me-2" />{T.invite}
