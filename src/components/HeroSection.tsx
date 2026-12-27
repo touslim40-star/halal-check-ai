@@ -13,11 +13,12 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const copy = {
   ar: {
-    eyebrow: "منصة ذكية لفهم مكونات المنتجات",
-    title: "اعرف ما بداخل",
-    accent: "منتجك قبل شرائه.",
-    body: "افحص المكونات بالصورة أو الباركود، وافهم سبب النتيجة ومصدر المعلومات. وعندما لا تكفي الأدلة، سنخبرك بذلك بوضوح.",
-    scan: "ابدأ فحص منتج",
+    eyebrow: "قبل أن تشتريه… اكتشف ما تخفيه قائمة المكونات",
+    title: "لا تحكم على المنتج من غلافه…",
+    accent: "اكتشف مكوّناته أولًا.",
+    body: "صوّر الواجهة وقائمة المكونات، ودع الذكاء الاصطناعي يقرأ التفاصيل ويقارن المعلومات ويشرح لك ما يحتاج إلى تحقق — بلا تخمين أو أحكام نهائية.",
+    scan: "افحص منتجك الآن",
+    advanced: "الوضع المتقدم · 3 صور",
     manual: "أدخل المكونات يدويًا",
     barcode: "باركود",
     photo: "صورة ذكية",
@@ -35,11 +36,12 @@ const copy = {
     footer: "افحص. افهم الدليل. اختر بوعي.",
   },
   fr: {
-    eyebrow: "Une plateforme intelligente pour comprendre les ingrédients",
-    title: "Sachez ce que contient",
-    accent: "votre produit avant l’achat.",
-    body: "Analysez les ingrédients par photo ou code-barres. Comprenez les raisons et les sources. Lorsque les preuves sont insuffisantes, nous vous le signalons clairement.",
-    scan: "Analyser un produit",
+    eyebrow: "Avant d’acheter, découvrez ce que révèle la liste des ingrédients",
+    title: "Ne vous fiez pas seulement à l’emballage…",
+    accent: "examinez les ingrédients.",
+    body: "Photographiez la face avant et la liste des ingrédients. L’IA lit les détails, compare les informations et signale ce qui doit être vérifié — sans supposition.",
+    scan: "Analyser le produit",
+    advanced: "Mode avancé · 3 photos",
     manual: "Saisir les ingrédients",
     barcode: "Code-barres",
     photo: "Photo intelligente",
@@ -57,11 +59,12 @@ const copy = {
     footer: "Scannez. Comprenez les preuves. Choisissez.",
   },
   en: {
-    eyebrow: "A smarter way to understand product ingredients",
-    title: "Know what is inside",
-    accent: "before you buy.",
-    body: "Check ingredients with a photo or barcode. Understand the reasons and information sources. When evidence is incomplete, we make that clear.",
-    scan: "Scan a product",
+    eyebrow: "Before you buy it, discover what the ingredient label says",
+    title: "The front of the pack is not the whole story…",
+    accent: "check what is inside.",
+    body: "Photograph the package and ingredient list. AI reads the details, compares available information, and flags what still needs checking — without guessing.",
+    scan: "Scan your product",
+    advanced: "Advanced mode · 3 photos",
     manual: "Enter ingredients",
     barcode: "Barcode",
     photo: "Smart photo scan",
@@ -82,11 +85,12 @@ const copy = {
 
 type HeroSectionProps = {
   onScan: () => void;
+  onAdvanced: () => void;
   onManual: () => void;
   onBarcode?: () => void;
 };
 
-const HeroSection = ({ onScan, onManual, onBarcode }: HeroSectionProps) => {
+const HeroSection = ({ onScan, onAdvanced, onManual, onBarcode }: HeroSectionProps) => {
   const { lang } = useLanguage();
   const c = copy[lang] ?? copy.en;
 
@@ -125,6 +129,14 @@ const HeroSection = ({ onScan, onManual, onBarcode }: HeroSectionProps) => {
               <Camera className="h-5 w-5" />
               {c.scan}
               <ArrowUpRight className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={onAdvanced}
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-5 py-4 text-sm font-extrabold text-primary backdrop-blur transition hover:-translate-y-1 hover:bg-primary/15 active:translate-y-0"
+            >
+              <Sparkles className="h-4 w-4" />
+              {c.advanced}
             </button>
             <button
               type="button"
