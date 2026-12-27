@@ -56,13 +56,13 @@ export function validateScanInput(body: unknown): ScanInputValidation {
   if (!isRecord(body)) return { ok: false, code: "bad_request" };
 
   let barcode: string | undefined;
-  if (body.barcode !== undefined && body.barcode !== null && body.barcode !== "") {
+  if (body.barcode !== undefined && body.barcode !== null) {
     if (typeof body.barcode !== "string") return { ok: false, code: "invalid_barcode" };
     const candidate = body.barcode.trim().replace(/[\s-]/g, "");
-    if (!isValidGtin(candidate)) {
-      return { ok: false, code: "invalid_barcode" };
+    if (candidate) {
+      if (!isValidGtin(candidate)) return { ok: false, code: "invalid_barcode" };
+      barcode = candidate;
     }
-    barcode = candidate;
   }
 
   const imageResult = normalizeImage(body.image_base64);
