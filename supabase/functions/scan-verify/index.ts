@@ -4,6 +4,7 @@ import { saveTrustedScan } from "./trustedScan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { getVerifiedEntitlement } from "../_shared/entitlement.ts";
 import { MAX_INGREDIENT_TEXT_LENGTH, validateScanInput } from "./scanInput.ts";
+import { decideScanEvidence } from "./scanEvidence.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -370,35 +371,29 @@ serve(async (req) => {
     if (conflicts.length > 0) push("conflicts", "تعارض أو اختلاف في البيانات", -30 * Math.min(conflicts.length, 2));
 
     const evidenceQuality = Math.max(0, Math.min(100, Math.round(evidenceScore)));
-    // A clear ingredient-label photo or user-entered ingredient list can support
-    // an ingredient assessment even when no barcode database match exists.
-    // That assessment remains "needs_check" until independent product sources agree.
-    const hasDirectIngredientEvidence =
-      Boolean(ingredients_text) || (hasScanImages && ocrQuality === "good");
-    const minimumEvidenceScore = hasScanImages && !ingredients_text ? 40 : 25;
-    const dataSufficient =
-      a.data_sufficient === true &&
-      ingredientsFound &&
-      (sourceListsAgree || hasDirectIngredientEvidence) &&
-      conflicts.length === 0 &&
-      evidenceQuality >= minimumEvidenceScore &&
-      (!hasScanImages || ocrQuality === "good" || Boolean(ingredients_text));
+    const evidenceDecision = decideScanEvidence({
+      modelSaysSufficient: a.data_sufficient === true,
+      ingredientsFound,
+      sourceListsAgree,
+      conflictCount: conflicts.length,
+      evidenceQuality,
+      hasScanImages,
+      ocrQuality: ocrQuality as "good" | "partial" | "poor" | "none",
+      hasManualIngredients: Boolean(ingredients_text),
+    });
+    const ingredientAssessmentAvailable = evidenceDecision.ingredientAssessmentAvailable;
+    const productVerified = evidenceDecision.productVerified;
 
     const verificationStatus: "verified" | "needs_check" | "conflict" =
-      conflicts.length > 0
-        ? "conflict"
-        : dataSufficient && sourceListsAgree
-          ? "verified"
-          : "needs_check";
+      conflicts.length > 0 ? "conflict" : productVerified ? "verified" : "needs_check";
 
-    // Show the ingredient assessment when the submitted list is readable,
-    // but do not label photo/manual-only assessments as independently verified.
-    const halal_status = dataSufficient ? modelHalalStatus : "غير معروف";
+    // Never present a photo-only/manual-only assessment as a product-level halal verdict.
+    const halal_status = productVerified ? modelHalalStatus : "غير معروف";
+    const ingredient_assessment_status =
+      ingredientAssessmentAvailable ? modelHalalStatus : "غير معروف";
 
-    const rawOverallScore =
-      typeof a.overall_score === "number" && Number.isFinite(a.overall_score)
-        ? Math.max(0, Math.min(100, Math.round(a.overall_score)))
-        : 0;
+    // The displayed score is evidence completeness, never an AI-generated safety score.
+    const rawOverallScore = evidenceQuality;
     const safeImageSource = found.find(
       (source) => typeof source.image_url === "string" && /^https:\/\//i.test(source.image_url),
     );
@@ -409,6 +404,8 @@ serve(async (req) => {
       barcode: barcode || null,
       overall_score: rawOverallScore,
       halal_status,
+      ingredient_assessment_status,
+      ingredient_assessment_available: ingredientAssessmentAvailable,
       confidence: evidenceQuality,
       summary: cleanText(a.summary, 2000),
       safe_ingredients: safeIngredients,
@@ -420,7 +417,7 @@ serve(async (req) => {
       image_url: safeImageSource?.image_url || "",
       verification: {
         status: verificationStatus,
-        data_sufficient: dataSufficient,
+        data_sufficient: productVerified,
         conflicts: [...new Set(conflicts)],
         missing: [...new Set(missing)],
         image_advice: cleanText(a.image_advice, 500),
