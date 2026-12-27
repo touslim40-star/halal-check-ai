@@ -15,6 +15,7 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState("");
 
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
   const copy = {
     ar: {
       empty: "لم نعثر على منتج مطابق. جرّب اسماً آخر أو امسح الباركود.",
@@ -31,7 +32,7 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
       error: "Search is unavailable. Check your connection and try again.",
       min: "Enter at least two characters or a product barcode.",
     },
-  }[lang];
+  }[displayLang];
 
   const handleSearch = async () => {
     const raw = query.trim().slice(0, 100);
