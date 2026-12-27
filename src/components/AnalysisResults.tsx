@@ -134,7 +134,7 @@ const VerificationPanel = ({
   return (
     <div className={`rounded-2xl border p-4 ${tone}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="font-bold text-sm">{VERIF_TEXT[v.status][lang]}</p>
+        <p className="font-bold text-sm">{(VERIF_TEXT[v.status][lang as keyof typeof VERIF_TEXT.verified] ?? VERIF_TEXT[v.status].en)}</p>
         {onRecheck && (
           <button
             onClick={onRecheck}
