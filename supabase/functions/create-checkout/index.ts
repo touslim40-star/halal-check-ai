@@ -11,10 +11,18 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:8080",
 ]);
 
-// Keep these IDs in sync with stripe-webhook/index.ts.
-const PRICE_IDS: Record<"premium" | "vip", string> = {
-  premium: "price_1TitvJA98FQggGVoYT8S6PAa",
-  vip: "price_1TitvlA98FQggGVoViixZcSM",
+// Monthly prices and the new VIP price are configured as Supabase Edge Function
+// secrets. Premium annual keeps the existing $9.99/year Stripe Price as a fallback.
+// Never create a checkout session when the configured Stripe Price is missing.
+const PLAN_CONFIG: Record<string, { tier: "premium" | "vip"; envKey: string; fallbackPriceId?: string }> = {
+  monthly_199: { tier: "premium", envKey: "STRIPE_PRICE_MONTHLY_199" },
+  premium_monthly_299: { tier: "premium", envKey: "STRIPE_PRICE_PREMIUM_MONTHLY_299" },
+  premium_annual_999: {
+    tier: "premium",
+    envKey: "STRIPE_PRICE_PREMIUM_ANNUAL_999",
+    fallbackPriceId: "price_1TitvJA98FQggGVoYT8S6PAa",
+  },
+  vip_annual_999: { tier: "vip", envKey: "STRIPE_PRICE_VIP_ANNUAL_999" },
 };
 
 const corsHeaders = {
@@ -61,13 +69,28 @@ serve(async (req) => {
     }
 
     const body = await req.json().catch(() => null);
-    const requestedTier = body && typeof body === "object"
-      ? (body as Record<string, unknown>).tier
-      : null;
-    if (requestedTier !== "premium" && requestedTier !== "vip") {
+    const requestBody = body && typeof body === "object"
+      ? body as Record<string, unknown>
+      : {};
+    // Accept legacy clients during rollout, but map them to explicit billing plans.
+    const legacyTier = requestBody.tier;
+    const requestedPlanCode = typeof requestBody.planCode === "string"
+      ? requestBody.planCode
+      : legacyTier === "premium"
+        ? "premium_annual_999"
+        : legacyTier === "vip"
+          ? "vip_annual_999"
+          : null;
+    if (!requestedPlanCode || !Object.prototype.hasOwnProperty.call(PLAN_CONFIG, requestedPlanCode)) {
       return json({ error: "invalid_plan" }, 400);
     }
-    const tier = requestedTier as "premium" | "vip";
+    const plan = PLAN_CONFIG[requestedPlanCode];
+    const tier = plan.tier;
+    const priceId = Deno.env.get(plan.envKey) || plan.fallbackPriceId;
+    if (!priceId) {
+      console.warn("[create-checkout] Price is not configured for plan:", requestedPlanCode);
+      return json({ error: "price_not_configured", plan: requestedPlanCode }, 503);
+    }
 
     // Only signed webhook entitlements can grant an active tier.
     const entitlement = await getVerifiedEntitlement(admin, user);
@@ -121,11 +144,16 @@ serve(async (req) => {
       customer: customerId,
       client_reference_id: user.id,
       mode: "subscription",
-      line_items: [{ price: PRICE_IDS[tier], quantity: 1 }],
+      line_items: [{ price: priceId, quantity: 1 }],
+      metadata: {
+        supabase_user_id: user.id,
+        requested_plan: requestedPlanCode,
+      },
       subscription_data: {
         metadata: {
           supabase_user_id: user.id,
           requested_tier: tier,
+          requested_plan: requestedPlanCode,
         },
       },
       allow_promotion_codes: true,
