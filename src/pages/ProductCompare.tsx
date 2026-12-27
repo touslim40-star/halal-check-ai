@@ -95,7 +95,7 @@ export default function ProductCompare() {
               <div className="border-b bg-muted/40 p-4"><h2 className="font-black">{tr("جدول المقارنة", "Tableau comparatif", "Comparison table")}</h2><p className="mt-1 text-xs text-muted-foreground">{tr("التمرير الأفقي متاح على الهاتف.", "Défilement horizontal sur mobile.", "Swipe horizontally on mobile.")}</p></div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-start text-sm">
-                  <thead><tr className="border-b">{products.map((p) => <th key={p.id} className="p-3 text-start font-bold">{p.product_name}</th>)}</tr></thead>
+                  <thead><tr className="border-b"><th className="w-44 p-3 text-start text-xs font-bold text-muted-foreground">{tr("المعيار", "Critère", "Metric")}</th>{products.map((p) => <th key={p.id} className="p-3 text-start font-bold">{p.product_name}</th>)}</tr></thead>
                   <tbody>{summaryRows.map((row) => <tr key={row.key} className="border-b last:border-0"><th className="w-44 bg-muted/30 p-3 text-start text-xs font-bold text-muted-foreground">{row.label}</th>{products.map((p) => <td key={p.id} className="max-w-[260px] p-3 align-top">{row.render(p)}</td>)}</tr>)}</tbody>
                 </table>
               </div>
