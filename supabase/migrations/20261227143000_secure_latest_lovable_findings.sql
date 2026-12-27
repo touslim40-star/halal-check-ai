@@ -168,6 +168,9 @@ $$;
 -- Prevent users from changing a vote's target/product after insertion.
 DROP POLICY IF EXISTS "Users update own votes" ON public.community_votes;
 REVOKE UPDATE ON TABLE public.community_votes FROM PUBLIC, anon, authenticated;
+DROP POLICY IF EXISTS "Users update own products safe cols" ON public.community_products;
+DROP POLICY IF EXISTS "Users update own products" ON public.community_products;
+REVOKE UPDATE ON TABLE public.community_products FROM PUBLIC, anon, authenticated;
 
 -- Referrals, authoritative points, and subscription state are server-owned.
 REVOKE INSERT, UPDATE, DELETE ON TABLE public.referrals FROM PUBLIC, anon, authenticated;
