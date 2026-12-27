@@ -41,6 +41,8 @@ export default function IngredientRadarPanel({ result }: Props) {
       toast.info(tr("هذا المكوّن موجود بالفعل في قائمتك", "Cet ingrédient est déjà suivi", "This ingredient is already on your watchlist"));
     } else if (response.reason === "limit") {
       toast.error(tr("وصلت إلى الحد الأقصى وهو 30 مكوّناً", "La limite de 30 ingrédients est atteinte", "The 30-ingredient limit has been reached"));
+    } else if (response.reason === "storage") {
+      toast.error(tr("تعذّر حفظ القائمة على هذا الجهاز", "Impossible d’enregistrer la liste sur cet appareil", "Could not save the watchlist on this device"));
     }
   };
 
