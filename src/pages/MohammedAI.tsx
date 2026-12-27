@@ -2,7 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import ReactMarkdown from "react-markdown";
-import { Send, Bot, Loader2, Sparkles, Mic, MicOff, Volume2, VolumeX, Crown, Lock } from "lucide-react";
+import { Send, Bot, Loader2, Sparkles, Mic, MicOff, Volume2, VolumeX, Crown, Lock, ImagePlus, X } from "lucide-react";
+import { prepareImage } from "@/lib/imagePrep";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AppHeader from "@/components/AppHeader";
@@ -11,7 +12,7 @@ import { usePremium } from "@/hooks/usePremium";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; image?: string };
 
 const SUGGESTIONS = [
   "هل منتج Nutella حلال؟",
@@ -29,6 +30,9 @@ const MohammedAI = () => {
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: WELCOME }]);
   const [input, setInput] = useState(() => new URLSearchParams(window.location.search).get("question")?.slice(0, 1_000) ?? "");
   const [loading, setLoading] = useState(false);
+  const [attachment, setAttachment] = useState<string | null>(null);
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [listening, setListening] = useState(false);
   const [voiceOn, setVoiceOn] = useState<boolean>(() => localStorage.getItem("mohammedai-voice") === "1");
   const endRef = useRef<HTMLDivElement>(null);
@@ -83,17 +87,20 @@ const MohammedAI = () => {
   };
 
 
-  const send = async (text: string) => {
-    const content = text.trim();
-    if (!content || loading) return;
+  const send = async (text: string, image?: string) => {
+    const content = text.trim() || (image
+      ? (lang === "ar" ? "حلّل صورة هذا المنتج وقائمة مكوناته، واذكر ما يحتاج إلى تحقق." : lang === "fr" ? "Analysez la photo de ce produit et sa liste d’ingrédients." : "Analyze this product photo and its ingredient list.")
+      : "");
+    if ((!content && !image) || loading) return;
     if (!isPremium) {
       toast.error(lang === "ar" ? "🔒 محمد AI المتقدم للمشتركين فقط" : "🔒 Advanced Mohammed AI is for subscribers only");
       return;
     }
-    const userMsg: Msg = { role: "user", content };
+    const userMsg: Msg = { role: "user", content, image };
     const next = [...messages, userMsg];
     setMessages(next);
     setInput("");
+    setAttachment(null);
     setLoading(true);
 
     try {
@@ -107,7 +114,14 @@ const MohammedAI = () => {
           Authorization: `Bearer ${session?.access_token ?? ""}`,
         },
         body: JSON.stringify({
-          messages: next.filter((_, i) => !(i === 0 && messages[0].role === "assistant")).map(m => ({ role: m.role, content: m.content })),
+          messages: (() => {
+            const history = next.filter((_, i) => !(i === 0 && messages[0].role === "assistant"));
+            return history.map((m, i) => ({
+              role: m.role,
+              content: m.content,
+              ...(i === history.length - 1 && m.image ? { image_base64: m.image } : {}),
+            }));
+          })(),
         }),
       });
 
@@ -216,7 +230,10 @@ const MohammedAI = () => {
                     <ReactMarkdown>{m.content || "…"}</ReactMarkdown>
                   </div>
                 ) : (
-                  <p className="whitespace-pre-wrap text-sm">{m.content}</p>
+                  <>
+                    {m.image && <img src={m.image} alt="Product attachment" className="mb-2 max-h-56 w-full rounded-xl border border-white/20 object-contain" />}
+                    {m.content && <p className="whitespace-pre-wrap text-sm">{m.content}</p>}
+                  </>
                 )}
               </div>
             </div>
@@ -247,31 +264,80 @@ const MohammedAI = () => {
         )}
       </main>
 
-      <div className="fixed bottom-16 inset-x-0 z-40 bg-background/95 backdrop-blur border-t">
-        <div className="container max-w-lg p-3 flex gap-2">
-          <Input
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === "Enter" && send(input)}
-            placeholder="اسأل محمد AI عن أي منتج..."
-            disabled={loading}
-            className="rounded-full"
+      <div className="fixed bottom-16 inset-x-0 z-40 border-t bg-background/95 backdrop-blur">
+        <div className="container max-w-lg space-y-2 p-3">
+          {attachment && (
+            <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
+              <img src={attachment} alt="Preview of product photo" className="h-14 w-14 rounded-lg object-cover" />
+              <span className="flex-1 text-xs font-semibold text-muted-foreground">
+                {lang === "ar" ? "الصورة جاهزة للإرسال إلى محمد AI" : lang === "fr" ? "Photo prête à envoyer à Mohammed AI" : "Photo ready to send to Mohammed AI"}
+              </span>
+              <Button type="button" variant="ghost" size="icon" onClick={() => setAttachment(null)} aria-label="Remove photo">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+          {preparingPhoto && <p className="text-xs text-primary">{lang === "ar" ? "جاري تجهيز الصورة..." : lang === "fr" ? "Préparation de la photo..." : "Preparing photo..."}</p>}
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
+            className="hidden"
+            onChange={async (event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (!file) return;
+              if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                toast.error(lang === "ar" ? "اختر صورة JPG أو PNG أو WebP." : lang === "fr" ? "Choisissez une image JPG, PNG ou WebP." : "Choose a JPG, PNG, or WebP image.");
+                return;
+              }
+              setPreparingPhoto(true);
+              try {
+                const prepared = await prepareImage(file, { maxEdge: 1200, quality: 0.72 });
+                if (prepared.dataUrl.length > 1_100_000) {
+                  toast.error(lang === "ar" ? "الصورة كبيرة جدًا. جرّب صورة أصغر." : lang === "fr" ? "Image trop volumineuse. Essayez une image plus petite." : "Image is too large. Try a smaller photo.");
+                } else {
+                  setAttachment(prepared.dataUrl);
+                }
+              } catch {
+                toast.error(lang === "ar" ? "تعذّر تجهيز الصورة." : lang === "fr" ? "Impossible de préparer la photo." : "Could not prepare the photo.");
+              } finally {
+                setPreparingPhoto(false);
+              }
+            }}
           />
-          <Button
-            onClick={toggleMic}
-            disabled={loading}
-            size="icon"
-            variant={listening ? "destructive" : "outline"}
-            className="rounded-full shrink-0"
-            aria-label="إدخال صوتي"
-          >
-            {listening ? <MicOff className="w-4 h-4 animate-pulse" /> : <Mic className="w-4 h-4" />}
-          </Button>
-          <Button onClick={() => send(input)} disabled={loading || !input.trim()} size="icon" className="rounded-full shrink-0">
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+              disabled={loading || preparingPhoto || !isPremium}
+              size="icon"
+              variant="outline"
+              className="shrink-0 rounded-full"
+              aria-label="Attach product photo"
+              title={lang === "ar" ? "إرفاق صورة منتج" : lang === "fr" ? "Joindre une photo" : "Attach product photo"}
+            >
+              <ImagePlus className="h-4 w-4" />
+            </Button>
+            <Input
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && !e.shiftKey && send(input, attachment ?? undefined)}
+              placeholder={lang === "ar" ? "اكتب سؤالك أو أرفق صورة المنتج..." : lang === "fr" ? "Votre question ou une photo du produit..." : "Ask a question or attach a product photo..."}
+              disabled={loading}
+              className="rounded-full"
+            />
+            <Button
+              onClick={() => send(input, attachment ?? undefined)}
+              disabled={loading || preparingPhoto || (!input.trim() && !attachment)}
+              size="icon"
+              className="shrink-0 rounded-full"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            </Button>
+          </div>
         </div>
-
       </div>
     </div>
   );
