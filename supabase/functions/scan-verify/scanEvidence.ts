@@ -9,6 +9,7 @@ export interface ScanEvidenceInput {
   hasScanImages: boolean;
   ocrQuality: OcrQuality;
   hasManualIngredients: boolean;
+  hasSourceIngredientText: boolean;
 }
 
 export interface ScanEvidenceDecision {
@@ -23,7 +24,7 @@ export interface ScanEvidenceDecision {
  */
 export function decideScanEvidence(input: ScanEvidenceInput): ScanEvidenceDecision {
   const hasDirectIngredientEvidence =
-    input.hasManualIngredients || (input.hasScanImages && input.ocrQuality === "good");
+    input.hasManualIngredients || input.hasSourceIngredientText || (input.hasScanImages && input.ocrQuality === "good");
   const minimumEvidenceScore =
     input.hasScanImages && !input.hasManualIngredients ? 40 : 25;
 
