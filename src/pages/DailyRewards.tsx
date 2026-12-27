@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
@@ -18,6 +18,10 @@ import { toast } from "sonner";
 const SPIN_MS = 5200;
 
 type Claim = { kind: string; claim_key: string; points_awarded: number };
+type RpcResult = { awarded?: boolean; points?: number; prize_index?: number; reason?: string };
+const asRpcResult = (value: unknown): RpcResult =>
+  value && typeof value === "object" ? (value as RpcResult) : {};
+
 
 const DailyRewards = () => {
   const { lang } = useLanguage();
@@ -57,6 +61,7 @@ const DailyRewards = () => {
     signIn: isAr ? "تسجيل الدخول" : isFr ? "Se connecter" : "Sign in",
     checkin: isAr ? "تسجيل الدخول اليومي" : isFr ? "Connexion quotidienne" : "Daily check-in",
     already: isAr ? "تم استلامها" : isFr ? "Déjà réclamé" : "Already claimed",
+    notCompleted: isAr ? "أكمل التحدي أولاً ثم استلم المكافأة" : isFr ? "Terminez le défi avant de réclamer la récompense" : "Complete the challenge before claiming the reward",
   };
 
   const PRIZES: WheelPrize[] = [
@@ -71,7 +76,6 @@ const DailyRewards = () => {
   const CHALLENGES = [
     { id: "scan3", reward: 30, title: isAr ? "افحص 3 منتجات اليوم" : isFr ? "Scannez 3 produits" : "Scan 3 products today", to: "/" },
     { id: "community", reward: 50, title: isAr ? "أضف منتجاً للمجتمع" : isFr ? "Ajoutez un produit" : "Add a community product", to: "/المجتمع" },
-    { id: "share", reward: 40, title: isAr ? "شارك التطبيق مع صديق" : isFr ? "Partagez l'app" : "Share the app", to: null },
   ];
 
   const QUIZ = (isAr
@@ -142,7 +146,7 @@ const DailyRewards = () => {
     checkedIn.current = true;
     (async () => {
       const { data } = await supabase.rpc("claim_daily_checkin");
-      const res = data as any;
+      const res = asRpcResult(data);
       if (res?.awarded) {
         toast.success(`🎁 ${T.checkin} +${res.points}`);
         await refresh();
@@ -159,7 +163,7 @@ const DailyRewards = () => {
         "postgres_changes",
         { event: "*", schema: "public", table: "user_points", filter: `user_id=eq.${user.id}` },
         (payload) => {
-          const row = payload.new as any;
+          const row = payload.new as { points?: number; streak_days?: number };
           if (row?.points != null) setPoints(row.points);
           if (row?.streak_days != null) setStreak(row.streak_days);
         },
@@ -179,7 +183,7 @@ const DailyRewards = () => {
     }
     if (soundOn) {
       try {
-        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const ctx = new AudioContext();
         [523, 659, 784, 1047].forEach((f, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -203,7 +207,7 @@ const DailyRewards = () => {
     if (claimed("spin")) return toast.error(T.wheelUsed);
     setSpinning(true);
     const { data, error } = await supabase.rpc("claim_daily_spin");
-    const res = data as any;
+    const res = asRpcResult(data);
     if (error || !res?.awarded) {
       setSpinning(false);
       return toast.error(res?.reason === "already_claimed" ? T.wheelUsed : (error?.message ?? "Error"));
@@ -229,7 +233,7 @@ const DailyRewards = () => {
     setBusy(null);
     const res = data as any;
     if (error) return toast.error(error.message);
-    if (!res?.awarded) return toast.error(T.already);
+    if (!res?.awarded) return toast.error(res?.reason === "not_completed" ? T.notCompleted : T.already);
     celebrate(emoji, label, res.points);
     await refresh();
   };
@@ -399,7 +403,6 @@ const DailyRewards = () => {
           className="w-full"
           onClick={() => {
             navigator.share?.({ title: "HalalCheck AI", url: location.origin });
-            if (user) runClaim("claim_challenge", "share", "🤝", T.invite);
           }}
         >
           <Share2 className="w-4 h-4 me-2" />{T.invite}
@@ -414,7 +417,7 @@ const DailyRewards = () => {
               <span
                 key={i}
                 className="rw-confetti-piece absolute top-0 w-2 h-3 rounded-[2px]"
-                style={{ left: c.left, background: c.color, ["--dx" as any]: c.dx, ["--rot" as any]: c.rot, animationDelay: c.delay }}
+                style={{ left: c.left, background: c.color, "--dx": c.dx, "--rot": c.rot, animationDelay: c.delay } as CSSProperties & Record<"--dx" | "--rot", string>}
               />
             ))}
           </div>

@@ -160,64 +160,7 @@ const Index = () => {
             <HeroSection onScan={() => setAppState("scan-photo")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
             <div className="mx-auto max-w-2xl space-y-6">
             <AdBanner slot="home-top" size="medium" />
-   <OfflineModePack />           
-              
-            {/* 1. بطاقة إعلان المكافأة 🎁 */}
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-4 shadow-sm transition hover:border-amber-500/50">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-xl text-white shadow-md">
-                    🎁
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">
-                      {lang === "ar" ? "شاهد إعلان واربح 30 نقطة مجاناً" : lang === "fr" ? "Regardez une pub et gagnez 30 pts" : "Watch ad & earn 30 free points"}
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground">
-                      {lang === "ar" ? "إعلان سريع لدعم تطبيق HalalCheck" : lang === "fr" ? "Publicité rapide pour soutenir HalalCheck" : "Quick ad to support HalalCheck"}
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href="https://uplcm.com/4/12536987"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-amber-600 active:scale-95"
-                >
-                  <span>{lang === "ar" ? "مشاهدة" : lang === "fr" ? "Voir" : "Watch"}</span>
-                  <span>›</span>
-                </a>
-              </div>
-            </div>
-
-            {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
-            <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-xl text-white shadow-md">
-                    ☕
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">
-                      {lang === "ar" ? "ادعم مشروع HalalCheck AI" : lang === "fr" ? "Soutenez le projet HalalCheck" : "Support HalalCheck Project"}
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground">
-                      {lang === "ar" ? "ساهم في تكاليف السيرفرات وتطوير الذكاء الاصطناعي" : lang === "fr" ? "Contribuez aux coûts des serveurs et de l'IA" : "Help cover server & AI costs"}
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href="https://buymeacoffee.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 active:scale-95"
-                >
-                  <span>{lang === "ar" ? "دعم" : lang === "fr" ? "Soutenir" : "Support"}</span>
-                  <span>›</span>
-                </a>
-              </div>
-            </div>
-
+   <OfflineModePack />
             <Link to="/search" className="block rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 active:scale-[0.98] transition">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-xl">🌍</div>

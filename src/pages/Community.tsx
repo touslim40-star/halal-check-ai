@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import AppHeader from "@/components/AppHeader";
@@ -10,14 +12,14 @@ import { Helmet } from "react-helmet-async";
 import { Users, Plus, ThumbsUp, AlertTriangle, X } from "lucide-react";
 import { toast } from "sonner";
 
-const Community = () => {
+type CommunityProduct = Tables<"community_products">;\ntype VoteType = "halal" | "suspicious" | "haram";\n\nconst Community = () => {
   const { lang } = useLanguage();
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<CommunityProduct[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState("");
   const [newBrand, setNewBrand] = useState("");
   const [newBarcode, setNewBarcode] = useState("");
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     loadProducts();
@@ -49,7 +51,7 @@ const Community = () => {
     loadProducts();
   };
 
-  const vote = async (productId: string, voteType: string) => {
+  const vote = async (productId: string, voteType: VoteType) => {
     if (!user) { toast.error(lang === "ar" ? "سجل دخول أولاً" : "Sign in first"); return; }
 
     const { error } = await supabase.from("community_votes").upsert({
