@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { usePremium } from "@/hooks/usePremium";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Camera, Crown, Database, Info, Lock, Search, Wifi, WifiOff } from "lucide-react";
+import { Camera, Database, Info, Search, Wifi, WifiOff } from "lucide-react";
 
 type Entry = {
   code: string;
@@ -141,9 +139,6 @@ const copy = {
 
 export default function OfflineModePack() {
   const { lang } = useLanguage();
-  const { isPremium, loading: premiumLoading } = usePremium();
-  const [photo, setPhoto] = useState<string>("");
-  const [photoName, setPhotoName] = useState("");
   const language = lang === "fr" || lang === "en" ? lang : "ar";
   const c = copy[language];
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
@@ -163,10 +158,13 @@ export default function OfflineModePack() {
 
   const matches = useMemo(() => {
     if (!searched || !query.trim()) return [];
-    const normalized = query.toLocaleLowerCase();
+    const normalized = query.normalize("NFKC").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
     return LOCAL_REFERENCE.filter((entry) =>
-      entry.aliases.some((alias) => normalized.includes(alias.toLocaleLowerCase())) ||
-      normalized.includes(entry.code.toLocaleLowerCase()),
+      entry.aliases.some((alias) => {
+        const term = alias.normalize("NFKC").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي");
+        if (/^e\d+$/i.test(term)) return new RegExp(`(^|[^a-z0-9])${term}(?=$|[^a-z0-9])`, "i").test(normalized);
+        return normalized.includes(term);
+      }) || new RegExp(`(^|[^a-z0-9])${entry.code}(?=$|[^a-z0-9])`, "i").test(normalized),
     );
   }, [query, searched]);
 
@@ -177,16 +175,6 @@ export default function OfflineModePack() {
 
   return (
     <Card className="my-5 overflow-hidden border border-primary/20 bg-card/90 p-4 shadow-lg shadow-primary/5 sm:p-5">
-      {premiumLoading ? (
-        <div className="mt-4 rounded-xl bg-muted p-4 text-sm text-muted-foreground">جاري التحقق من اشتراك Premium...</div>
-      ) : !isPremium ? (
-        <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <div className="flex items-center gap-2 font-bold text-foreground"><Lock className="h-4 w-4 text-amber-600" />{language === "ar" ? "وضع عدم الاتصال متاح لكل الاشتراكات المدفوعة" : language === "fr" ? "Le mode hors ligne est réservé aux abonnements payants" : "Offline mode is included with every paid plan"}</div>
-          <p className="mt-2 text-xs leading-6 text-muted-foreground">{language === "ar" ? "يلزم التحقق من الاشتراك قبل استعمال المرجع المحلي. إذا لم يستطع التطبيق التحقق من الاشتراك، فلن يفتح الميزة." : language === "fr" ? "L’abonnement doit être vérifié avant l’accès." : "Your subscription must be verified before access."}</p>
-          <Link to="/pricing" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Crown className="h-4 w-4" />{language === "ar" ? "عرض الاشتراكات" : language === "fr" ? "Voir les abonnements" : "View paid plans"}</Link>
-        </div>
-      ) : (
-        <>
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Database className="h-5 w-5" />
@@ -203,19 +191,6 @@ export default function OfflineModePack() {
       </div>
 
       <div className="mt-4 space-y-3">
-        <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3">
-          <Camera className="h-5 w-5 text-primary" />
-          <span className="flex-1 text-xs font-semibold text-foreground">{language === "ar" ? "أضف صورة اختيارية للرجوع إليها (لا يتم تحليلها دون إنترنت)" : language === "fr" ? "Ajouter une photo facultative (non analysée hors ligne)" : "Optional photo reference (not analyzed offline)"}</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) { event.currentTarget.value = ""; return; }
-            const reader = new FileReader();
-            reader.onload = () => { setPhoto(String(reader.result || "")); setPhotoName(file.name); setSearched(false); };
-            reader.readAsDataURL(file);
-          }} />
-        </label>
-        {photo && <div className="flex items-center gap-3 rounded-xl border bg-background p-2"><img src={photo} alt="Ingredient label preview" className="h-20 w-20 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{photoName}</span><button type="button" className="text-xs font-bold text-destructive" onClick={() => { setPhoto(""); setPhotoName(""); setSearched(false); }}>{language === "ar" ? "حذف" : language === "fr" ? "Retirer" : "Remove"}</button></div>}
       </div>
       <form
         className="mt-4 space-y-3"
@@ -263,9 +238,8 @@ export default function OfflineModePack() {
 
       <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{c.hint}</p>
       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{c.footer}</p>
-      <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{language === "ar" ? "الصورة اختيارية للرجوع إليها فقط؛ البحث يتم في قاعدة نصية محلية محدودة ولا يوجد استخراج تلقائي للنص أو تحليل ذكاء اصطناعي دون إنترنت." : language === "fr" ? "La photo est facultative ; la recherche utilise le texte saisi dans une base locale limitée, sans OCR ni analyse IA hors ligne." : "The photo is optional; lookup uses your typed text in a limited local database, with no offline OCR or AI analysis."}</p>
-        </>
-      )}
+      <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{language === "ar" ? "هذا مرجع محلي مجاني يعمل دون اتصال. أدخل النص أو رموز E يدوياً؛ لا يوجد OCR أو تحليل ذكاء اصطناعي محلي." : language === "fr" ? "Cette référence locale gratuite fonctionne hors ligne. Saisissez le texte ou les codes E ; aucun OCR ni IA locale." : "This free local reference works offline. Enter ingredient text or E-codes manually; no offline OCR or AI analysis is performed."}</p>
+
     </Card>
   );
 }
