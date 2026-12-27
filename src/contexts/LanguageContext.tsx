@@ -98,7 +98,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.subscription.unsubscribe();
   }, []);
 
-  const t = (key: string) => translations[lang]?.[key] || key;
+  const t = (key: string) => translations[lang]?.[key]?.trim() || translations.en?.[key]?.trim() || key;
   return <LanguageContext.Provider value={{ lang, setLang, t, analysisLanguage, setAnalysisLanguage }}>{children}</LanguageContext.Provider>;
 }
 
