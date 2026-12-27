@@ -235,3 +235,11 @@ BEGIN
   END LOOP;
 END;
 $$;
+
+-- Keep these two high-risk RPCs unavailable even to generic dynamic grants.
+REVOKE ALL ON FUNCTION public.unlock_offline_with_points() FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.award_referral_if_eligible() FROM PUBLIC, anon, authenticated, service_role;
+
+-- Preserve only the intended profile presentation edits after broad table revokes.
+GRANT UPDATE (display_name, avatar_url, country, preferred_language)
+  ON TABLE public.profiles TO authenticated;
