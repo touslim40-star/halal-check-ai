@@ -127,13 +127,14 @@ const Index = () => {
   }, []);
 
   const handleSearchResult = useCallback((product: any) => {
-    if (product.analysis_cache) {
+    // Re-run barcode lookups so the selected AI output language and current evidence rules apply.
+    if (product.barcode) {
+      runPipeline({ barcode: product.barcode, product_name: product.name });
+    } else if (product.analysis_cache) {
       setResult(product.analysis_cache as AnalysisResult);
       setImagePreview(product.image_url || "");
-      lastInput.current = product.barcode ? { barcode: product.barcode } : null;
+      lastInput.current = null;
       setAppState("results");
-    } else if (product.barcode) {
-      runPipeline({ barcode: product.barcode, product_name: product.name });
     } else {
       toast.info(t("errorAnalysis"));
     }
