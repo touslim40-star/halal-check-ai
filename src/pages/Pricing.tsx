@@ -100,6 +100,7 @@ const plans: ReadonlyArray<Plan> = [
 
 const Pricing = () => {
   const { lang } = useLanguage();
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
   const navigate = useNavigate();
   const [loading, setLoading] = useState<string | null>(null);
   const [currentTier, setCurrentTier] = useState<string>("free");
@@ -286,7 +287,7 @@ const Pricing = () => {
                 {plan.badge && !isCurrent && (
                   <div className="absolute top-0 end-0">
                     <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-gradient-to-r from-primary to-purple-500">
-                      {plan.badge[lang]}
+                      {plan.badge[displayLang]}
                     </Badge>
                   </div>
                 )}
