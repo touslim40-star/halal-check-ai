@@ -40,6 +40,8 @@ export interface AnalysisResult {
   barcode?: string | null;
   overall_score: number;
   halal_status: string;
+  ingredient_assessment_status?: string;
+  ingredient_assessment_available?: boolean;
   confidence?: number;
   summary: string;
   safe_ingredients: Ingredient[];
@@ -154,6 +156,18 @@ const VerificationPanel = ({
         </p>
       )}
 
+      {result.ingredient_assessment_available && result.ingredient_assessment_status && result.ingredient_assessment_status !== "غير معروف" && (
+        <div className="mt-3 rounded-xl border border-primary/20 bg-background/70 p-3 text-sm text-foreground">
+          <p className="font-bold">
+            {L("تقييم أولي للمكونات فقط: ", "Évaluation provisoire des ingrédients uniquement : ", "Provisional ingredient assessment only: ")}
+            {result.ingredient_assessment_status}
+          </p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            {L("هذا ليس حكماً نهائياً على المنتج ولا يثبت شهادة الحلال أو مصدر المكونات المشتقة.", "Cela ne constitue pas un verdict final sur le produit et ne prouve ni certification halal ni origine des ingrédients.", "This is not a final product verdict and does not prove halal certification or the origin of ingredients.")}
+          </p>
+        </div>
+      )}
+
       {v.conflicts.length > 0 && (
         <ul className="mt-2 space-y-1">
           {v.conflicts.map((c, i) => (
@@ -211,7 +225,8 @@ const originLabel = (origin: string | undefined, t: (k: string) => string) => {
   const lower = origin.toLowerCase();
   if (lower.includes("نبات") || lower.includes("plant") || lower.includes("végét")) return { label: t("plant"), color: "bg-safe/10 text-safe" };
   if (lower.includes("حيوان") || lower.includes("animal")) return { label: t("animal"), color: "bg-suspicious/10 text-suspicious" };
-  return { label: t("synthetic"), color: "bg-muted text-muted-foreground" };
+  if (lower.includes("صناعي") || lower.includes("synthetic") || lower.includes("synthétique")) return { label: t("synthetic"), color: "bg-muted text-muted-foreground" };
+  return null;
 };
 
 const IngredientCard = ({ ingredient, type, t, lang }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string; lang: "ar" | "fr" | "en" }) => {
@@ -323,23 +338,16 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{result.summary}</p>
           </div>
         </div>
-        {/* Score + Confidence bar */}
-        <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.overall_score)} flex items-center justify-between`}>
+        {/* Evidence completeness only — never a food-safety or halal score. */}
+        <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.confidence ?? result.overall_score)}`}>
           <div className="text-center">
-            <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "درجة الأمان" : "Safety Score"}</p>
-            <span className={`text-3xl font-black ${scoreColor(result.overall_score)}`}>
-              {result.overall_score}
+            <p className="text-xs text-muted-foreground mb-1">
+              {lang === "ar" ? "جودة الأدلة المتاحة (وليست درجة أمان)" : lang === "fr" ? "Qualité des preuves (pas un score de sécurité)" : "Evidence quality (not a safety score)"}
+            </p>
+            <span className={`text-3xl font-black ${scoreColor(result.confidence ?? result.overall_score)}`}>
+              {result.confidence ?? result.overall_score}%
             </span>
-            <span className="text-lg text-muted-foreground">/100</span>
           </div>
-          {result.confidence != null && (
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "جودة الأدلة" : lang === "fr" ? "Qualité des preuves" : "Evidence quality"}</p>
-              <span className={`text-3xl font-black ${scoreColor(result.confidence)}`}>
-                {result.confidence}%
-              </span>
-            </div>
-          )}
         </div>
         {/* Halal status banner */}
         <div className={`px-5 py-4 border-t flex items-center justify-between ${halal.bg}`}>
