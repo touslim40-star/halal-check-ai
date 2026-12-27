@@ -33,11 +33,11 @@ Create recurring prices in Stripe with these exact values, then put only their P
 | `monthly_199` | USD 1.99 | Monthly | `STRIPE_PRICE_MONTHLY_199` |
 | `premium_monthly_299` | USD 2.99 | Monthly | `STRIPE_PRICE_PREMIUM_MONTHLY_299` |
 | `premium_annual_999` | USD 9.99 | Yearly | `STRIPE_PRICE_PREMIUM_ANNUAL_999` |
-| `vip_annual_999` | USD 9.99 | Yearly (assumed) | `STRIPE_PRICE_VIP_ANNUAL_999` |
+| `vip_annual_2999` | USD 29.99 | Yearly | `STRIPE_PRICE_VIP_ANNUAL_2999` |
 
 The checkout function verifies that each Price is active, denominated in USD, and has the exact configured amount and billing interval. It refuses checkout if a Price ID is missing or does not match. The Premium annual plan has a legacy Price ID fallback in code; verify in Stripe that it is truly USD 9.99/year before launch.
 
-The $1.99/month and $2.99/month cards currently grant the same Premium entitlement and the same paid features. The VIP interval is currently assumed to be annual. Confirm these business rules and the Stripe catalogue before enabling live sales.
+The $1.99/month and $2.99/month cards currently grant the same Premium entitlement and the same paid features. The VIP plan is configured as an annual $29.99 subscription. Confirm that the matching Stripe Price exists before enabling live sales.
 
 Required existing server secrets:
 - `STRIPE_SECRET_KEY`
@@ -45,7 +45,7 @@ Required existing server secrets:
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
 
-Also configure the four Price ID secrets above. Never put any secret, publishable or private API credential, service-role key, webhook signing secret, bank-card number, or CVV in Git, browser code, support chat, or screenshots.
+Also configure the four Price ID secrets above. For VIP, create a new active USD 29.99/year recurring Price in Stripe and set its ID as `STRIPE_PRICE_VIP_ANNUAL_2999`; the previous $9.99 VIP Price ID is not used by the updated checkout function. Never put any secret, publishable or private API credential, service-role key, webhook signing secret, bank-card number, or CVV in Git, browser code, support chat, or screenshots.
 
 ## Deploy server code
 
