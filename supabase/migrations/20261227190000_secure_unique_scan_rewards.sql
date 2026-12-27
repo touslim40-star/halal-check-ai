@@ -36,7 +36,6 @@ AS $$
 DECLARE
   v_today date := (now() AT TIME ZONE 'UTC')::date;
   v_count integer;
-  v_points integer;
   v_total integer;
   v_inserted uuid;
 BEGIN
@@ -83,9 +82,10 @@ BEGIN
   INSERT INTO public.user_points (user_id, points, streak_days, total_scans, level)
   VALUES (p_user_id, 5, 0, 1, 1)
   ON CONFLICT (user_id) DO UPDATE
-    SET points = public.user_points.points + 5,
-        total_scans = public.user_points.total_scans + 1,
-        level = floor((public.user_points.points + 5) / 100.0)::integer + 1;
+    SET points = COALESCE(public.user_points.points, 0) + 5,
+        total_scans = COALESCE(public.user_points.total_scans, 0) + 1,
+        level = floor((COALESCE(public.user_points.points, 0) + 5) / 100.0)::integer + 1,
+        updated_at = now();
 
   SELECT points INTO v_total FROM public.user_points WHERE user_id = p_user_id;
 
