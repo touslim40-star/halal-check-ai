@@ -84,6 +84,66 @@ const LOCAL_REFERENCE: Entry[] = [
     },
   },
   {
+    code: "E491",
+    aliases: ["e491", "sorbitan monostearate", "سوربيتان مونوستيارات"],
+    title: { ar: "E491 — سوربيتان مونوستيارات", fr: "E491 — Monostéarate de sorbitane", en: "E491 — Sorbitan monostearate" },
+    detail: {
+      ar: "قد تختلف المادة الدهنية المستخدمة في التصنيع. لا يمكن تحديد المصدر من الرمز وحده؛ تحقق من الشركة أو شهادة موثوقة.",
+      fr: "La source des matières grasses peut varier. Le code seul ne permet pas de la déterminer ; vérifiez auprès du fabricant.",
+      en: "The fatty-acid source can vary. The code alone does not identify it; confirm with the manufacturer or a trusted certificate.",
+    },
+  },
+  {
+    code: "E631",
+    aliases: ["e631", "disodium inosinate", "inosinate disodique", "إينوزينات ثنائي الصوديوم"],
+    title: { ar: "E631 — إينوزينات ثنائي الصوديوم", fr: "E631 — Inosinate disodique", en: "E631 — Disodium inosinate" },
+    detail: {
+      ar: "قد يُنتج بالتخمير أو من مصادر حيوانية بحسب طريقة التصنيع. اطلب توضيح المصدر.",
+      fr: "Peut être obtenu par fermentation ou à partir de sources animales selon le procédé. Vérifiez l’origine.",
+      en: "It may be produced by fermentation or from animal sources depending on the process. Verify its origin.",
+    },
+  },
+  {
+    code: "E635",
+    aliases: ["e635", "disodium ribonucleotides", "ribonucleotides disodiques", "ريبونوكليوتيدات ثنائي الصوديوم"],
+    title: { ar: "E635 — ريبونوكليوتيدات", fr: "E635 — Ribonucléotides disodiques", en: "E635 — Disodium ribonucleotides" },
+    detail: {
+      ar: "قد تختلف طريقة الإنتاج والمصادر. لا تصدر حكماً من الرمز وحده؛ تحقق من المورد.",
+      fr: "Le procédé et les sources peuvent varier. Le code seul ne suffit pas pour conclure.",
+      en: "Production methods and sources can vary. The code alone is not enough to determine status.",
+    },
+  },
+  {
+    code: "E920",
+    aliases: ["e920", "l-cysteine", "cysteine", "سيستئين", "ل-سيستئين"],
+    title: { ar: "E920 — إل-سيستئين", fr: "E920 — L-cystéine", en: "E920 — L-cysteine" },
+    detail: {
+      ar: "قد تختلف مصادر وطرق إنتاج السيستئين. يلزم تأكيد المصدر وطريقة التصنيع من الشركة.",
+      fr: "Les sources et procédés de production peuvent varier. Demandez une confirmation au fabricant.",
+      en: "Cysteine sources and production methods can vary. Confirm the source and process with the manufacturer.",
+    },
+  },
+  {
+    code: "E210",
+    aliases: ["e210", "benzoic acid", "acide benzoique", "حمض البنزويك"],
+    title: { ar: "E210 — حمض البنزويك", fr: "E210 — Acide benzoïque", en: "E210 — Benzoic acid" },
+    detail: {
+      ar: "مادة حافظة. هذا الرمز وحده لا يثبت شهادة المنتج أو حكمه الشرعي؛ راجع بقية المكونات ومصدر المنتج.",
+      fr: "Conservateur. Ce code ne prouve pas à lui seul la certification ni le statut halal du produit.",
+      en: "A preservative. This code alone does not establish product certification or halal status.",
+    },
+  },
+  {
+    code: "E211",
+    aliases: ["e211", "sodium benzoate", "benzoate de sodium", "بنزوات الصوديوم"],
+    title: { ar: "E211 — بنزوات الصوديوم", fr: "E211 — Benzoate de sodium", en: "E211 — Sodium benzoate" },
+    detail: {
+      ar: "مادة حافظة. لا يمكن استنتاج شهادة الحلال أو سلامة المنتج من هذا الرمز وحده.",
+      fr: "Conservateur. Ce code seul ne permet pas de conclure sur la certification halal ou la sécurité du produit.",
+      en: "A preservative. This code alone cannot establish halal certification or overall product safety.",
+    },
+  },
+  {
     code: "E422",
     aliases: ["e422", "glycerol", "glycerin", "غليسرول", "غليسرين"],
     title: { ar: "E422 — غليسرول", fr: "E422 — Glycérol", en: "E422 — Glycerol" },
@@ -98,7 +158,7 @@ const LOCAL_REFERENCE: Entry[] = [
 const copy = {
   ar: {
     title: "مرجع المكونات دون إنترنت",
-    intro: "ابحث في قاعدة محلية صغيرة عن بعض الإضافات الشائعة. تعمل هذه الأداة داخل جهازك ولا ترسل النص إلى الخادم.",
+    intro: "ابحث في مرجع محلي للإضافات الشائعة. يبقى النص على جهازك ولا يُرسل إلى الخادم.",
     online: "متصل — المرجع المحلي جاهز أيضاً",
     offline: "دون إنترنت — المرجع المحلي يعمل",
     placeholder: "الصق قائمة المكونات هنا، مثال: ماء، سكر، E471، E441...",
@@ -111,7 +171,7 @@ const copy = {
   },
   fr: {
     title: "Référence des ingrédients hors ligne",
-    intro: "Recherchez quelques additifs courants dans une petite base locale. Le texte reste sur votre appareil.",
+    intro: "Recherchez des additifs courants dans une base locale. Le texte reste sur votre appareil.",
     online: "En ligne — la référence locale est aussi prête",
     offline: "Hors ligne — la référence locale fonctionne",
     placeholder: "Collez la liste des ingrédients ici : eau, sucre, E471, E441...",
@@ -124,7 +184,7 @@ const copy = {
   },
   en: {
     title: "Offline ingredient reference",
-    intro: "Search a small local reference for selected common additives. Your text stays on this device.",
+    intro: "Search a local reference of common additives. Your text stays on this device.",
     online: "Online — local reference is ready too",
     offline: "Offline — local reference is working",
     placeholder: "Paste ingredients here, e.g. water, sugar, E471, E441...",
@@ -190,8 +250,6 @@ export default function OfflineModePack() {
         {online ? c.online : c.offline}
       </div>
 
-      <div className="mt-4 space-y-3">
-      </div>
       <form
         className="mt-4 space-y-3"
         onSubmit={(event) => {
