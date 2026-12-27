@@ -16,6 +16,8 @@ type Lang = "ar" | "fr" | "en";
 type Mode = "signin" | "signup";
 type Method = "email" | "phone";
 
+const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};':\"|<>?,./~";
+
 const L = {
   welcome: { ar: "مرحباً بعودتك", fr: "Bon retour", en: "Welcome back" },
   create: { ar: "أنشئ حسابك", fr: "Créez votre compte", en: "Create your account" },
@@ -179,7 +181,7 @@ const Auth = () => {
         toast.error(tr("nameRequired"));
         return;
       }
-      if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9\s]/.test(password)) {
+      if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !Array.from(PASSWORD_SYMBOLS).some((symbol) => password.includes(symbol))) {
         busyRef.current = false;
         setLoading(null);
         toast.error(tr("passwordRules"));
