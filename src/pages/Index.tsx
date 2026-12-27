@@ -59,6 +59,10 @@ const Index = () => {
     setResult(analysis);
     if (!preview && analysis.image_url) setImagePreview(analysis.image_url);
     setAppState("results");
+    if (analysis.scan_reward?.awarded && analysis.scan_reward.points > 0) {
+      const earned = analysis.scan_reward.points;
+      toast.success(lang === "ar" ? "🎁 ربحت " + earned + " نقاط على هذا الفحص!" : lang === "fr" ? "🎁 Vous avez gagné " + earned + " points pour cette analyse !" : "🎁 You earned " + earned + " points for this scan!");
+    }
 
     if (analysis.harmful_ingredients?.length && navigator.vibrate) navigator.vibrate([100, 50, 100]);
 
