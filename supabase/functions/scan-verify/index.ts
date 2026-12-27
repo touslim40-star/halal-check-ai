@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { fetchSourceJson } from "./sourceFetch.ts";
 import { saveTrustedScan } from "./trustedScan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { getVerifiedEntitlement } from "../_shared/entitlement.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -146,11 +147,18 @@ serve(async (req) => {
       { auth: { persistSession: false } },
     );
 
-    // ---- DAILY QUOTA (server-enforced; Premium/VIP unlimited) ----
+    // ---- VERIFIED ENTITLEMENT + ATOMIC DAILY QUOTA ----
+    // Paid status comes only from the signed-webhook entitlement record and expires by timestamp.
     {
-      // Rechecks also count: the request flag is client-controlled.
-      const { data: quota, error: qErr } = await admin.rpc("consume_scan", { _user_id: userData.user.id, _limit: 5 });
-      if (qErr) return fail("service_unavailable", 500);
+      const entitlement = await getVerifiedEntitlement(admin, userData.user);
+      const { data: quota, error: qErr } = await admin.rpc("consume_scan_quota", {
+        p_user_id: userData.user.id,
+        p_verified_tier: entitlement.tier,
+      });
+      if (qErr) {
+        console.error("[scan-verify] quota RPC failed:", qErr.message);
+        return fail("service_unavailable", 503);
+      }
       if (!(quota as any)?.allowed) return fail("quota_exceeded", 429);
     }
 
@@ -353,8 +361,7 @@ serve(async (req) => {
     }
 
     const scanId = await saveTrustedScan(admin, userData.user.id, result);
-    const userClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: authHeader } } });
-    await userClient.rpc("award_referral_if_eligible");
+    // Referral payouts remain paused until anti-abuse verification is implemented.
     return json({ ...result, scan_id: scanId });
   } catch (e) {
     console.error("[scan-verify]", (e as Error).message);
