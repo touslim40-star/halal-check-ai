@@ -47,10 +47,11 @@ const blogContent: Record<string, { ar: string; fr: string; en: string }> = {
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useLanguage();
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
   const navigate = useNavigate();
 
   const post = blogPosts.find((p) => p.slug === slug);
-  const content = slug ? blogContent[slug]?.[lang] : undefined;
+  const content = slug ? blogContent[slug]?.[displayLang] : undefined;
 
   if (!post) {
     return (
