@@ -19,6 +19,16 @@ describe("scan request lifecycle", () => {
     controller.abort();
     expect(await result).toMatchObject({ ok: false, code: "cancelled" });
   });
+
+
+  it("sends the selected AI response language to the server", async () => {
+    const data = { halal_status: "غير معروف", confidence: 0, scan_id: "localized-scan" };
+    invoke.mockResolvedValue({ data, error: null });
+    await runScan({ ingredients_text: "gelatin" }, "ar", undefined, "ja");
+    expect(invoke).toHaveBeenCalledWith("scan-verify", expect.objectContaining({
+      body: expect.objectContaining({ response_language: "ja" }),
+    }));
+  });
   it("keeps server results unchanged and clears its timer", async () => {
     vi.useFakeTimers();
     const data = { halal_status: "مشبوه", confidence: 60, scan_id: "server-scan" };
