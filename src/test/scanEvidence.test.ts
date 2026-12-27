@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideScanEvidence } from "../../supabase/functions/scan-verify/scanEvidence";
+import { areIngredientsSupportedBySource, decideScanEvidence } from "../../supabase/functions/scan-verify/scanEvidence";
 
 const base = {
   modelSaysSufficient: true,
@@ -41,5 +41,27 @@ describe("scan evidence separation", () => {
 
   it("does not allow a model to claim sufficient evidence when no ingredient was extracted", () => {
     expect(decideScanEvidence({ ...base, ingredientsFound: false, hasManualIngredients: true }).ingredientAssessmentAvailable).toBe(false);
+  });
+});
+
+
+describe("barcode ingredient source matching", () => {
+  it("accepts exact ingredient names and E-number matches", () => {
+    expect(areIngredientsSupportedBySource(
+      [{ name: "Sugar" }, { name: "Emulsifier", e_number: "E471" }],
+      ["Sugar, cocoa butter, emulsifier (E471)"],
+    )).toBe(true);
+  });
+
+  it("rejects ingredients invented by the model but absent from source text", () => {
+    expect(areIngredientsSupportedBySource(
+      [{ name: "Sugar" }, { name: "Pork gelatin" }],
+      ["Sugar, cocoa, vegetable oil"],
+    )).toBe(false);
+  });
+
+  it("fails closed when source text or classified ingredients are missing", () => {
+    expect(areIngredientsSupportedBySource([{ name: "Sugar" }], [])).toBe(false);
+    expect(areIngredientsSupportedBySource([], ["Sugar"])).toBe(false);
   });
 });
