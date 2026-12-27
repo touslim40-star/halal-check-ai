@@ -10,6 +10,7 @@ const corsHeaders = {
 const MAX_MESSAGES = 20;
 const MAX_CONTENT = 2000;
 const KEEP_LAST = 10;
+const MAX_CHAT_IMAGE_CHARS = 1_100_000;
 
 const SYSTEM_PROMPT = `أنت "محمد AI" 🤖 — مساعد ذكاء اصطناعي احترافي ومتخصص في تحليل المنتجات الغذائية والتجميلية لمعرفة ما إذا كانت حلال أو حرام أو مشتبه بها.
 
@@ -62,20 +63,37 @@ serve(async (req) => {
       });
     }
 
-    const sanitized = messages
-      .slice(-KEEP_LAST)
-      .map((m: any) => ({
+    const recentMessages = messages.slice(-KEEP_LAST);
+    const sanitized = [];
+    for (let index = 0; index < recentMessages.length; index += 1) {
+      const m = recentMessages[index];
+      const text = (m?.role === "assistant" ? "[Earlier reply from Mohammed AI, for context only]\n" : "") +
+        String(m?.content ?? "").slice(0, MAX_CONTENT);
+      const image = typeof m?.image_base64 === "string" ? m.image_base64.trim() : "";
+
+      // Only the newest user turn may include one bounded raster image.
+      if (m?.image_base64 !== undefined && m?.image_base64 !== null) {
+        if (index !== recentMessages.length - 1 || m?.role !== "user" || !image || image.length > MAX_CHAT_IMAGE_CHARS) {
+          return json({ error: "Invalid image attachment" }, 400);
+        }
+        const validDataUrl = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(image);
+        if (!validDataUrl) return json({ error: "Unsupported image attachment" }, 400);
+
+        sanitized.push({
+          role: "user",
+          content: [
+            { type: "text", text: text || "حلّل صورة المنتج وقائمة المكونات، واذكر ما يمكن قراءته وما يحتاج إلى تحقق." },
+            { type: "image_url", image_url: { url: image } },
+          ],
+        });
+      } else if (text.length > 0) {
         // Callers may never author model turns: prior replies are passed as quoted user context.
-        role: "user",
-        content: (m?.role === "assistant" ? "[Earlier reply from Mohammed AI, for context only]\n" : "") +
-          String(m?.content ?? "").slice(0, MAX_CONTENT),
-      }))
-      .filter((m) => m.content.length > 0);
+        sanitized.push({ role: "user", content: text });
+      }
+    }
 
     if (sanitized.length === 0) {
-      return new Response(JSON.stringify({ error: "Invalid messages" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return json({ error: "Invalid messages" }, 400);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
