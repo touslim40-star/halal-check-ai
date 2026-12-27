@@ -6,17 +6,17 @@ const translatedLanguages = Object.keys(translations) as Language[];
 const supportedLanguages = ANALYSIS_LANGUAGES.map((item) => item.code);
 
 describe("interface translations", () => {
-  it("keeps the same translation keys in every supported interface language", () => {
-    const expectedKeys = Object.keys(translations.en).sort();
+  it("keeps translation key parity across the currently translated languages", () => {
+    const expectedKeys = Object.keys(translations.en ?? {}).sort();
 
     for (const language of translatedLanguages) {
-      expect(Object.keys(translations[language]).sort()).toEqual(expectedKeys);
+      expect(Object.keys(translations[language] ?? {}).sort()).toEqual(expectedKeys);
     }
   });
 
   it("does not contain blank labels", () => {
     for (const language of translatedLanguages) {
-      for (const [key, value] of Object.entries(translations[language])) {
+      for (const [key, value] of Object.entries(translations[language] ?? {})) {
         expect(value.trim(), `${language}.${key} must not be blank`).not.toBe("");
       }
     }
