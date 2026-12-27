@@ -28,6 +28,8 @@ const LanguageContext = createContext<LanguageContextType>({
   lang: "ar",
   setLang: () => undefined,
   t: (key: string) => key,
+  analysisLanguage: "ar",
+  setAnalysisLanguage: () => undefined,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
