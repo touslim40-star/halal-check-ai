@@ -34,6 +34,8 @@ const COPY = {
     close: "رجوع",
     limit: "يمكن إضافة 3 صور كحد أقصى.",
     large: "حجم الصور كبير. احذف صورة أو التقطها بجودة/حجم أقل.",
+    blurry: "إحدى الصور غير واضحة. أعد تصويرها مع إظهار قائمة المكونات بوضوح.",
+    tooDark: "إحدى الصور مظلمة جداً. أضف إضاءة ثم أعد تصويرها.",
     invalid: "اختر صورًا بصيغة JPG أو PNG أو WebP.",
     privacy: "يتطلب هذا الفحص اتصالًا بالإنترنت؛ تُرسل الصور إلى خدمة التحليل لمعالجتها.",
     empty: "أضف صورة واحدة على الأقل للبدء.",
@@ -54,6 +56,8 @@ const COPY = {
     close: "Retour",
     limit: "Vous pouvez ajouter 3 photos maximum.",
     large: "Les images sont trop volumineuses. Supprimez-en une ou réduisez leur taille.",
+    blurry: "Une photo est floue. Reprenez-la en cadrant clairement la liste des ingrédients.",
+    tooDark: "Une photo est trop sombre. Ajoutez de la lumière puis reprenez-la.",
     invalid: "Choisissez des images JPG, PNG ou WebP.",
     privacy: "Cette analyse nécessite Internet ; les photos sont envoyées au service d’analyse.",
     empty: "Ajoutez au moins une photo pour commencer.",
@@ -74,6 +78,8 @@ const COPY = {
     close: "Back",
     limit: "Add up to 3 photos.",
     large: "The images are too large. Remove one or capture smaller images.",
+    blurry: "One photo is blurry. Retake it with the ingredient list clearly framed.",
+    tooDark: "One photo is too dark. Add light and retake it.",
     invalid: "Choose JPG, PNG, or WebP images.",
     privacy: "This scan requires internet; photos are sent to the analysis service for processing.",
     empty: "Add at least one photo to begin.",
@@ -116,6 +122,10 @@ export default function AdvancedProductScan({ onAnalyze, onClose }: AdvancedProd
         }
 
         const prepared = await prepareImage(file, { maxEdge: 1300, quality: 0.76 });
+        if (prepared.tooDark || prepared.blurry) {
+          setError(prepared.tooDark ? c.tooDark : c.blurry);
+          continue;
+        }
         if (prepared.dataUrl.length > MAX_SINGLE_IMAGE_CHARS || totalChars + prepared.dataUrl.length > MAX_TOTAL_IMAGE_CHARS) {
           setError(c.large);
           break;
