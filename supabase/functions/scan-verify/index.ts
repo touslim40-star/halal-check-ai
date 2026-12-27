@@ -39,7 +39,12 @@ const SYSTEM_PROMPT = `أنت محرك تحليل مكونات دقيق (حلا�
 - لا تساوِ بين تحليل المكونات وشهادة حلال رسمية، ولا تدّعِ وجود شهادة لم ترد في مصدر موثوق.
 - استخدم فقط ما ورد في المصادر المرفقة (قاعدة البيانات، الصورة/OCR، النص).
 - إذا تعارضت المصادر، اذكر التعارض في "conflicts" ولا ترفع الثقة.
-- افهم المكوّن وسياقه: أرقام E، الجيلاتين، الإنزيمات، النكهات، المستحلبات، المشتقات الحيوانية، الأسماء البديلة، وبالعربية والفرنسية والإنجليزية.
+- افهم المكوّن وسياقه: أرقام E، الجيلاتين، الإنزيمات، النكهات، المستحلبات، المشتقات الحيوانية، الأسماء البديلة، والأسماء العلمية والتجارية متعددة اللغات.
+- لا تصنّف E471 أو الجيلاتين أو الإنزيمات أو النكهات حراماً لمجرد احتمال وجود مصدر حيواني؛ اذكر أن المصدر يحتاج إلى تحقق ما لم يثبته مصدر موثوق.
+- افصل بين الحكم المتعلق بالمصدر الحلال وبين التحذير الصحي أو الحساسية؛ لا تجعل التحذير الصحي حكماً شرعياً.
+- لا تضع مكوّناً في قائمة "safe" إلا إذا كان الاسم والسياق كافيين لذلك. عند الشك استخدم "suspicious" أو "missing_data".
+- اكتب جميع الحقول التفسيرية بلغة الإخراج التي يحددها طلب المستخدم. الاستثناء الوحيد هو قيمة "halal_status" التي يجب أن تبقى إحدى القيم العربية الأربع: حلال أو حرام أو مشبوه أو غير معروف، حتى يستطيع التطبيق التحقق منها.
+- حافظ على أسماء المكونات الأصلية ورموز E كما تظهر على الملصق، ويمكن إضافة الاسم المترجم في الوصف.
 - إذا كانت البيانات غير كافية اجعل "data_sufficient": false و "halal_status": "غير معروف".
 
 أعد JSON فقط بهذا الشكل بالضبط:
@@ -64,10 +69,10 @@ const SYSTEM_PROMPT = `أنت محرك تحليل مكونات دقيق (حلا�
 }
 الحقول النصية بالعربية. JSON فقط بدون أي شرح.`;
 
-async function offLookup(barcode: string): Promise<Src> {
+async function offLookup(barcode: string, responseLanguage: string): Promise<Src> {
   try {
     const d = await fetchSourceJson(
-      `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_ar,product_name_fr,brands,ingredients_text,ingredients_text_ar,ingredients_text_fr,ingredients_text_en,image_url,last_modified_t`,
+      `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_ar,product_name_fr,product_name_en,product_name_es,product_name_de,product_name_it,product_name_pt,product_name_nl,product_name_tr,product_name_ru,product_name_zh,product_name_ja,product_name_id,product_name_ms,brands,ingredients_text,ingredients_text_ar,ingredients_text_fr,ingredients_text_en,ingredients_text_es,ingredients_text_de,ingredients_text_it,ingredients_text_pt,ingredients_text_nl,ingredients_text_tr,ingredients_text_ru,ingredients_text_zh,ingredients_text_ja,ingredients_text_id,ingredients_text_ms,image_url,last_modified_t`,
       { "User-Agent": "HalalCheckAI/1.0" },
     );
     if (d.status !== 1 || !d.product) return { name: "open_food_facts", ok: false, note: "not_found" };
@@ -75,10 +80,10 @@ async function offLookup(barcode: string): Promise<Src> {
     return {
       name: "open_food_facts",
       ok: true,
-      product_name: p.product_name_ar || p.product_name || p.product_name_fr || "",
+      product_name: p[`product_name_${responseLanguage}`] || p.product_name || p.product_name_ar || p.product_name_en || p.product_name_fr || "",
       brand: p.brands || "",
       ingredients_text:
-        p.ingredients_text_ar || p.ingredients_text || p.ingredients_text_fr || p.ingredients_text_en || "",
+        p[`ingredients_text_${responseLanguage}`] || p.ingredients_text || p.ingredients_text_ar || p.ingredients_text_en || p.ingredients_text_fr || "",
       image_url: p.image_url || "",
       updated_at: p.last_modified_t ? new Date(p.last_modified_t * 1000).toISOString() : undefined,
     };
@@ -170,7 +175,7 @@ serve(async (req) => {
     }
 
     // ---- PARALLEL SOURCE GATHERING ----
-    const sources: Src[] = barcode ? await Promise.all([dbLookup(admin, barcode), offLookup(barcode)]) : [];
+    const sources: Src[] = barcode ? await Promise.all([dbLookup(admin, barcode), offLookup(barcode, validated.value.response_language)]) : [];
     const found = sources.filter((s) => s.ok);
 
     const dbIngredients = found.map((s) => s.ingredients_text).filter((x): x is string => !!x && x.length > 8);
@@ -227,7 +232,7 @@ serve(async (req) => {
         body: JSON.stringify({
           model: "google/gemini-2.5-flash",
           messages: [
-            { role: "system", content: SYSTEM_PROMPT },
+            { role: "system", content: SYSTEM_PROMPT + `\n\nOUTPUT LANGUAGE: Write every explanatory text field in ${validated.value.response_language}. Keep halal_status as one of the four canonical Arabic values required by the schema.` },
             { role: "user", content: userContent },
           ],
           response_format: { type: "json_object" },
