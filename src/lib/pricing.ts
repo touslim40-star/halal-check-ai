@@ -6,17 +6,17 @@ export const TIERS = {
     name: "Premium",
     priceId: "price_1TitvJA98FQggGVoYT8S6PAa",
     productId: "prod_UiKabtjeoAOfiv",
-    price: 29.99,
-    interval: "year" as const,
-    displayPrice: "$29.99/year",
+    price: 2.99,
+    interval: "month" as const,
+    displayPrice: "$2.99/month",
   },
   vip: {
     name: "VIP",
     priceId: "price_1TitvlA98FQggGVoViixZcSM",
     productId: "prod_UiKaQ4hr7Xv0EQ",
-    price: 9.99,
+    price: 29.99,
     interval: "year" as const,
-    displayPrice: "$9.99/year",
+    displayPrice: "$29.99/year",
   },
 } as const;
 
