@@ -43,7 +43,7 @@ export function getComparisonProducts(): ComparableProduct[] {
 
 export function saveComparisonProduct(result: AnalysisResult):
   | { status: "saved" | "updated"; products: ComparableProduct[] }
-  | { status: "limit"; products: ComparableProduct[] } {
+  | { status: "limit" | "storage"; products: ComparableProduct[] } {
   const products = getComparisonProducts();
   const barcode = cleanText(result.barcode, 32);
   const normalizedName = cleanText(result.product_name).toLocaleLowerCase();
