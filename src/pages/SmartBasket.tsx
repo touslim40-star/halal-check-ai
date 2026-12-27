@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, CheckCircle2, Circle, ClipboardList, Package,
-  Plus, ScanLine, Search, ShoppingBasket, Sparkles, Trash2, Utensils,
-  FlaskConical, X,
+  ArrowUpRight, BadgeCheck, CheckCircle2, Circle, ClipboardList, Crown,
+  Download, FlaskConical, ListPlus, Lock, Package, Plus, ScanLine, Search,
+  Share2, ShoppingBasket, Sparkles, Trash2, Utensils, Wallet, X,
 } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { usePremium } from "@/hooks/usePremium";
 
 type BasketCategory = "food" | "cosmetic" | "other";
 type BasketStatus = "pending" | "reviewed";
@@ -18,107 +19,303 @@ type BasketItem = {
   category: BasketCategory;
   status: BasketStatus;
   createdAt: number;
+  quantity?: number;
+  priceDzd?: number;
+  note?: string;
 };
-
+type ShoppingList = {
+  id: string;
+  name: string;
+  createdAt: number;
+  items: BasketItem[];
+  budgetDzd?: number;
+};
+type BasketState = { lists: ShoppingList[]; activeListId: string };
 type FilterType = "all" | "pending" | "reviewed";
 const STORAGE_KEY = "halalcheck-smart-basket-v1";
-
-function loadItems(): BasketItem[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is BasketItem =>
-      Boolean(
-        item &&
-        typeof item.id === "string" &&
-        typeof item.name === "string" &&
-        typeof item.brand === "string" &&
-        ["food", "cosmetic", "other"].includes(item.category) &&
-        ["pending", "reviewed"].includes(item.status) &&
-        typeof item.createdAt === "number"
-      )
-    ).slice(0, 100);
-  } catch {
-    return [];
-  }
-}
+const FREE_ITEM_LIMIT = 10;
+const PAID_ITEM_LIMIT = 100;
+const PREMIUM_LIST_LIMIT = 5;
+const VIP_LIST_LIMIT = 20;
 
 const makeId = () =>
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+const cleanString = (value: unknown, max: number) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+
+function isBasketCategory(value: unknown): value is BasketCategory {
+  return value === "food" || value === "cosmetic" || value === "other";
+}
+
+function cleanItems(value: unknown): BasketItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is BasketItem =>
+    Boolean(
+      item && typeof item === "object" &&
+      typeof (item as BasketItem).id === "string" &&
+      typeof (item as BasketItem).name === "string" &&
+      typeof (item as BasketItem).brand === "string" &&
+      isBasketCategory((item as BasketItem).category) &&
+      ["pending", "reviewed"].includes((item as BasketItem).status) &&
+      typeof (item as BasketItem).createdAt === "number"
+    )
+  ).slice(0, PAID_ITEM_LIMIT).map((item) => ({
+    ...item,
+    name: cleanString(item.name, 100),
+    brand: cleanString(item.brand, 80),
+    quantity: Number.isInteger(item.quantity) ? Math.min(99, Math.max(1, Number(item.quantity))) : 1,
+    priceDzd: Number.isFinite(item.priceDzd) && Number(item.priceDzd) >= 0 ? Math.min(1_000_000_000, Number(item.priceDzd)) : undefined,
+    note: cleanString(item.note, 240),
+  }));
+}
+
+function createDefaultList(items: BasketItem[] = []): ShoppingList {
+  return { id: makeId(), name: "قائمة مشترياتي", createdAt: Date.now(), items };
+}
+
+function loadBasket(): BasketState {
+  const fallback = createDefaultList();
+  if (typeof window === "undefined") return { lists: [fallback], activeListId: fallback.id };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { lists: [fallback], activeListId: fallback.id };
+    const parsed: unknown = JSON.parse(raw);
+
+    // Migrate the original v1 single-list array without losing existing items.
+    if (Array.isArray(parsed)) {
+      const migrated = createDefaultList(cleanItems(parsed));
+      return { lists: [migrated], activeListId: migrated.id };
+    }
+
+    if (parsed && typeof parsed === "object" && Array.isArray((parsed as BasketState).lists)) {
+      const source = (parsed as BasketState).lists;
+      const lists = source.slice(0, VIP_LIST_LIMIT).filter((list): list is ShoppingList =>
+        Boolean(
+          list && typeof list.id === "string" && typeof list.name === "string" &&
+          typeof list.createdAt === "number" && Array.isArray(list.items)
+        )
+      ).map((list) => ({
+        id: list.id,
+        name: cleanString(list.name, 50) || "Shopping list",
+        createdAt: list.createdAt,
+        items: cleanItems(list.items),
+        budgetDzd: Number.isFinite(list.budgetDzd) && Number(list.budgetDzd) > 0
+          ? Math.min(1_000_000_000, Number(list.budgetDzd))
+          : undefined,
+      }));
+      const safeLists = lists.length ? lists : [fallback];
+      const savedActiveId = cleanString((parsed as BasketState).activeListId, 80);
+      return {
+        lists: safeLists,
+        activeListId: safeLists.some((list) => list.id === savedActiveId) ? savedActiveId : safeLists[0].id,
+      };
+    }
+  } catch {
+    // Corrupt or unavailable local storage must not prevent opening the page.
+  }
+  return { lists: [fallback], activeListId: fallback.id };
+}
+
+function formatDzd(value: number, locale: string) {
+  try {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value) + " دج";
+  } catch {
+    return `${Math.round(value)} DZD`;
+  }
+}
+
 export default function SmartBasket() {
   const { lang } = useLanguage();
+  const { tier, isPremium, loading: subscriptionLoading } = usePremium();
   const ar = lang === "ar";
   const fr = lang === "fr";
   const rtl = ar || lang === "ur" || lang === "fa" || lang === "he";
+  const locale = ar ? "ar-DZ" : fr ? "fr-DZ" : "en";
   const tr = (a: string, f: string, e: string) => ar ? a : fr ? f : e;
-
-  const [items, setItems] = useState<BasketItem[]>(loadItems);
+  const isVip = tier === "vip";
+  const listLimit = isVip ? VIP_LIST_LIMIT : PREMIUM_LIST_LIMIT;
+  const [basket, setBasket] = useState<BasketState>(loadBasket);
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
   const [category, setCategory] = useState<BasketCategory>("food");
+  const [quantity, setQuantity] = useState("1");
+  const [price, setPrice] = useState("");
+  const [note, setNote] = useState("");
+  const [newListName, setNewListName] = useState("");
   const [filter, setFilter] = useState<FilterType>("all");
   const [query, setQuery] = useState("");
 
-  // The list is intentionally stored on this device; no account or server is required.
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(basket));
     } catch {
-      // Keep the current session usable if browser storage is unavailable.
+      // Local-only storage is optional; keep this session usable if it is full or disabled.
     }
-  }, [items]);
+  }, [basket]);
 
+  const activeList = basket.lists.find((list) => list.id === basket.activeListId) ?? basket.lists[0];
+  const items = activeList?.items ?? [];
   const reviewedCount = items.filter((item) => item.status === "reviewed").length;
   const pendingCount = items.length - reviewedCount;
   const progress = items.length ? Math.round((reviewedCount / items.length) * 100) : 0;
+  const pricedItems = items.filter((item) => typeof item.priceDzd === "number");
+  const estimatedTotal = items.reduce((sum, item) => sum + (item.priceDzd ?? 0) * (item.quantity ?? 1), 0);
+  const remainingBudget = activeList?.budgetDzd ? activeList.budgetDzd - estimatedTotal : null;
+  const itemLimit = isPremium ? PAID_ITEM_LIMIT : FREE_ITEM_LIMIT;
+  const canAddItem = items.length < itemLimit;
+  const canCreateList = isPremium && basket.lists.length < listLimit;
 
   const visibleItems = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return items.filter((item) => {
       const matchesFilter = filter === "all" || item.status === filter;
-      const matchesQuery = !needle || `${item.name} ${item.brand}`.toLocaleLowerCase().includes(needle);
+      const matchesQuery = !needle || `${item.name} ${item.brand} ${item.note ?? ""}`.toLocaleLowerCase().includes(needle);
       return matchesFilter && matchesQuery;
     }).sort((a, b) => b.createdAt - a.createdAt);
   }, [items, filter, query]);
+
+  const updateActiveList = (updater: (list: ShoppingList) => ShoppingList) => {
+    setBasket((current) => ({
+      ...current,
+      lists: current.lists.map((list) => list.id === current.activeListId ? updater(list) : list),
+    }));
+  };
 
   const addItem = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) return;
-    if (items.length >= 100) {
-      window.alert(tr("وصلت إلى الحد الأقصى: 100 منتج في القائمة.", "Limite atteinte : 100 produits maximum.", "You've reached the 100-item list limit."));
-      return;
-    }
-    setItems((current) => [{
+    if (!canAddItem) return;
+    const parsedQuantity = Number(quantity);
+    const parsedPrice = price.trim() === "" ? undefined : Number(price);
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 1 || parsedQuantity > 99) return;
+    if (isPremium && parsedPrice !== undefined && (!Number.isFinite(parsedPrice) || parsedPrice < 0 || parsedPrice > 1_000_000_000)) return;
+
+    const item: BasketItem = {
       id: makeId(),
       name: cleanName.slice(0, 100),
       brand: brand.trim().slice(0, 80),
       category,
       status: "pending",
       createdAt: Date.now(),
-    }, ...current]);
+      ...(isPremium ? {
+        quantity: parsedQuantity,
+        priceDzd: parsedPrice,
+        note: note.trim().slice(0, 240),
+      } : {}),
+    };
+    updateActiveList((list) => ({ ...list, items: [item, ...list.items].slice(0, PAID_ITEM_LIMIT) }));
     setName("");
     setBrand("");
     setCategory("food");
+    setQuantity("1");
+    setPrice("");
+    setNote("");
   };
 
-  const toggleReviewed = (id: string) => {
-    setItems((current) => current.map((item) =>
+  const toggleReviewed = (id: string) => updateActiveList((list) => ({
+    ...list,
+    items: list.items.map((item) =>
       item.id === id ? { ...item, status: item.status === "reviewed" ? "pending" : "reviewed" } : item
-    ));
-  };
+    ),
+  }));
 
-  const removeItem = (id: string) => setItems((current) => current.filter((item) => item.id !== id));
+  const removeItem = (id: string) => updateActiveList((list) => ({
+    ...list,
+    items: list.items.filter((item) => item.id !== id),
+  }));
 
   const clearItems = () => {
     if (!items.length) return;
-    const confirmed = window.confirm(tr("هل تريد مسح جميع عناصر القائمة؟", "Supprimer tous les éléments de la liste ?", "Clear every item from your list?"));
-    if (confirmed) setItems([]);
+    if (window.confirm(tr("هل تريد مسح منتجات هذه القائمة فقط؟", "Vider uniquement cette liste ?", "Clear only this list?"))) {
+      updateActiveList((list) => ({ ...list, items: [] }));
+    }
+  };
+
+  const createList = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleanName = newListName.trim();
+    if (!isPremium || !cleanName || !canCreateList) return;
+    const newList: ShoppingList = { id: makeId(), name: cleanName.slice(0, 50), createdAt: Date.now(), items: [] };
+    setBasket((current) => ({
+      lists: [...current.lists, newList].slice(0, VIP_LIST_LIMIT),
+      activeListId: newList.id,
+    }));
+    setNewListName("");
+    setFilter("all");
+    setQuery("");
+  };
+
+  const removeList = (id: string) => {
+    if (basket.lists.length <= 1) return;
+    if (!window.confirm(tr("هل تريد حذف هذه القائمة وكل منتجاتها؟", "Supprimer cette liste et ses produits ?", "Delete this list and all its items?"))) return;
+    setBasket((current) => {
+      const remaining = current.lists.filter((list) => list.id !== id);
+      const nextActive = current.activeListId === id ? remaining[0].id : current.activeListId;
+      return { lists: remaining, activeListId: nextActive };
+    });
+  };
+
+  const setActiveList = (id: string) => {
+    setBasket((current) => ({ ...current, activeListId: id }));
+    setFilter("all");
+    setQuery("");
+  };
+
+  const updateBudget = (value: string) => {
+    const amount = value.trim() === "" ? undefined : Number(value);
+    if (amount !== undefined && (!Number.isFinite(amount) || amount < 0 || amount > 1_000_000_000)) return;
+    updateActiveList((list) => ({ ...list, budgetDzd: amount }));
+  };
+
+  const exportCsv = () => {
+    if (!isPremium || !activeList) return;
+    const rows = [
+      [tr("المنتج", "Produit", "Product"), tr("العلامة", "Marque", "Brand"), tr("الفئة", "Catégorie", "Category"), tr("الكمية", "Quantité", "Quantity"), tr("سعر الوحدة بالدينار", "Prix unitaire DZD", "Unit price DZD"), tr("ملاحظة", "Note", "Note"), tr("الحالة", "Statut", "Status")],
+      ...items.map((item) => [
+        item.name,
+        item.brand,
+        categoryName(item.category),
+        String(item.quantity ?? 1),
+        item.priceDzd == null ? "" : String(item.priceDzd),
+        item.note ?? "",
+        item.status === "reviewed" ? tr("تمت المراجعة", "Examiné", "Reviewed") : tr("بانتظار الفحص", "À analyser", "To review"),
+      ]),
+    ];
+    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `halalcheck-${activeList.name.replace(/[^a-z0-9\u0600-\u06FF_-]/gi, "-").slice(0, 40) || "basket"}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const shareList = async () => {
+    if (!isPremium || !activeList) return;
+    const lines = [
+      `HalalCheck AI — ${activeList.name}`,
+      ...items.map((item) => `• ${item.name}${item.brand ? ` — ${item.brand}` : ""} ×${item.quantity ?? 1}${item.priceDzd != null ? ` — ${formatDzd(item.priceDzd * (item.quantity ?? 1), locale)}` : ""}`),
+      tr(`الإجمالي التقديري: ${formatDzd(estimatedTotal, locale)}`, `Total estimé : ${formatDzd(estimatedTotal, locale)}`, `Estimated total: ${formatDzd(estimatedTotal, locale)}`),
+    ];
+    const text = lines.join("\n");
+    try {
+      if (navigator.share) await navigator.share({ title: activeList.name, text });
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        window.alert(tr("تم نسخ القائمة.", "Liste copiée.", "List copied."));
+      } else {
+        exportCsv();
+      }
+    } catch {
+      // Sharing can be dismissed by the user; no error action is needed.
+    }
   };
 
   const categoryName = (value: BasketCategory) =>
@@ -142,40 +339,52 @@ export default function SmartBasket() {
         <meta name="description" content={tr("نظّم مشترياتك وتابع المنتجات التي تحتاج إلى فحص قبل الشراء.", "Organisez vos achats et suivez les produits à analyser avant l'achat.", "Organize your shopping and track products you want to review before buying.")} />
       </Helmet>
       <AppHeader />
-      <main className="container max-w-3xl px-4 pb-28 pt-5 sm:pt-8" dir={rtl ? "rtl" : "ltr"}>
+      <main className="container max-w-4xl px-4 pb-28 pt-5 sm:pt-8" dir={rtl ? "rtl" : "ltr"}>
         <section className="relative isolate mb-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950 p-5 text-white shadow-xl sm:p-7">
           <div aria-hidden="true" className="pointer-events-none absolute -end-12 -top-16 -z-10 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 start-1/3 -z-10 h-52 w-52 rounded-full bg-cyan-400/20 blur-3xl" />
           <div className="mb-5 flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold tracking-wide text-emerald-100">
               <Sparkles className="h-3.5 w-3.5" />
-              {tr("رفيق التسوق الذكي", "VOTRE COMPAGNON D’ACHAT", "YOUR SMART SHOPPING COMPANION")}
+              {tr("مساعد التسوق الشخصي", "ASSISTANT D’ACHAT PERSONNEL", "PERSONAL SHOPPING ASSISTANT")}
             </span>
-            <ShoppingBasket className="h-8 w-8 text-emerald-200" />
+            {isPremium ? <Crown className="h-8 w-8 text-amber-300" /> : <ShoppingBasket className="h-8 w-8 text-emerald-200" />}
           </div>
-          <h1 className="text-2xl font-black leading-tight sm:text-3xl">
-            {tr("سلة الحلال الذكية", "Mon panier halal intelligent", "My Smart Halal Basket")}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-7 text-emerald-50/85">
-            {tr("حضّر قائمة مشترياتك، وأضف ما تريد فحصه، وتابع ما راجعته قبل أن تضعه في سلتك.", "Préparez votre liste, ajoutez les produits à analyser et suivez ceux que vous avez examinés avant l’achat.", "Build your shopping list, add products to review, and keep track of what you've checked before buying.")}
-          </p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-black leading-tight sm:text-3xl">{tr("سلة الحلال الذكية", "Mon panier halal intelligent", "My Smart Halal Basket")}</h1>
+              <p className="mt-2 max-w-xl text-sm leading-7 text-emerald-50/85">{tr("قوائم مرتّبة لمشترياتك، مع متابعة الفحص والميزانية والأسعار في مكان واحد.", "Des listes organisées avec suivi des analyses, des prix et du budget au même endroit.", "Organize shopping lists and track reviews, prices, and budgets in one place.")}</p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white">
+              {subscriptionLoading ? tr("جارٍ التحقق من الخطة…", "Vérification du forfait…", "Checking plan…") : isVip ? "VIP" : isPremium ? "PREMIUM" : tr("الخطة المجانية", "Offre gratuite", "Free plan")}
+              {isPremium && <BadgeCheck className="h-4 w-4 text-emerald-300" />}
+            </span>
+          </div>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link to="/?scan=photo" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-emerald-950 shadow transition hover:-translate-y-0.5 hover:bg-emerald-50">
-              <ScanLine className="h-4 w-4" />
-              {tr("افحص منتجاً", "Analyser un produit", "Scan a product")}
-              <ArrowUpRight className="h-4 w-4" />
+              <ScanLine className="h-4 w-4" />{tr("افحص منتجاً", "Analyser un produit", "Scan a product")}<ArrowUpRight className="h-4 w-4" />
             </Link>
             <Link to="/search" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/15">
-              <Search className="h-4 w-4" />
-              {tr("ابحث عن منتج", "Rechercher un produit", "Find a product")}
+              <Search className="h-4 w-4" />{tr("ابحث عن منتج", "Rechercher un produit", "Find a product")}
             </Link>
           </div>
         </section>
 
+        {!isPremium && (
+          <Link to="/الاشتراك" className="group mb-5 flex items-center gap-3 overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-transparent p-4 transition hover:border-amber-400/70">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-yellow-600 text-amber-950 shadow"><Crown className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-black">{tr("افتح قوة سلة Premium", "Débloquez le panier Premium", "Unlock Smart Basket Premium")}</span>
+              <span className="mt-1 block text-xs leading-5 text-muted-foreground">{tr("قوائم متعددة، متابعة الأسعار والميزانية، ملاحظات وتصدير ومشاركة.", "Listes multiples, prix, budget, notes, export et partage.", "Multiple lists, price and budget tracking, notes, export, and sharing.")}</span>
+            </span>
+            <ArrowUpRight className="h-5 w-5 shrink-0 text-amber-600 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+        )}
+
         <section className="mb-5 grid grid-cols-3 gap-2 sm:gap-3" aria-label={tr("ملخص القائمة", "Résumé de la liste", "List summary")}>
           <div className="rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
             <div className="mb-2 flex items-center gap-1.5 text-muted-foreground"><ClipboardList className="h-4 w-4" /><span className="text-[10px] font-semibold sm:text-xs">{tr("الإجمالي", "Total", "Total")}</span></div>
-            <p className="text-2xl font-black tabular-nums">{items.length}</p>
+            <p className="text-2xl font-black tabular-nums">{items.length}<span className="text-xs font-medium text-muted-foreground">/{itemLimit}</span></p>
           </div>
           <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-3 shadow-sm sm:p-4">
             <div className="mb-2 flex items-center gap-1.5 text-amber-700 dark:text-amber-300"><Circle className="h-4 w-4" /><span className="text-[10px] font-semibold sm:text-xs">{tr("بانتظارك", "À voir", "To review")}</span></div>
@@ -187,78 +396,96 @@ export default function SmartBasket() {
           </div>
         </section>
 
-        <section className="mb-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="font-black">{tr("تقدّم مراجعة قائمتك", "Progression de votre liste", "Your review progress")}</h2>
-              <p className="mt-1 text-xs text-muted-foreground">{tr("علّم المنتجات التي راجعتها لتتابع ما تبقّى.", "Cochez les produits examinés pour voir ce qu’il reste.", "Mark reviewed items to keep track of what's left.")}</p>
+        {isPremium && (
+          <section className="mb-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 to-card p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-primary"><Wallet className="h-5 w-5" /><span className="text-xs font-bold">{tr("الإجمالي السعري التقديري", "Total estimé", "Estimated total")}</span></div>
+              <p className="mt-2 text-2xl font-black tabular-nums">{formatDzd(estimatedTotal, locale)}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">{tr(`${pricedItems.length} منتجاً له سعر مسجّل`, `${pricedItems.length} produit(s) avec prix`, `${pricedItems.length} item(s) with a saved price`)}</p>
             </div>
-            <span className="text-lg font-black tabular-nums text-primary">{progress}%</span>
-          </div>
-          <div className="h-3 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-        </section>
+            <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-card p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300"><Wallet className="h-5 w-5" /><span className="text-xs font-bold">{tr("ميزانية القائمة", "Budget de la liste", "List budget")}</span></div>
+              <input type="number" min="0" max="1000000000" step="1" value={activeList?.budgetDzd ?? ""} onChange={(event) => updateBudget(event.target.value)} placeholder={tr("أدخل الميزانية بالدينار", "Budget en DZD", "Set budget in DZD")} className="mt-2 h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              {remainingBudget !== null && <p className={`mt-1 text-[11px] font-bold ${remainingBudget < 0 ? "text-destructive" : "text-emerald-600"}`}>{remainingBudget < 0 ? tr("تجاوزت الميزانية بـ ", "Dépassement de ", "Over budget by ") : tr("المتبقي: ", "Restant : ", "Remaining: ")}{formatDzd(Math.abs(remainingBudget), locale)}</p>}
+              {!activeList?.budgetDzd && <p className="mt-1 text-[11px] text-muted-foreground">{tr("أدخل سقفاً تقديرياً لمشتريات هذه القائمة.", "Définissez un budget indicatif pour cette liste.", "Set an optional spending target for this list.")}</p>}
+            </div>
+          </section>
+        )}
+
+        {isPremium && (
+          <section className="mb-5 rounded-2xl border border-primary/20 bg-card p-4 shadow-sm sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div><h2 className="font-black">{tr("قوائمك المتعددة", "Vos listes", "Your lists")}</h2><p className="text-xs text-muted-foreground">{tr(`Premium: حتى 5 قوائم · VIP: حتى 20 قائمة`, `Premium : 5 listes · VIP : 20 listes`, `Premium: up to 5 lists · VIP: up to 20 lists`)}</p></div>
+              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black text-primary">{basket.lists.length}/{listLimit}</span>
+            </div>
+            <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+              {basket.lists.map((list) => (
+                <button key={list.id} type="button" onClick={() => setActiveList(list.id)} className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${list.id === activeList?.id ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:border-primary/40"}`}>
+                  <ClipboardList className="h-3.5 w-3.5" />{list.name}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <form onSubmit={createList} className="flex min-w-0 flex-1 gap-2">
+                <input value={newListName} onChange={(event) => setNewListName(event.target.value)} maxLength={50} placeholder={tr("اسم قائمة جديدة…", "Nom de la nouvelle liste…", "Name a new list…")} className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" />
+                <button type="submit" disabled={!newListName.trim() || !canCreateList} className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground disabled:opacity-40"><ListPlus className="h-4 w-4" />{tr("إنشاء", "Créer", "Create")}</button>
+              </form>
+              {basket.lists.length > 1 && <button type="button" onClick={() => removeList(activeList.id)} className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-destructive/20 px-3 text-xs font-bold text-destructive hover:bg-destructive/5"><Trash2 className="h-3.5 w-3.5" />{tr("حذف القائمة الحالية", "Supprimer la liste", "Delete current list")}</button>}
+            </div>
+            {!canCreateList && <p className="mt-2 text-[11px] text-muted-foreground">{tr("وصلت إلى حد القوائم في خطتك الحالية.", "Vous avez atteint la limite de listes de votre formule.", "You've reached the list limit for your current plan.")}</p>}
+          </section>
+        )}
 
         <section className="mb-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Plus className="h-5 w-5" /></span>
-            <div>
-              <h2 className="font-black">{tr("أضف منتجاً إلى قائمتك", "Ajouter un produit", "Add an item")}</h2>
-              <p className="text-xs text-muted-foreground">{tr("اكتب الاسم، ويمكنك إضافة العلامة التجارية.", "Saisissez le nom et, si besoin, la marque.", "Enter a product name and optionally its brand.")}</p>
-            </div>
+            <div><h2 className="font-black">{tr("أضف منتجاً إلى قائمتك", "Ajouter un produit", "Add an item")}</h2><p className="text-xs text-muted-foreground">{tr("سجّل ما تريد فحصه أو تذكّر شراءه.", "Ajoutez un produit à examiner ou à acheter.", "Add a product you want to review or remember to buy.")}</p></div>
           </div>
+          {!canAddItem && (
+            <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-xs leading-5">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span className="flex-1">{tr("وصلت إلى الحد المجاني وهو 10 منتجات في القائمة. افتح Premium لرفع الحد إلى 100 منتج.", "Limite gratuite atteinte : 10 produits. Passez à Premium pour 100 produits.", "Free limit reached: 10 items. Upgrade to Premium for up to 100 items.")}</span>
+              <Link to="/الاشتراك" className="shrink-0 font-black text-primary">{tr("ترقية", "Offre", "Upgrade")}</Link>
+            </div>
+          )}
           <form onSubmit={addItem} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-bold">{tr("اسم المنتج", "Nom du produit", "Product name")} *</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required placeholder={tr("مثلاً: شوكولاتة...", "Ex. : chocolat...", "e.g. Chocolate...")} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15" />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-bold">{tr("العلامة التجارية", "Marque", "Brand")} <span className="font-normal text-muted-foreground">({tr("اختياري", "facultatif", "optional")})</span></span>
-                <input value={brand} onChange={(event) => setBrand(event.target.value)} maxLength={80} placeholder={tr("اسم الشركة أو العلامة", "Nom de la marque", "Brand or company")} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15" />
-              </label>
+              <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("اسم المنتج", "Nom du produit", "Product name")} *</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required placeholder={tr("مثلاً: شوكولاتة...", "Ex. : chocolat...", "e.g. Chocolate...")} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
+              <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("العلامة التجارية", "Marque", "Brand")} <span className="font-normal text-muted-foreground">({tr("اختياري", "facultatif", "optional")})</span></span><input value={brand} onChange={(event) => setBrand(event.target.value)} maxLength={80} placeholder={tr("اسم الشركة أو العلامة", "Nom de la marque", "Brand or company")} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/15" /></label>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <label className="min-w-0 flex-1">
-                <span className="mb-1.5 block text-xs font-bold">{tr("نوع المنتج", "Catégorie", "Category")}</span>
-                <select value={category} onChange={(event) => setCategory(event.target.value as BasketCategory)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15">
-                  <option value="food">{tr("منتج غذائي", "Produit alimentaire", "Food product")}</option>
-                  <option value="cosmetic">{tr("منتج تجميلي", "Produit cosmétique", "Cosmetic product")}</option>
-                  <option value="other">{tr("منتج آخر", "Autre produit", "Other product")}</option>
-                </select>
-              </label>
-              <button type="submit" disabled={!name.trim()} className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
-                <Plus className="h-4 w-4" />{tr("إضافة للقائمة", "Ajouter à la liste", "Add to list")}
-              </button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("نوع المنتج", "Catégorie", "Category")}</span><select value={category} onChange={(event) => setCategory(event.target.value as BasketCategory)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary"><option value="food">{tr("منتج غذائي", "Produit alimentaire", "Food product")}</option><option value="cosmetic">{tr("منتج تجميلي", "Produit cosmétique", "Cosmetic product")}</option><option value="other">{tr("منتج آخر", "Autre produit", "Other product")}</option></select></label>
+              {isPremium ? (
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("الكمية", "Quantité", "Quantity")}</span><input type="number" min="1" max="99" step="1" value={quantity} onChange={(event) => setQuantity(event.target.value)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" /></label>
+                  <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("سعر الوحدة (دج)", "Prix unitaire (DZD)", "Unit price (DZD)")}</span><input type="number" min="0" max="1000000000" step="1" value={price} onChange={(event) => setPrice(event.target.value)} placeholder="0" className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary" /></label>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-xl border border-dashed border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground"><Lock className="h-4 w-4 shrink-0 text-amber-600" />{tr("الكمية والأسعار والملاحظات من مزايا Premium.", "Quantité, prix et notes sont réservés à Premium.", "Quantity, pricing, and notes are Premium features.")}</div>
+              )}
             </div>
+            {isPremium && <label className="block"><span className="mb-1.5 block text-xs font-bold">{tr("ملاحظات خاصة بالمنتج", "Notes sur le produit", "Item notes")}</span><textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={240} rows={2} placeholder={tr("مثلاً: تحقق من مصدر الجيلاتين أو حجم العبوة…", "Ex. : vérifier la source de la gélatine…", "e.g. Check gelatin source or package size…")} className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary" /></label>}
+            <button type="submit" disabled={!name.trim() || !canAddItem || (isPremium && (!Number.isInteger(Number(quantity)) || Number(quantity) < 1 || Number(quantity) > 99))} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"><Plus className="h-4 w-4" />{tr("إضافة للقائمة", "Ajouter à la liste", "Add to list")}</button>
           </form>
         </section>
 
         <section>
           <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-lg font-black">{tr("قائمة مشترياتك", "Votre liste d’achats", "Your shopping list")}</h2>
-              <p className="text-xs text-muted-foreground">{tr("رتّب المنتجات وتابع حالة مراجعتها.", "Organisez vos produits et suivez leur examen.", "Organize products and track their review status.")}</p>
+            <div><h2 className="text-lg font-black">{activeList?.name ?? tr("قائمة مشترياتك", "Votre liste d’achats", "Your shopping list")}</h2><p className="text-xs text-muted-foreground">{tr("رتّب المنتجات وتابع حالة مراجعتها.", "Organisez vos produits et suivez leur examen.", "Organize products and track their review status.")}</p></div>
+            <div className="flex flex-wrap gap-2">
+              {isPremium && <><button type="button" onClick={() => void shareList()} className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-bold hover:border-primary/40"><Share2 className="h-3.5 w-3.5" />{tr("مشاركة", "Partager", "Share")}</button><button type="button" onClick={exportCsv} className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-bold hover:border-primary/40"><Download className="h-3.5 w-3.5" />CSV</button></>}
+              {items.length > 0 && <button type="button" onClick={clearItems} className="inline-flex items-center gap-1 self-start rounded-xl px-2 py-2 text-xs font-bold text-destructive hover:bg-destructive/5"><Trash2 className="h-3.5 w-3.5" />{tr("مسح المنتجات", "Vider", "Clear items")}</button>}
             </div>
-            {items.length > 0 && <button type="button" onClick={clearItems} className="inline-flex items-center gap-1 self-start text-xs font-bold text-destructive hover:underline"><Trash2 className="h-3.5 w-3.5" />{tr("مسح القائمة", "Vider la liste", "Clear list")}</button>}
+          </div>
+          <div className="mb-3 flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 flex-1"><div className="mb-1 flex items-center justify-between gap-2"><span className="text-xs font-bold">{tr("تقدم مراجعة القائمة", "Progression de la liste", "Review progress")}</span><span className="text-xs font-black text-primary">{progress}%</span></div><div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-500" style={{ width: `${progress}%` }} /></div></div>
+            <div className="flex gap-2 text-[11px] font-semibold"><span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-300">{pendingCount} {tr("متبقي", "à voir", "to review")}</span><span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">{reviewedCount} {tr("مكتمل", "faits", "done")}</span></div>
           </div>
 
-          <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
-            {filters.map((item) => (
-              <button key={item.id} type="button" onClick={() => setFilter(item.id)} className={`shrink-0 rounded-full border px-3 py-2 text-xs font-bold transition ${filter === item.id ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/40"}`}>
-                {item.label} <span className="ms-1 opacity-75">{item.count}</span>
-              </button>
-            ))}
+          <div className="mb-3 flex flex-wrap gap-2">
+            {filters.map((item) => <button key={item.id} type="button" onClick={() => setFilter(item.id)} className={`rounded-full border px-3 py-2 text-xs font-bold transition ${filter === item.id ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/40"}`}>{item.label} <span className="ms-1 opacity-75">{item.count}</span></button>)}
           </div>
-
-          {items.length > 0 && (
-            <label className="relative mb-3 block">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={tr("ابحث في قائمتك...", "Rechercher dans la liste...", "Search your list...")} className="h-11 w-full rounded-xl border border-input bg-card ps-10 pe-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
-              {query && <button type="button" onClick={() => setQuery("")} aria-label={tr("مسح البحث", "Effacer la recherche", "Clear search")} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground"><X className="h-4 w-4" /></button>}
-            </label>
-          )}
+          {items.length > 0 && <label className="relative mb-3 block"><Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={tr("ابحث في قائمتك...", "Rechercher dans la liste...", "Search your list...")} className="h-11 w-full rounded-xl border border-input bg-card ps-10 pe-3 text-sm outline-none focus:border-primary" />{query && <button type="button" onClick={() => setQuery("")} aria-label={tr("مسح البحث", "Effacer la recherche", "Clear search")} className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground"><X className="h-4 w-4" /></button>}</label>}
 
           {visibleItems.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-primary/25 bg-gradient-to-br from-card to-primary/5 px-5 py-9 text-center">
@@ -272,20 +499,21 @@ export default function SmartBasket() {
               {visibleItems.map((item) => {
                 const Icon = categoryIcon(item.category);
                 const done = item.status === "reviewed";
+                const lineTotal = (item.priceDzd ?? 0) * (item.quantity ?? 1);
                 return (
-                  <article key={item.id} className={`flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-sm transition hover:border-primary/30 sm:p-4 ${done ? "opacity-80" : ""}`}>
-                    <button type="button" onClick={() => toggleReviewed(item.id)} aria-label={done ? tr("إعادته إلى قائمة الانتظار", "Remettre à vérifier", "Mark as pending") : tr("وضع علامة تمت المراجعة", "Marquer comme examiné", "Mark as reviewed")} className={`shrink-0 rounded-full transition ${done ? "text-emerald-600" : "text-muted-foreground hover:text-primary"}`}>
-                      {done ? <CheckCircle2 className="h-6 w-6" /> : <Circle className="h-6 w-6" />}
-                    </button>
+                  <article key={item.id} className={`flex items-start gap-3 rounded-2xl border bg-card p-3 shadow-sm transition hover:border-primary/30 sm:p-4 ${done ? "opacity-80" : ""}`}>
+                    <button type="button" onClick={() => toggleReviewed(item.id)} aria-label={done ? tr("إعادته إلى قائمة الانتظار", "Remettre à vérifier", "Mark as pending") : tr("وضع علامة تمت المراجعة", "Marquer comme examiné", "Mark as reviewed")} className={`mt-1 shrink-0 rounded-full transition ${done ? "text-emerald-600" : "text-muted-foreground hover:text-primary"}`}>{done ? <CheckCircle2 className="h-6 w-6" /> : <Circle className="h-6 w-6" />}</button>
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground"><Icon className="h-5 w-5" /></span>
                     <div className="min-w-0 flex-1">
-                      <h3 className={`truncate text-sm font-bold ${done ? "text-muted-foreground line-through" : ""}`}>{item.name}</h3>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{item.brand ? `${item.brand} · ` : ""}{categoryName(item.category)}</p>
+                      <h3 className={`break-words text-sm font-bold ${done ? "text-muted-foreground line-through" : ""}`}>{item.name}</h3>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">{item.brand ? `${item.brand} · ` : ""}{categoryName(item.category)}{isPremium ? ` · ${tr("الكمية", "Qté", "Qty")} ${item.quantity ?? 1}` : ""}</p>
+                      {isPremium && item.note && <p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{item.note}</p>}
+                      {isPremium && item.priceDzd != null && <p className="mt-1 text-xs font-bold text-primary">{formatDzd(lineTotal, locale)}{(item.quantity ?? 1) > 1 ? ` · ${formatDzd(item.priceDzd, locale)} ${tr("للوحدة", "par unité", "each")}` : ""}</p>}
                     </div>
-                    <span className={`hidden shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold sm:inline-flex ${done ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>
-                      {done ? tr("تمت المراجعة", "Examiné", "Reviewed") : tr("بانتظار الفحص", "À analyser", "To review")}
-                    </span>
-                    <button type="button" onClick={() => removeItem(item.id)} aria-label={tr("حذف المنتج", "Supprimer le produit", "Delete item")} className="shrink-0 rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <span className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:inline-flex ${done ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>{done ? tr("تمت المراجعة", "Examiné", "Reviewed") : tr("بانتظار الفحص", "À analyser", "To review")}</span>
+                      <button type="button" onClick={() => removeItem(item.id)} aria-label={tr("حذف المنتج", "Supprimer le produit", "Delete item")} className="rounded-lg p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                    </div>
                   </article>
                 );
               })}
@@ -295,11 +523,10 @@ export default function SmartBasket() {
 
         <aside className="mt-5 flex gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 text-xs leading-6 text-muted-foreground">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-          <p>{tr("مهم: علامة «تمت المراجعة» تعني أنك راجعت المنتج فقط، ولا تعني أنه حاصل على شهادة حلال أو أن التطبيق ضمن سلامته. اعتمد على نتيجة الفحص ومصادرها، وتحقق من الشهادات الرسمية عند الحاجة.", "Important : « Examiné » signifie seulement que vous avez consulté le produit. Cela ne constitue pas une certification halal. Vérifiez les preuves et les certificats officiels lorsque nécessaire.", "Important: “Reviewed” only means you have reviewed the product. It does not mean the product is halal-certified or guaranteed safe. Check the scan evidence and official certificates when needed.")}</p>
+          <p>{tr("تنبيه: القائمة أداة لتنظيم المشتريات فقط. علامة «تمت المراجعة» لا تعني أن المنتج حاصل على شهادة حلال. راجع نتيجة الفحص ومصادرها وتحقق من الشهادات الرسمية عند الحاجة.", "Attention : cette liste organise vos achats. « Examiné » ne signifie pas certifié halal. Consultez les preuves et certificats officiels si nécessaire.", "Note: this list only organizes your shopping. “Reviewed” does not mean a product is halal-certified. Check scan evidence and official certificates when needed.")}</p>
         </aside>
-        <p className="mt-4 text-center text-[11px] text-muted-foreground">{tr("تُحفظ قائمتك محلياً على هذا الجهاز فقط، ولا تُرسل إلى الخادم.", "Votre liste est enregistrée localement sur cet appareil et n’est pas envoyée au serveur.", "Your list is stored locally on this device and is not sent to the server.")}</p>
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">{tr("تُحفظ بيانات السلة محلياً على هذا الجهاز فقط. لا تتوفر المزامنة السحابية في هذه النسخة.", "Les données du panier restent sur cet appareil. La synchronisation cloud n’est pas disponible dans cette version.", "Basket data is stored only on this device. Cloud sync is not available in this version.")}</p>
       </main>
     </div>
   );
 }
-
