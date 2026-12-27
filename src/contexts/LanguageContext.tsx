@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { Language, translations, isRTL } from "@/i18n/translations";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,55 +8,81 @@ interface LanguageContextType {
   t: (key: string) => string;
 }
 
+const SUPPORTED_LANGUAGES: readonly Language[] = ["ar", "fr", "en"];
+const isSupportedLanguage = (value: unknown): value is Language =>
+  typeof value === "string" && SUPPORTED_LANGUAGES.includes(value as Language);
+
+function readSavedLanguage(): Language {
+  try {
+    const saved = localStorage.getItem("halalcheck-lang");
+    return isSupportedLanguage(saved) ? saved : "ar";
+  } catch {
+    return "ar";
+  }
+}
+
 const LanguageContext = createContext<LanguageContextType>({
   lang: "ar",
-  setLang: () => {},
+  setLang: () => undefined,
   t: (key: string) => key,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Language>(() => {
-    return (localStorage.getItem("halalcheck-lang") as Language) || "ar";
-  });
+  const [lang, setLang] = useState<Language>(readSavedLanguage);
 
   useEffect(() => {
-    localStorage.setItem("halalcheck-lang", lang);
     document.documentElement.dir = isRTL(lang) ? "rtl" : "ltr";
     document.documentElement.lang = lang;
 
-    // Persist language to the user's profile so it follows them across devices.
-    (async () => {
+    try {
+      localStorage.setItem("halalcheck-lang", lang);
+    } catch {
+      // The interface remains usable when storage is disabled or full.
+    }
+
+    let cancelled = false;
+    const persistPreference = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (cancelled || error || !user) return;
         await supabase.from("profiles").update({ preferred_language: lang }).eq("user_id", user.id);
-      } catch {}
-    })();
+      } catch {
+        // Local preference remains authoritative on this device.
+      }
+    };
+    void persistPreference();
+
+    return () => {
+      cancelled = true;
+    };
   }, [lang]);
 
-  // On sign-in, load the language saved on the profile (if any) so devices stay in sync.
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const loadSavedPreference = async (userId: string) => {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("preferred_language")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error) return;
+        if (isSupportedLanguage(data?.preferred_language)) setLang(data.preferred_language);
+      } catch {
+        // Do not block sign-in when profile preferences cannot be loaded.
+      }
+    };
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" || !session?.user) return;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("preferred_language")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      const saved = profile?.preferred_language as Language | undefined;
-      if (saved && saved !== lang) setLang(saved);
+      // Run Supabase queries after the auth callback to avoid client lock/deadlock issues.
+      window.setTimeout(() => void loadSavedPreference(session.user.id), 0);
     });
-    return () => sub.subscription.unsubscribe();
-     
+
+    return () => subscription.subscription.unsubscribe();
   }, []);
 
   const t = (key: string) => translations[lang]?.[key] || key;
-
-  return (
-    <LanguageContext.Provider value={{ lang, setLang, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={{ lang, setLang, t }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
