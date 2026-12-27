@@ -45,6 +45,7 @@ import LivingBackground from "./components/LivingBackground";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import NetworkStatus from "./components/NetworkStatus";
 import ProductCompare from "./pages/ProductCompare";
+import SmartBasket from "./pages/SmartBasket";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -126,6 +127,7 @@ const App = () => (
                 <Route path="/المفضلة" element={<ScanHistory />} />
                 <Route path="/المجتمع" element={<Community />} />
                 <Route path="/المرافق-الذكي" element={<MohammedAI />} />
+                <Route path="/سلة-الحلال" element={<SmartBasket />} />
                 <Route path="/محمد-ai" element={<MohammedAI />} />
                 <Route path="/مساعد-ذكي" element={<MohammedAI />} />
                 <Route path="/chat" element={<MohammedAI />} />
