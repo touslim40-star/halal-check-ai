@@ -31,6 +31,7 @@ const paidFeatures: ReadonlyArray<Localized> = [
   { ar: "وضع دون إنترنت بمرجع محلي محدود للمكونات", fr: "Mode hors ligne avec une référence locale limitée", en: "Offline mode with a limited local ingredient reference" },
   { ar: "سلة حلال Premium: حتى 5 قوائم و100 منتج في كل قائمة", fr: "Panier halal Premium : jusqu’à 5 listes et 100 produits par liste", en: "Premium Halal Basket: up to 5 lists and 100 items per list" },
   { ar: "تتبّع الكميات والأسعار والميزانية التقديرية لكل قائمة", fr: "Suivi des quantités, des prix et du budget estimé", en: "Track quantities, prices, and estimated budget for each list" },
+  { ar: "وضع رحلة التسوق مع ترتيب المنتجات حسب أقسام المتجر وتتبع ما تم جمعه", fr: "Mode course : classement par rayon et suivi des articles récupérés", en: "Shopping trip mode: organize by aisle and track collected items" },
   { ar: "ملاحظات خاصة وتصدير CSV ومشاركة قائمة المشتريات", fr: "Notes privées, export CSV et partage des listes", en: "Private notes, CSV export, and shopping-list sharing" },
   { ar: "كل الميزات المدفوعة مفعّلة بعد تأكيد الدفع", fr: "Toutes les fonctions payantes après confirmation du paiement", en: "All paid features after payment confirmation" },
 ];
@@ -96,6 +97,7 @@ const plans: ReadonlyArray<Plan> = [
     features: [
       ...paidFeatures,
       { ar: "سلة VIP: حتى 20 قائمة مشتريات مستقلة", fr: "Panier VIP : jusqu’à 20 listes d’achats", en: "VIP Basket: up to 20 separate shopping lists" },
+      { ar: "مقارنة أسعار نفس المنتج بين متاجر تسجل أسعارها يدوياً، مع إبراز الأرخص", fr: "Comparaison des prix saisis manuellement entre magasins, avec le moins cher mis en évidence", en: "Compare manually entered store prices for each product and highlight the lowest" },
       { ar: "شارة VIP وتقارير متقدمة", fr: "Badge VIP et rapports avancés", en: "VIP badge and advanced reports" },
       { ar: "أولوية الدعم والميزات التجريبية", fr: "Assistance prioritaire et nouveautés en avant-première", en: "Priority support and early features" },
     ],
