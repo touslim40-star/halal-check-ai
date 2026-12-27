@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { getVerifiedEntitlement } from "../_shared/entitlement.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -92,8 +93,10 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
       { auth: { persistSession: false } }
     );
+    const entitlement = await getVerifiedEntitlement(admin, userData.user);
     const { data: quota, error: quotaError } = await admin.rpc("consume_scan_quota", {
       p_user_id: userData.user.id,
+      p_verified_tier: entitlement.tier,
     });
     if (quotaError) {
       console.error("[analyze-product] quota check failed:", quotaError.message);
@@ -170,17 +173,7 @@ serve(async (req) => {
     content = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
     const analysis = JSON.parse(content);
 
-    // Award referral bonus to referrer if this is the user's first real scan
-    try {
-      const userClient = createClient(
-        Deno.env.get("SUPABASE_URL") ?? "",
-        Deno.env.get("SUPABASE_ANON_KEY") ?? "",
-        { global: { headers: { Authorization: authHeader } } }
-      );
-      await userClient.rpc("award_referral_if_eligible");
-    } catch (e) {
-      console.error("[analyze-product] referral award error:", (e as Error).message);
-    }
+    // Referral payouts remain paused until anti-abuse verification is implemented.
 
     return new Response(JSON.stringify(analysis), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
