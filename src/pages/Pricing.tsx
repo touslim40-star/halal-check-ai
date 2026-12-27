@@ -2,7 +2,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Crown, Zap, Loader2, Sparkles } from "lucide-react";
+import { Check, Crown, Zap, Loader2, Sparkles, CreditCard, Camera, MessageCircle, Mic, Languages, ShieldCheck } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
@@ -307,6 +307,54 @@ const Pricing = () => {
             );
           })}
         </div>
+
+
+        <section className="mt-12 space-y-5">
+          <div className="text-center">
+            <Badge variant="outline" className="mb-2">{msg("ما وراء الفحص العادي", "Au-delà du scan classique", "Beyond a basic scan")}</Badge>
+            <h2 className="text-2xl font-black">{msg("مختبر الذكاء الغذائي", "Laboratoire d’intelligence produit", "Product intelligence lab")}</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{msg("أدوات لفهم الملصقات والأدلة، لا مجرد لون أخضر أو أحمر.", "Des outils pour comprendre les étiquettes et les preuves.", "Tools to understand labels and evidence—not just a green or red label.")}</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Camera, title: msg("فحص متعدد الصور", "Analyse multi-photos", "Multi-photo analysis"), desc: msg("حتى 3 صور للواجهة وقائمة المكونات.", "Jusqu’à 3 photos de l’emballage et des ingrédients.", "Up to 3 package and ingredient photos.") },
+              { icon: MessageCircle, title: msg("اسأل محمد AI", "Demandez à Mohammed AI", "Ask Mohammed AI"), desc: msg("ناقش النتيجة وأرفق صورة في المحادثة.", "Discutez du résultat et joignez une photo.", "Discuss results and attach a product photo.") },
+              { icon: Mic, title: msg("محادثة صوتية", "Conversation vocale", "Voice conversation"), desc: msg("إدخال صوتي والاستماع للردود حيثما يتوفر.", "Saisie vocale et écoute des réponses.", "Voice input and spoken replies where supported.") },
+              { icon: Languages, title: msg("ثلاث لغات", "Trois langues", "Three languages"), desc: msg("العربية والفرنسية والإنجليزية.", "Arabe, français et anglais.", "Arabic, French and English.") },
+            ].map((item, i) => {
+              const Icon = item.icon;
+              return <Card key={i} className="border-primary/15 bg-card/70 transition hover:-translate-y-1 hover:border-primary/40">
+                <CardContent className="p-5">
+                  <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+                  <h3 className="font-bold">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-6 text-muted-foreground">{item.desc}</p>
+                </CardContent>
+              </Card>;
+            })}
+          </div>
+        </section>
+
+        <section className="mt-10 rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-emerald-500/5 p-5 sm:p-7">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-primary"><CreditCard className="h-5 w-5" /><span className="text-xs font-bold uppercase tracking-wide">Algeria payment options</span></div>
+              <h2 className="text-xl font-black">{msg("طرق دفع محلية قيد التحضير", "Moyens de paiement locaux en préparation", "Local payment methods in preparation")}</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{msg("معاينة لخيارات CIB وChargily. الأزرار تجريبية فقط ولا تفتح بوابة دفع ولا تخصم أي مبلغ.", "Aperçu des options CIB et Chargily. Aucun paiement ni débit n’est effectué.", "A preview of CIB and Chargily. These placeholders do not open checkout or charge money.")}</p>
+            </div>
+            <Badge variant="secondary" className="w-fit shrink-0">{msg("تجريبي — غير مفعّل", "Démo — non activé", "Demo — not active")}</Badge>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/70 p-4">
+              <div className="flex items-center gap-3"><span className="flex h-10 w-14 items-center justify-center rounded-lg bg-blue-600 text-sm font-black text-white">CIB</span><div><p className="font-bold">CIB</p><p className="text-xs text-muted-foreground">{msg("بطاقة بنكية جزائرية", "Carte bancaire algérienne", "Algerian bank card")}</p></div></div>
+              <Button type="button" variant="outline" disabled>{msg("قريباً", "Bientôt", "Coming soon")}</Button>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/70 p-4">
+              <div className="flex items-center gap-3"><span className="flex h-10 w-14 items-center justify-center rounded-lg bg-emerald-600 text-xs font-black text-white">CH</span><div><p className="font-bold">Chargily Pay</p><p className="text-xs text-muted-foreground">{msg("حل دفع محلي", "Solution de paiement locale", "Local payment solution")}</p></div></div>
+              <Button type="button" variant="outline" disabled>{msg("قريباً", "Bientôt", "Coming soon")}</Button>
+            </div>
+          </div>
+          <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{msg("لن يُفعّل الدفع الحقيقي إلا بعد الإعداد الرسمي والتحقق من حساب التاجر واختبار المعاملات بأمان.", "Le paiement réel nécessitera la configuration officielle, la vérification du compte marchand et des tests sécurisés.", "Live payments require official merchant setup, account verification and secure transaction testing.")}</p>
+        </section>
 
         <div className="mt-8 flex flex-col items-center gap-3">
           <Button variant="ghost" size="sm" className="gap-2" onClick={handleRestore} disabled={loading === "restore"}>
