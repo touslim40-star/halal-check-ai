@@ -1,5 +1,6 @@
 export const MAX_IMAGE_BASE64_CHARS = 3 * 1024 * 1024;
 export const MAX_INGREDIENT_TEXT_LENGTH = 12_000;
+const SUPPORTED_RESPONSE_LANGUAGES = new Set(["ar", "en", "fr", "es", "de", "pt", "it", "nl", "tr", "ur", "fa", "id", "ms", "bn", "hi", "ru", "zh", "ja", "ko", "sw", "ha", "yo", "am", "th", "vi", "pl", "uk", "sv", "el", "he"]);
 export const MAX_MULTI_IMAGE_COUNT = 3;
 export const MAX_MULTI_IMAGE_TOTAL_CHARS = 2_650_000;
 const MAX_MULTI_IMAGE_CHARS = 1_050_000;
@@ -12,6 +13,7 @@ export interface ValidatedScanInput {
   ingredients_text?: string;
   product_name_hint: string;
   recheck: boolean;
+  response_language: string;
 }
 
 export type ScanInputValidation =
@@ -111,6 +113,8 @@ export function validateScanInput(body: unknown): ScanInputValidation {
   }
 
   const product_name_hint = typeof body.product_name === "string" ? body.product_name.trim().slice(0, 200) : "";
+  const requestedLanguage = typeof body.response_language === "string" ? body.response_language.trim().toLowerCase() : "ar";
+  const response_language = SUPPORTED_RESPONSE_LANGUAGES.has(requestedLanguage) ? requestedLanguage : "ar";
   return {
     ok: true,
     value: {
@@ -120,6 +124,7 @@ export function validateScanInput(body: unknown): ScanInputValidation {
       ingredients_text,
       product_name_hint,
       recheck: body.recheck === true,
+      response_language,
     },
   };
 }
