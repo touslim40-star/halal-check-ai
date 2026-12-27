@@ -82,6 +82,7 @@ const COPY = {
 
 const MAX_PHOTOS = 3;
 const MAX_TOTAL_IMAGE_CHARS = 2_550_000;
+const MAX_SINGLE_IMAGE_CHARS = 1_000_000;
 
 export default function AdvancedProductScan({ onAnalyze, onClose }: AdvancedProductScanProps) {
   const { lang } = useLanguage();
@@ -114,8 +115,8 @@ export default function AdvancedProductScan({ onAnalyze, onClose }: AdvancedProd
           continue;
         }
 
-        const prepared = await prepareImage(file, { maxEdge: 1100, quality: 0.68 });
-        if (totalChars + prepared.dataUrl.length > MAX_TOTAL_IMAGE_CHARS) {
+        const prepared = await prepareImage(file, { maxEdge: 1300, quality: 0.76 });
+        if (prepared.dataUrl.length > MAX_SINGLE_IMAGE_CHARS || totalChars + prepared.dataUrl.length > MAX_TOTAL_IMAGE_CHARS) {
           setError(c.large);
           break;
         }
