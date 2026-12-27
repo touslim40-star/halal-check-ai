@@ -43,6 +43,7 @@ import Account from "./pages/Account";
 import OnboardingGate from "./components/OnboardingGate";
 import LivingBackground from "./components/LivingBackground";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+import NetworkStatus from "./components/NetworkStatus";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -68,6 +69,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <AppErrorBoundary>
+              <NetworkStatus />
               <LivingBackground />
               <OnboardingGate />
               <Routes>
