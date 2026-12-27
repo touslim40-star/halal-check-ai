@@ -1,14 +1,15 @@
-import { Shield, Moon, Sun, Globe } from "lucide-react";
+import { Shield, Moon, Sun, Globe, Languages } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language, languageNames } from "@/i18n/translations";
+import { ANALYSIS_LANGUAGES } from "@/lib/analysisLanguages";
 import { useState, useRef, useEffect } from "react";
 import NotificationBell from "@/components/NotificationBell";
 import AccountMenu from "@/components/AccountMenu";
 
 const AppHeader = () => {
   const { theme, toggleTheme } = useTheme();
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang, t, analysisLanguage, setAnalysisLanguage } = useLanguage();
   const [showLangMenu, setShowLangMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -56,6 +57,9 @@ const AppHeader = () => {
             </button>
             {showLangMenu && (
               <div className="absolute top-full end-0 mt-1 bg-card border rounded-xl shadow-lg overflow-hidden min-w-[120px] z-50">
+                <div className="border-b px-3 py-2 text-[11px] font-bold text-muted-foreground">
+                  {lang === "ar" ? "لغة الواجهة" : lang === "fr" ? "Langue de l’interface" : "Interface language"}
+                </div>
                 {languages.map((l) => (
                   <button
                     key={l}
@@ -65,6 +69,22 @@ const AppHeader = () => {
                     {languageNames[l]}
                   </button>
                 ))}
+                <div className="border-y px-3 py-2 text-[11px] font-bold text-muted-foreground">
+                  {lang === "ar" ? "لغة نتائج الذكاء الاصطناعي" : lang === "fr" ? "Langue des résultats IA" : "AI result language"}
+                </div>
+                <div className="max-h-64 overflow-y-auto">
+                  {ANALYSIS_LANGUAGES.map((item) => (
+                    <button
+                      key={item.code}
+                      onClick={() => { setAnalysisLanguage(item.code); setShowLangMenu(false); }}
+                      className={`w-full px-3 py-2 text-sm text-start hover:bg-secondary transition-colors ${analysisLanguage === item.code ? "text-primary font-semibold bg-primary/5" : "text-foreground"}`}
+                    >
+                      <span>{item.native}</span>
+                      <span className="ms-2 text-[10px] text-muted-foreground">{item.name}</span>
+                      {analysisLanguage === item.code && <span className="float-end text-primary">✓</span>}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
