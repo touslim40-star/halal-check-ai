@@ -86,6 +86,28 @@ serve(async (req) => {
     }
     const safeProductName = typeof product_name === "string" ? product_name.slice(0, 200) : "";
 
+    // Enforce scan limits on the server before spending AI credits.
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } }
+    );
+    const { data: quota, error: quotaError } = await admin.rpc("consume_scan_quota", {
+      p_user_id: userData.user.id,
+    });
+    if (quotaError) {
+      console.error("[analyze-product] quota check failed:", quotaError.message);
+      return new Response(JSON.stringify({ error: "تعذر التحقق من حد الفحص، حاول لاحقاً" }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (!quota?.allowed) {
+      return new Response(JSON.stringify({
+        error: "وصلت إلى الحد اليومي للفحوصات",
+        code: "DAILY_SCAN_LIMIT",
+        limit: quota.limit,
+      }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       console.error("LOVABLE_API_KEY not configured");
