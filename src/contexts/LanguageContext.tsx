@@ -11,9 +11,7 @@ interface LanguageContextType {
   setAnalysisLanguage: (lang: AnalysisLanguage) => void;
 }
 
-const SUPPORTED_LANGUAGES: readonly Language[] = ["ar", "fr", "en"];
-const isSupportedLanguage = (value: unknown): value is Language =>
-  typeof value === "string" && SUPPORTED_LANGUAGES.includes(value as Language);
+const isSupportedLanguage = (value: unknown): value is Language => isAnalysisLanguage(value);
 
 function readSavedLanguage(): Language {
   try {
