@@ -4,7 +4,7 @@ import { saveTrustedScan } from "./trustedScan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { getVerifiedEntitlement } from "../_shared/entitlement.ts";
 import { MAX_INGREDIENT_TEXT_LENGTH, validateScanInput } from "./scanInput.ts";
-import { decideScanEvidence } from "./scanEvidence.ts";
+import { areIngredientsSupportedBySource, decideScanEvidence } from "./scanEvidence.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -337,6 +337,18 @@ serve(async (req) => {
 
     if (fingerprints.length >= 2 && !sourceListsAgree) {
       conflicts.push("قوائم المكونات تختلف بين المصادر");
+    }
+
+    // Do not accept model-classified ingredients that cannot be found in the
+    // source ingredient text for a barcode lookup.
+    if (sourceIngredientRows.length > 0) {
+      const sourceSupportsModelIngredients = areIngredientsSupportedBySource(
+        [...safeIngredients, ...harmfulIngredients, ...suspiciousIngredients],
+        sourceIngredientRows.map((source) => source.ingredients_text || ""),
+      );
+      if (!sourceSupportsModelIngredients) {
+        conflicts.push("بعض المكونات التي صنّفها الذكاء الاصطناعي لا تظهر في نص المكونات المسجل بالمصادر");
+      }
     }
     if (barcode && found.length === 0) missing.push("الباركود غير موجود في قواعد البيانات المتاحة");
     if (!ingredientsFound) missing.push("لم يتم استخراج أي مكوّن");
