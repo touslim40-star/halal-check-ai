@@ -273,7 +273,7 @@ const MohammedAI = () => {
             <div className="flex items-center gap-3 rounded-xl border bg-card p-2">
               <img src={attachment} alt="Preview of product photo" className="h-14 w-14 rounded-lg object-cover" />
               <span className="flex-1 text-xs font-semibold text-muted-foreground">
-                {lang === "ar" ? "الصورة جاهزة للإرسال إلى محمد AI" : lang === "fr" ? "Photo prête à envoyer à Smart Companion" : "Photo ready to send to Mohammed AI"}
+                {lang === "ar" ? "الصورة جاهزة للإرسال إلى المرافق الذكي" : lang === "fr" ? "Photo prête à envoyer au compagnon intelligent" : "Photo ready to send to your Smart Companion"}
               </span>
               <Button type="button" variant="ghost" size="icon" onClick={() => setAttachment(null)} aria-label="Remove photo">
                 <X className="h-4 w-4" />
