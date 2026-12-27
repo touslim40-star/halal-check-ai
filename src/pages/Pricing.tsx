@@ -82,7 +82,7 @@ const plans: ReadonlyArray<Plan> = [
     ],
   },
   {
-    id: "vip_annual_999",
+    id: "vip_annual_2999",
     tier: "vip",
     icon: Sparkles,
     iconColor: "text-purple-500",
@@ -222,7 +222,15 @@ const Pricing = () => {
   };
 
   return (
-    <div className="pricing-page relative isolate min-h-screen overflow-hidden bg-background">\n      <div aria-hidden="true" className="pricing-3d-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden">\n        <div className="pricing-3d-grid" />\n        <div className="pricing-3d-orb pricing-3d-orb-a" />\n        <div className="pricing-3d-orb pricing-3d-orb-b" />\n        <div className="pricing-3d-ring pricing-3d-ring-a" />\n        <div className="pricing-3d-ring pricing-3d-ring-b" />\n        <div className="pricing-3d-particles" />\n      </div>
+    <div className="pricing-page relative isolate min-h-screen overflow-hidden bg-background">
+      <div aria-hidden="true" className="pricing-3d-scene pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div className="pricing-3d-grid" />
+        <div className="pricing-3d-orb pricing-3d-orb-a" />
+        <div className="pricing-3d-orb pricing-3d-orb-b" />
+        <div className="pricing-3d-ring pricing-3d-ring-a" />
+        <div className="pricing-3d-ring pricing-3d-ring-b" />
+        <div className="pricing-3d-particles" />
+      </div>
       <Helmet>
         <title>{lang === "ar" ? "الاشتراكات المميزة - HalalCheck AI" : "Premium Plans - HalalCheck AI"}</title>
         <meta name="description" content={lang === "ar"
@@ -266,14 +274,16 @@ const Pricing = () => {
             return (
               <Card
                 key={plan.id}
-                className={`relative overflow-hidden backdrop-blur-xl border-2 transition-all hover:scale-105 hover:shadow-2xl animate-fade-in ${
+                className={`relative overflow-hidden backdrop-blur-xl border-2 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl animate-fade-in ${
+                  isVip ? "pricing-vip-card border-amber-400/70 shadow-amber-500/20 shadow-2xl" :
                   isCurrent ? "border-green-500 shadow-green-500/20 shadow-xl" :
                   isFeatured ? "border-primary shadow-primary/20 shadow-xl md:scale-105" :
                   "border-border"
                 }`}
                 style={{ animationDelay: `${idx * 100}ms` }}
               >
-                {isVip && <div className="pricing-vip-sheen" aria-hidden="true" />}\n                {plan.badge && !isCurrent && (
+                {isVip && <div className="pricing-vip-sheen" aria-hidden="true" />}
+                {plan.badge && !isCurrent && (
                   <div className="absolute top-0 end-0">
                     <Badge className="rounded-none rounded-es-lg px-3 py-1 bg-gradient-to-r from-primary to-purple-500">
                       {plan.badge[lang]}
