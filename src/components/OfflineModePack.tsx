@@ -182,9 +182,9 @@ export default function OfflineModePack() {
         <div className="mt-4 rounded-xl bg-muted p-4 text-sm text-muted-foreground">جاري التحقق من اشتراك Premium...</div>
       ) : !isPremium ? (
         <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <div className="flex items-center gap-2 font-bold text-foreground"><Lock className="h-4 w-4 text-amber-600" />{language === "ar" ? "وضع عدم الاتصال متاح لمشتركي Premium فقط" : language === "fr" ? "Le mode hors ligne est réservé à Premium" : "Offline mode is for Premium members only"}</div>
+          <div className="flex items-center gap-2 font-bold text-foreground"><Lock className="h-4 w-4 text-amber-600" />{language === "ar" ? "وضع عدم الاتصال متاح لكل الاشتراكات المدفوعة" : language === "fr" ? "Le mode hors ligne est réservé aux abonnements payants" : "Offline mode is included with every paid plan"}</div>
           <p className="mt-2 text-xs leading-6 text-muted-foreground">{language === "ar" ? "يلزم التحقق من الاشتراك قبل استعمال المرجع المحلي. إذا لم يستطع التطبيق التحقق من الاشتراك، فلن يفتح الميزة." : language === "fr" ? "L’abonnement doit être vérifié avant l’accès." : "Your subscription must be verified before access."}</p>
-          <Link to="/pricing" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Crown className="h-4 w-4" />{language === "ar" ? "عرض Premium" : language === "fr" ? "Voir Premium" : "View Premium"}</Link>
+          <Link to="/pricing" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Crown className="h-4 w-4" />{language === "ar" ? "عرض الاشتراكات" : language === "fr" ? "Voir les abonnements" : "View paid plans"}</Link>
         </div>
       ) : (
       <div className="flex items-start gap-3">
