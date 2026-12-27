@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { usePremium } from "@/hooks/usePremium";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Database, Info, Search, Wifi, WifiOff } from "lucide-react";
+import { Camera, Crown, Database, Info, Lock, Search, Wifi, WifiOff } from "lucide-react";
 
 type Entry = {
   code: string;
@@ -139,6 +141,10 @@ const copy = {
 
 export default function OfflineModePack() {
   const { lang } = useLanguage();
+  const { isPremium, loading: premiumLoading } = usePremium();
+  const [photo, setPhoto] = useState<string>("");
+  const [photoName, setPhotoName] = useState("");
+  const [checks, setChecks] = useState([false, false, false]);
   const language = lang === "fr" || lang === "en" ? lang : "ar";
   const c = copy[language];
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
@@ -166,12 +172,21 @@ export default function OfflineModePack() {
   }, [query, searched]);
 
   const handleSearch = () => {
-    if (!query.trim()) return;
+    if (!query.trim() || !photo || checks.some((value) => !value)) return;
     setSearched(true);
   };
 
   return (
     <Card className="my-5 overflow-hidden border border-primary/20 bg-card/90 p-4 shadow-lg shadow-primary/5 sm:p-5">
+      {premiumLoading ? (
+        <div className="mt-4 rounded-xl bg-muted p-4 text-sm text-muted-foreground">جاري التحقق من اشتراك Premium...</div>
+      ) : !isPremium ? (
+        <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <div className="flex items-center gap-2 font-bold text-foreground"><Lock className="h-4 w-4 text-amber-600" />{language === "ar" ? "وضع عدم الاتصال متاح لمشتركي Premium فقط" : language === "fr" ? "Le mode hors ligne est réservé à Premium" : "Offline mode is for Premium members only"}</div>
+          <p className="mt-2 text-xs leading-6 text-muted-foreground">{language === "ar" ? "يلزم التحقق من الاشتراك قبل استعمال المرجع المحلي. إذا لم يستطع التطبيق التحقق من الاشتراك، فلن يفتح الميزة." : language === "fr" ? "L’abonnement doit être vérifié avant l’accès." : "Your subscription must be verified before access."}</p>
+          <Link to="/pricing" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"><Crown className="h-4 w-4" />{language === "ar" ? "عرض Premium" : language === "fr" ? "Voir Premium" : "View Premium"}</Link>
+        </div>
+      ) : (
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Database className="h-5 w-5" />
@@ -187,6 +202,25 @@ export default function OfflineModePack() {
         {online ? c.online : c.offline}
       </div>
 
+      <div className="mt-4 space-y-3">
+        <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3">
+          <Camera className="h-5 w-5 text-primary" />
+          <span className="flex-1 text-xs font-semibold text-foreground">{language === "ar" ? "التقط صورة واضحة لقائمة المكونات (إلزامي)" : language === "fr" ? "Photographiez clairement la liste (obligatoire)" : "Take a clear ingredient-list photo (required)"}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) { event.currentTarget.value = ""; return; }
+            const reader = new FileReader();
+            reader.onload = () => { setPhoto(String(reader.result || "")); setPhotoName(file.name); setSearched(false); };
+            reader.readAsDataURL(file);
+          }} />
+        </label>
+        {photo && <div className="flex items-center gap-3 rounded-xl border bg-background p-2"><img src={photo} alt="Ingredient label preview" className="h-20 w-20 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{photoName}</span><button type="button" className="text-xs font-bold text-destructive" onClick={() => { setPhoto(""); setPhotoName(""); setSearched(false); }}>{language === "ar" ? "حذف" : language === "fr" ? "Retirer" : "Remove"}</button></div>}
+        <div className="rounded-xl bg-muted/60 p-3">
+          <p className="mb-2 text-xs font-bold">{language === "ar" ? "تأكد من دقة الصورة:" : language === "fr" ? "Vérifiez la qualité :" : "Confirm photo quality:"}</p>
+          {([language === "ar" ? "كل قائمة المكونات ظاهرة" : language === "fr" ? "Toute la liste est visible" : "The full ingredient list is visible", language === "ar" ? "النص واضح وغير مهتز" : language === "fr" ? "Le texte est net" : "Text is sharp and readable", language === "ar" ? "إضاءة جيدة دون انعكاس" : language === "fr" ? "Bonne lumière, sans reflet" : "Good lighting, no glare"]).map((label, index) => <label key={index} className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={checks[index]} onChange={() => setChecks(old => old.map((value, i) => i === index ? !value : value))} />{label}</label>)}
+        </div>
+      </div>
       <form
         className="mt-4 space-y-3"
         onSubmit={(event) => {
@@ -204,7 +238,7 @@ export default function OfflineModePack() {
           className="min-h-24 resize-y bg-background text-sm leading-6"
           aria-label={c.placeholder}
         />
-        <Button type="submit" disabled={!query.trim()} className="w-full gap-2 sm:w-auto">
+        <Button type="submit" disabled={!query.trim() || !photo || checks.some((value) => !value)} className="w-full gap-2 sm:w-auto">
           <Search className="h-4 w-4" />
           {c.button}
         </Button>
@@ -233,6 +267,8 @@ export default function OfflineModePack() {
 
       <p className="mt-3 text-[11px] leading-5 text-muted-foreground">{c.hint}</p>
       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{c.footer}</p>
+      <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{language === "ar" ? "الصورة شرط لتوثيق الملصق فقط؛ البحث الحالي يتم في قاعدة نصية محلية محدودة ولا يستخرج النص من الصورة تلقائياً." : language === "fr" ? "La photo sert uniquement de référence ; la recherche actuelle porte sur le texte saisi et n’effectue pas d’OCR." : "The photo is for reference only; lookup uses the text you enter and does not automatically OCR the image."}</p>
+      )}
     </Card>
   );
 }
