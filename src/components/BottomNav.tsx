@@ -13,7 +13,7 @@ const BottomNav = () => {
     en: { scan: "Scan", ai: "Mohammed AI", islam: "Islamic", rewards: "Rewards", more: "More" },
   };
 
-  const l = labels[lang];
+  const l = labels[lang as keyof typeof labels] ?? labels.en;
 
   const tabs = [
     { path: "/", icon: ScanLine, label: l.scan },
