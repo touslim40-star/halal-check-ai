@@ -370,18 +370,29 @@ serve(async (req) => {
     if (conflicts.length > 0) push("conflicts", "تعارض أو اختلاف في البيانات", -30 * Math.min(conflicts.length, 2));
 
     const evidenceQuality = Math.max(0, Math.min(100, Math.round(evidenceScore)));
+    // A clear ingredient-label photo or user-entered ingredient list can support
+    // an ingredient assessment even when no barcode database match exists.
+    // That assessment remains "needs_check" until independent product sources agree.
+    const hasDirectIngredientEvidence =
+      Boolean(ingredients_text) || (hasScanImages && ocrQuality === "good");
+    const minimumEvidenceScore = hasScanImages && !ingredients_text ? 40 : 25;
     const dataSufficient =
       a.data_sufficient === true &&
       ingredientsFound &&
-      sourceListsAgree &&
+      (sourceListsAgree || hasDirectIngredientEvidence) &&
       conflicts.length === 0 &&
-      evidenceQuality >= 70 &&
-      (!hasScanImages || (ocrQuality !== "poor" && ocrQuality !== "none"));
+      evidenceQuality >= minimumEvidenceScore &&
+      (!hasScanImages || ocrQuality === "good" || Boolean(ingredients_text));
 
     const verificationStatus: "verified" | "needs_check" | "conflict" =
-      conflicts.length > 0 ? "conflict" : dataSufficient ? "verified" : "needs_check";
+      conflicts.length > 0
+        ? "conflict"
+        : dataSufficient && sourceListsAgree
+          ? "verified"
+          : "needs_check";
 
-    // Keep a tentative ingredient assessment when readable, but never when data conflicts.
+    // Show the ingredient assessment when the submitted list is readable,
+    // but do not label photo/manual-only assessments as independently verified.
     const halal_status = dataSufficient ? modelHalalStatus : "غير معروف";
 
     const rawOverallScore =
