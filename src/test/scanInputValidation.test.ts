@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { validateScanInput } from "../../supabase/functions/scan-verify/scanInput";
+import { isValidGtin, validateScanInput } from "../../supabase/functions/scan-verify/scanInput";
 
 describe("scan request validation", () => {
   it("accepts a supported GTIN barcode", () => {
     expect(validateScanInput({ barcode: "  0123456789012  " })).toMatchObject({
       ok: true,
       value: { barcode: "0123456789012" },
+    });
+  });
+
+  it("validates GS1 check digits across common GTIN formats", () => {
+    expect(isValidGtin("96385074")).toBe(true);
+    expect(isValidGtin("036000291452")).toBe(true);
+    expect(isValidGtin("4006381333931")).toBe(true);
+    expect(isValidGtin("4006381333932")).toBe(false);
+    expect(validateScanInput({ barcode: "4006381333932" })).toEqual({
+      ok: false,
+      code: "invalid_barcode",
     });
   });
 
