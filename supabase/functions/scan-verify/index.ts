@@ -158,7 +158,15 @@ serve(async (req) => {
         console.error("[scan-verify] quota RPC failed:", qErr.message);
         return fail("service_unavailable", 503);
       }
-      if (!(quota as any)?.allowed) return fail("quota_exceeded", 429);
+      if (!(quota as any)?.allowed) {
+        const tomorrowUtc = new Date();
+        tomorrowUtc.setUTCHours(0, 0, 0, 0);
+        tomorrowUtc.setUTCDate(tomorrowUtc.getUTCDate() + 1);
+        return fail("quota_exceeded", 429, {
+          limit: Number((quota as any)?.limit) || 3,
+          reset_at_utc: tomorrowUtc.toISOString(),
+        });
+      }
     }
 
     // ---- PARALLEL SOURCE GATHERING ----
