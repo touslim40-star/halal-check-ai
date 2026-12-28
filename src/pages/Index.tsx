@@ -155,8 +155,8 @@ const Index = () => {
                    lang === "fr" ? "Scanner halal IA : ingrédients et code-barres | HalalCheck AI" :
                    "AI Halal Ingredient & Barcode Checker | HalalCheck AI";
   const seoDesc = lang === "ar" ? "هل المنتج حلال؟ افحص مكونات الطعام ومستحضرات التجميل بالصور أو الباركود. تعرّف على المضافات الغذائية وأرقام E مثل E471 والجيلاتين، واعرف ما يحتاج إلى تحقق." :
-                  lang === "fr" ? "Vérifiez tout produit alimentaire ou cosmétique en secondes. Analyse IA des ingrédients pour connaître le statut halal." :
-                  "Check any food or cosmetic product in seconds. AI-powered ingredient analysis for halal verification.";
+                  lang === "fr" ? "Vérifiez les ingrédients des aliments et cosmétiques par photo ou code-barres. Comprenez les additifs alimentaires et les ingrédients à vérifier." :
+                  "Check food and cosmetic ingredients with a photo or barcode. Understand food additives, E-numbers such as E471, gelatin, and ingredients that need verification."
 
   return (
     <div className="home-page relative isolate min-h-screen transition-colors">
