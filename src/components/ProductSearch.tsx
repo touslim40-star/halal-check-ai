@@ -49,7 +49,8 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
 
     // Treat input as a value, never as a raw PostgREST filter expression.
     const nameTerm = raw.replace(/[%_\\]/g, " ").replace(/\s+/g, " ").trim();
-    const validBarcode = isValidGtin(raw);
+    const normalizedBarcode = raw.replace(/[\s-]/g, "");
+    const validBarcode = isValidGtin(normalizedBarcode);
     const looksLikeBarcode = /^[0-9\s-]{8,20}$/.test(raw);
     if (looksLikeBarcode && !validBarcode) {
       setError(copy.invalidBarcode);
@@ -76,7 +77,7 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
           supabase
             .from("products")
             .select("id,name,brand,barcode,image_url,analysis_cache")
-            .eq("barcode", raw)
+            .eq("barcode", normalizedBarcode)
             .limit(2),
         );
       }
