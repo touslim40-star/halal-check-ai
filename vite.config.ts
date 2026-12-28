@@ -14,7 +14,9 @@ function offlinePrecacheManifest(): Plugin {
     generateBundle(_options, bundle) {
       const bundledAssets = Object.values(bundle)
         .map((item) => item.fileName)
-        .filter((fileName) => /\.(?:m?js|css|svg|png|jpe?g|webp|avif|woff2?|ttf|ico)$/i.test(fileName))
+        // Do not download every lazy JavaScript route during service-worker install.
+        // JS chunks are cached on first use by sw.js; this keeps first visit fast.
+        .filter((fileName) => /\.(?:css|svg|png|jpe?g|webp|avif|woff2?|ttf|ico)$/i.test(fileName))
         .map((fileName) => `/${fileName}`);
       const publicAssets = [
         "/manifest.json",
