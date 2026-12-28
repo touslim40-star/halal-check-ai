@@ -94,9 +94,9 @@ export default function OfflineCameraCapture({ onImageSelected }: Props) {
   };
 
   return (
-    <Card className="my-4 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-md">
+    <Card className="hc-camera-studio my-4 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-md">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><Camera className="h-5 w-5" /></div>
+        <div className="hc-camera-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><Camera className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-black text-foreground">{ar ? "كاميرا المنتجات — متاحة دائماً" : fr ? "Caméra produit — toujours disponible" : "Product camera — always available"}</h3>
@@ -109,7 +109,7 @@ export default function OfflineCameraCapture({ onImageSelected }: Props) {
         </div>
       </div>
       <input ref={inputRef} type="file" accept="image/*" capture="environment" onChange={handleCapture} className="hidden" />
-      <Button className="mt-4 w-full gap-2" disabled={busy} onClick={() => inputRef.current?.click()}>
+      <Button className="hc-camera-trigger mt-4 w-full gap-2" disabled={busy} onClick={() => inputRef.current?.click()}>
         <Camera className="h-4 w-4" />{busy ? (ar ? "جارٍ الحفظ..." : fr ? "Enregistrement..." : "Saving...") : (ar ? "افتح الكاميرا والتقط صورة" : fr ? "Ouvrir la caméra et prendre une photo" : "Open camera and take photo")}
       </Button>
       {error && <p role="alert" className="mt-3 text-xs text-destructive">{error}</p>}
@@ -127,7 +127,7 @@ export default function OfflineCameraCapture({ onImageSelected }: Props) {
         </span>
       </Button>
       {showPhotos && photos.length > 0 && <div className="mt-3 space-y-2">
-        {photoUrls.map((photo) => <div key={photo.id} className="flex items-center gap-3 rounded-xl border bg-background/70 p-2">
+        {photoUrls.map((photo) => <div key={photo.id} className="hc-camera-photo-row flex items-center gap-3 rounded-xl border bg-background/70 p-2">
           <img src={photo.url} alt={ar ? "صورة مكونات محفوظة" : fr ? "Photo d’ingrédients enregistrée" : "Saved ingredient photo"} className="h-16 w-16 rounded-lg object-cover" />
           <span className="min-w-0 flex-1 text-xs text-muted-foreground">{new Date(photo.createdAt).toLocaleString()}</span>
           <Button variant="outline" size="sm" className="gap-1" disabled={!online} onClick={() => analyzeSavedPhoto(photo)}><ScanSearch className="h-3.5 w-3.5" />{ar ? "افحص" : fr ? "Analyser" : "Analyze"}</Button>
