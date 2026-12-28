@@ -1,8 +1,7 @@
 import { lazy, Suspense, useState, useCallback, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
-import ImageUpload from "@/components/ImageUpload";
 import ProductSearch from "@/components/ProductSearch";
 
 
@@ -22,8 +21,10 @@ import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
+import { Camera, ScanBarcode, Utensils, Crown } from "lucide-react";
+import { checkScanQuota } from "@/lib/scanQuota";
 
-type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
+type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barcode" | "scan-photo" | "scan-plate";
 
 const AnalyzingState = lazy(() => import("@/components/AnalyzingState"));
 const AnalysisResults = lazy(() => import("@/components/AnalysisResults"));
@@ -33,6 +34,7 @@ const AdvancedProductScan = lazy(() => import("@/components/AdvancedProductScan"
 
 const Index = () => {
   const { t, lang, analysisLanguage } = useLanguage();
+  const navigate = useNavigate();
   const [appState, setAppState] = useState<AppState>(() => {
     if (typeof window === "undefined") return "idle";
     const requestedScan = new URLSearchParams(window.location.search).get("scan");
@@ -119,9 +121,26 @@ const Index = () => {
   );
 
   const handleImageSelected = useCallback(
-    (_file: File, preview: string) => runPipeline({ image_base64: preview }, preview),
+    (_file: File, preview: string) => runPipeline({ image_base64: preview, image_mode: "ingredients" }, preview),
     [runPipeline],
   );
+
+  const handlePlateImageSelected = useCallback(
+    (_file: File, preview: string) => runPipeline({ image_base64: preview, image_mode: "plate" }, preview),
+    [runPipeline],
+  );
+
+  const openPlateScanner = useCallback(async () => {
+    const quota = await checkScanQuota();
+    if (quota.tier !== "vip") {
+      toast.info(
+        lang === "ar" ? "عدسة الطبق ميزة حصرية لمشتركي VIP." : lang === "fr" ? "La lentille des plats est réservée à VIP." : "Meal Lens is a VIP-only feature.",
+      );
+      navigate("/pricing");
+      return;
+    }
+    setAppState("scan-plate");
+  }, [lang, navigate]);
 
   const handleBarcodeScan = useCallback(
     (barcode: string) => runPipeline({ barcode }),
@@ -175,6 +194,24 @@ const Index = () => {
         {appState === "idle" && (
           <div className="space-y-6">
             <HeroSection onScan={() => setAppState("scan-photo")} onAdvanced={() => setAppState("advanced-scan")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <section aria-label={lang === "ar" ? "طرق الفحص الثلاث" : lang === "fr" ? "Trois méthodes d’analyse" : "Three scan methods"} className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3">
+              <button type="button" onClick={() => setAppState("scan-barcode")} className="group min-h-[150px] rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-cyan-500/[0.06] p-4 text-start shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary"><ScanBarcode className="h-6 w-6" /></span>
+                <span className="block font-black text-foreground">{lang === "ar" ? "1. فحص الباركود" : lang === "fr" ? "1. Scanner le code-barres" : "1. Barcode scan"}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "ابحث عن المنتج برقم GTIN وتحقق من بياناته المتاحة." : lang === "fr" ? "Recherchez le produit avec son GTIN et vérifiez les données disponibles." : "Look up a product by GTIN and review the available data."}</span>
+              </button>
+              <button type="button" onClick={() => setAppState("scan-photo")} className="group min-h-[150px] rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-card to-lime-500/[0.05] p-4 text-start shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600"><Camera className="h-6 w-6" /></span>
+                <span className="block font-black text-foreground">{lang === "ar" ? "2. تصوير قائمة المكونات" : lang === "fr" ? "2. Photo des ingrédients" : "2. Ingredient-list photo"}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "صوّر الملصق بوضوح لاستخراج المكونات وأرقام E." : lang === "fr" ? "Photographiez clairement l’étiquette pour lire les ingrédients et les numéros E." : "Photograph the label clearly to read ingredients and E-numbers."}</span>
+              </button>
+              <button type="button" onClick={() => void openPlateScanner()} className="group relative min-h-[150px] rounded-2xl border border-violet-500/35 bg-gradient-to-br from-violet-500/12 via-card to-fuchsia-500/[0.05] p-4 text-start shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <span className="absolute end-3 top-3 inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-1 text-[10px] font-black text-violet-600"><Crown className="h-3 w-3" /> VIP</span>
+                <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-600"><Utensils className="h-6 w-6" /></span>
+                <span className="block font-black text-foreground">{lang === "ar" ? "3. عدسة الطبق VIP" : lang === "fr" ? "3. Lentille du plat VIP" : "3. VIP Meal Lens"}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "تتعرف على الأطعمة الظاهرة في الطبق وتوضح ما لا يمكن للصورة إثباته." : lang === "fr" ? "Identifie les aliments visibles et explique ce que la photo ne peut pas confirmer." : "Recognizes visible foods and explains what the photo cannot verify."}</span>
+              </button>
+            </section>
             <section aria-label={lang === "ar" ? "أدوات سريعة" : lang === "fr" ? "Accès rapide" : "Quick access"} className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-3">
               <Link to="/المرافق-الذكي" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><span className="text-2xl">🤖</span></span>
@@ -255,11 +292,6 @@ const Index = () => {
             </Link>
             <SmartLabelGuide />
             <ProductSearch onProductFound={handleSearchResult} />
-            <ImageUpload
-              onImageSelected={handleImageSelected}
-              onBarcodeClick={() => setAppState("scan-barcode")}
-              isAnalyzing={false}
-            />
             <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
             <PremiumBanner />
             <ReferralCard />
@@ -349,11 +381,13 @@ const Index = () => {
             onClose={() => setAppState("idle")}
           />
         )}
-        {(appState === "scan-barcode" || appState === "scan-photo") && (
+        {(appState === "scan-barcode" || appState === "scan-photo" || appState === "scan-plate") && (
           <ScanScreen
-            initialMode={appState === "scan-photo" ? "photo" : "barcode"}
+            initialMode={appState === "scan-barcode" ? "barcode" : "photo"}
+            lockMode={appState === "scan-plate"}
+            purpose={appState === "scan-plate" ? "plate" : "ingredients"}
             onBarcode={handleBarcodeScan}
-            onPhoto={handleImageSelected}
+            onPhoto={appState === "scan-plate" ? handlePlateImageSelected : handleImageSelected}
             onClose={() => setAppState("idle")}
           />
         )}
