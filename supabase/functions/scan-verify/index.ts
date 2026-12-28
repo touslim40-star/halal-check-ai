@@ -483,9 +483,9 @@ serve(async (req) => {
       safe_ingredients: safeIngredients,
       harmful_ingredients: harmfulIngredients,
       suspicious_ingredients: suspiciousIngredients,
-      marketing_notes: cleanStringList(a.marketing_notes, 12, 500),
-      alternatives: cleanStringList(a.alternatives, 12, 300),
-      health_warnings: cleanStringList(a.health_warnings, 12, 500),
+      marketing_notes: image_mode === "plate" ? [] : cleanStringList(a.marketing_notes, 12, 500),
+      alternatives: image_mode === "plate" ? [] : cleanStringList(a.alternatives, 12, 300),
+      health_warnings: image_mode === "plate" ? [] : cleanStringList(a.health_warnings, 12, 500),
       image_url: safeImageSource?.image_url || "",
       verification: {
         status: verificationStatus,
