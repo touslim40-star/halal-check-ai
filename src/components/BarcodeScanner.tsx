@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { isValidGtin } from "@/lib/gtin";
 
 interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
@@ -16,7 +17,15 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
 
   useEffect(() => {
     const scannerId = "barcode-reader";
-    const scanner = new Html5Qrcode(scannerId);
+    const scanner = new Html5Qrcode(scannerId, {
+      verbose: false,
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.ITF,
+      ],
+    });
     scannerRef.current = scanner;
 
     scanner
@@ -24,8 +33,10 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 250, height: 150 } },
         (decodedText) => {
+          const barcode = decodedText.trim();
+          if (!isValidGtin(barcode)) return;
           isRunningRef.current = false;
-          scanner.stop().then(() => onScan(decodedText)).catch(() => {});
+          scanner.stop().then(() => onScan(barcode)).catch(() => {});
         },
         () => {}
       )

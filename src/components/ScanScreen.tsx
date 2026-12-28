@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { X, ScanBarcode, Camera, ImagePlus, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { prepareImage, cameraFrameCrop } from "@/lib/imagePrep";
+import { isValidGtin } from "@/lib/gtin";
 
 type Mode = "barcode" | "photo";
 
@@ -11,6 +12,8 @@ interface ScanScreenProps {
   onBarcode: (barcode: string) => void;
   onPhoto: (file: File, preview: string) => void;
   onClose: () => void;
+  lockMode?: boolean;
+  purpose?: "ingredients" | "plate";
 }
 
 const labels = {
@@ -21,6 +24,9 @@ const labels = {
     photo: "صورة",
     hintBarcode: "ضع الباركود داخل الإطار",
     hintPhoto: "صوّر قائمة المكونات داخل الإطار",
+    hintPlate: "صوّر طبق الطعام كاملاً من الأعلى قدر الإمكان",
+    blurryPlate: "الصورة غير واضحة. أبعد الهاتف قليلاً حتى يظهر الطبق كاملاً وثبّت التصوير.",
+    capturePlate: "حلّل الطبق",
     scanNow: "SCAN NOW",
     gallery: "المعرض",
     permError: "تعذّر الوصول إلى الكاميرا. تحقق من الأذونات.",
@@ -35,6 +41,9 @@ const labels = {
     photo: "Photo",
     hintBarcode: "Placez le code-barres dans le cadre",
     hintPhoto: "Cadrez la liste des ingrédients",
+    hintPlate: "Photographiez le plat entier, de préférence du dessus",
+    blurryPlate: "Photo floue. Reculez pour cadrer tout le plat et stabilisez le téléphone.",
+    capturePlate: "Analyser le plat",
     scanNow: "SCAN NOW",
     gallery: "Galerie",
     permError: "Accès caméra refusé. Vérifiez les permissions.",
@@ -49,6 +58,9 @@ const labels = {
     photo: "Photo",
     hintBarcode: "Place the barcode inside the frame",
     hintPhoto: "Frame the ingredients list",
+    hintPlate: "Photograph the whole meal, preferably from above",
+    blurryPlate: "Blurry photo. Move back until the whole plate fits and hold the camera steady.",
+    capturePlate: "Analyze plate",
     scanNow: "SCAN NOW",
     gallery: "Gallery",
     permError: "Camera access denied. Check permissions.",
@@ -58,7 +70,7 @@ const labels = {
   },
 };
 
-const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: ScanScreenProps) => {
+const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lockMode = false, purpose = "ingredients" }: ScanScreenProps) => {
   const { lang } = useLanguage();
   const l = labels[lang as keyof typeof labels] ?? labels.en;
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -103,7 +115,16 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     let cancelled = false;
     setError("");
     const scannerId = "scan-barcode-reader";
-    const scanner = new Html5Qrcode(scannerId);
+    const scanner = new Html5Qrcode(scannerId, {
+      verbose: false,
+      // Retail product codes only; ignoring QR and unrelated formats reduces false detections.
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.ITF,
+      ],
+    });
     qrRef.current = scanner;
     scanner
       .start(
@@ -112,6 +133,12 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         (decodedText) => {
           if (cancelled || !qrRunning.current) return;
           const code = decodedText.trim();
+          // Ignore QR payloads and invalid GTINs before accepting a barcode.
+          if (!isValidGtin(code)) {
+            lastCodeRef.current = "";
+            hitsRef.current = 0;
+            return;
+          }
           // Require two consecutive identical reads → no misreads
           if (lastCodeRef.current !== code) {
             lastCodeRef.current = code;
@@ -214,13 +241,18 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
     setError("");
     if (navigator.vibrate) navigator.vibrate(40);
     try {
-      // Crop to the on-screen frame, auto-level, sharpen and downscale before sending
+      // Ingredient mode frames the label tightly; VIP plate mode uses a wider frame
+      // and a little more image detail to keep the entire meal visible.
       const crop = cameraFrameCrop({ width: video.videoWidth, height: video.videoHeight },
         video.getBoundingClientRect(), frame.getBoundingClientRect());
-      const prepared = await prepareImage(video, { crop });
+      const prepared = await prepareImage(video, {
+        crop,
+        maxEdge: purpose === "plate" ? 1800 : 1400,
+        quality: purpose === "plate" ? 0.88 : 0.85,
+      });
       if (prepared.blurry || prepared.tooDark) {
         setDetecting(false);
-        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        setError(prepared.tooDark ? l.tooDark : purpose === "plate" ? l.blurryPlate : l.blurry);
         return;
       }
       const blob = await (await fetch(prepared.dataUrl)).blob();
@@ -229,11 +261,11 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       onPhoto(file, prepared.dataUrl);
     } catch {
       setDetecting(false);
-      setError(l.blurry);
+      setError(purpose === "plate" ? l.blurryPlate : l.blurry);
     } finally {
       busyRef.current = false;
     }
-  }, [onPhoto, stopAll, cameraReady, l.blurry, l.tooDark]);
+  }, [onPhoto, stopAll, cameraReady, purpose, l.blurry, l.blurryPlate, l.tooDark]);
 
   const onGalleryPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -246,7 +278,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       const prepared = await prepareImage(file);
       if (prepared.tooDark || prepared.blurry) {
         setDetecting(false);
-        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        setError(prepared.tooDark ? l.tooDark : purpose === "plate" ? l.blurryPlate : l.blurry);
         return;
       }
       const blob = await (await fetch(prepared.dataUrl)).blob();
@@ -255,7 +287,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       onPhoto(prepFile, prepared.dataUrl);
     } catch {
       setDetecting(false);
-      setError(l.blurry);
+      setError(purpose === "plate" ? l.blurryPlate : l.blurry);
     } finally {
       busyRef.current = false;
     }
@@ -294,8 +326,8 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
           data-testid="camera-frame"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-3xl"
           style={{
-            width: "min(82vw, 360px)",
-            height: mode === "barcode" ? "min(200px, 32vh)" : "min(320px, 40vh)",
+            width: purpose === "plate" ? "min(92vw, 520px)" : "min(82vw, 360px)",
+            height: mode === "barcode" ? "min(200px, 32vh)" : purpose === "plate" ? "min(52vh, 430px)" : "min(320px, 40vh)",
             boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)",
           }}
         >
@@ -311,10 +343,12 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
               }`}
             />
           ))}
-          {/* Scanning line */}
-          <div className="absolute inset-x-3 top-0 h-full overflow-hidden rounded-3xl">
-            <div className="animate-scanline h-[3px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_18px_4px_rgba(52,211,153,0.7)]" />
-          </div>
+          {/* Scanning line is for label photos, not full-meal photography. */}
+          {purpose !== "plate" && (
+            <div className="absolute inset-x-3 top-0 h-full overflow-hidden rounded-3xl">
+              <div className="animate-scanline h-[3px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_18px_4px_rgba(52,211,153,0.7)]" />
+            </div>
+          )}
         </div>
       </div>
 
@@ -329,7 +363,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         </button>
 
         {/* Mode toggle pill */}
-        <div className="flex bg-white/15 backdrop-blur rounded-full p-1">
+        {!lockMode && <div className="flex bg-white/15 backdrop-blur rounded-full p-1">
           <button
             onClick={() => switchMode("barcode")}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all ${
@@ -348,7 +382,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
             <Camera className="w-4 h-4" />
             {l.photo}
           </button>
-        </div>
+        </div>}
 
         <div className="w-11" />
       </div>
@@ -356,7 +390,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       {/* Hint text */}
       <div className="absolute left-0 right-0 z-10 text-center px-6" style={{ top: "max(85px, calc(50% - min(160px, 20vh) - 48px))" }}>
         <p className="inline-block text-sm font-semibold bg-black/55 backdrop-blur px-4 py-2 rounded-full">
-          {detecting ? l.detecting : (mode === "barcode" ? l.hintBarcode : l.hintPhoto)}
+          {detecting ? l.detecting : (mode === "photo" && purpose === "plate" ? l.hintPlate : mode === "barcode" ? l.hintBarcode : l.hintPhoto)}
         </p>
       </div>
 
@@ -388,7 +422,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
                 ? "bg-emerald-500"
                 : "bg-emerald-500/70 cursor-default"
             }`}
-            aria-label={l.hintPhoto}
+            aria-label={purpose === "plate" ? l.capturePlate : l.hintPhoto}
           >
             <span className="absolute inset-1 rounded-full border-[3px] border-white/90" />
             {mode === "photo" ? (
@@ -416,7 +450,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         </div>
 
         <p className="text-center text-[11px] text-white/50 mt-3 px-6">
-          HalalCheck AI · {mode === "barcode" ? l.barcode : l.photo} Mode
+          HalalCheck AI · {purpose === "plate" ? "VIP Plate Lens" : mode === "barcode" ? l.barcode : l.photo} Mode
         </p>
       </div>
 

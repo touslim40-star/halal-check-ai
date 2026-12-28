@@ -9,6 +9,7 @@ export interface ScanInput {
   barcode?: string;
   image_base64?: string;
   images_base64?: string[];
+  image_mode?: "ingredients" | "plate";
   ingredients_text?: string;
   product_name?: string;
   recheck?: boolean;
@@ -20,6 +21,11 @@ export type ScanOutcome =
   | { ok: false; code: string; message: string; hint?: string };
 
 const MESSAGES: Record<string, Record<LegacyMessageLanguage, { message: string; hint?: string }>> = {
+  vip_required: {
+    ar: { message: "عدسة تحليل طبق الطعام متاحة لمشتركي VIP فقط.", hint: "افتح صفحة الخطط لمعرفة مزايا VIP." },
+    fr: { message: "L’analyse visuelle des plats est réservée aux membres VIP.", hint: "Consultez les offres pour découvrir VIP." },
+    en: { message: "VIP Meal Lens is available to VIP members only.", hint: "Open the plans page to see VIP benefits." },
+  },
   invalid_barcode: {
     ar: { message: "الباركود غير صالح.", hint: "استخدم باركوداً مكوّناً من 8 أو 12 أو 13 أو 14 رقماً." },
     fr: { message: "Code-barres invalide.", hint: "Utilisez un code de 8, 12, 13 ou 14 chiffres." },
