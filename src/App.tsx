@@ -1,5 +1,4 @@
-import HalalGuides from "./pages/HalalGuides";
-import VerifyCertificate from "./pages/VerifyCertificate";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -9,43 +8,47 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index";
-import Education from "./pages/Education";
-import WhyInspect from "./pages/WhyInspect";
-import NotFound from "./pages/NotFound";
+
 import BottomNav from "./components/BottomNav";
 import CookieConsent from "./components/CookieConsent";
 import Footer from "./components/Footer";
-import IngredientPage from "./pages/IngredientPage";
-import IngredientsList from "./pages/IngredientsList";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsOfUse from "./pages/TermsOfUse";
-import AboutUs from "./pages/AboutUs";
-import ContactUs from "./pages/ContactUs";
-import FAQ from "./pages/FAQ";
-import Disclaimer from "./pages/Disclaimer";
-import Blog from "./pages/Blog";
-import BlogPost from "./pages/BlogPost";
-import Auth from "./pages/Auth";
-import Pricing from "./pages/Pricing";
-import Gamification from "./pages/Gamification";
-import ScanHistory from "./pages/ScanHistory";
-import Reports from "./pages/Reports";
-import Community from "./pages/Community";
-import MohammedAI from "./pages/MohammedAI";
-import IslamicServices from "./pages/IslamicServices";
-import HalalDirectory from "./pages/HalalDirectory";
-import DailyRewards from "./pages/DailyRewards";
-import MoreHub from "./pages/MoreHub";
-import HalalSearch from "./pages/HalalSearch";
-import ResetPassword from "./pages/ResetPassword";
-import Onboarding from "./pages/Onboarding";
-import Account from "./pages/Account";
 import OnboardingGate from "./components/OnboardingGate";
 import LivingBackground from "./components/LivingBackground";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import NetworkStatus from "./components/NetworkStatus";
-import ProductCompare from "./pages/ProductCompare";
-import SmartBasket from "./pages/SmartBasket";
+
+const HalalGuides = lazy(() => import("./pages/HalalGuides"));
+const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
+const Education = lazy(() => import("./pages/Education"));
+const WhyInspect = lazy(() => import("./pages/WhyInspect"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const IngredientPage = lazy(() => import("./pages/IngredientPage"));
+const IngredientsList = lazy(() => import("./pages/IngredientsList"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
+const FAQ = lazy(() => import("./pages/FAQ"));
+const Disclaimer = lazy(() => import("./pages/Disclaimer"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const Gamification = lazy(() => import("./pages/Gamification"));
+const ScanHistory = lazy(() => import("./pages/ScanHistory"));
+const Reports = lazy(() => import("./pages/Reports"));
+const Community = lazy(() => import("./pages/Community"));
+const MohammedAI = lazy(() => import("./pages/MohammedAI"));
+const IslamicServices = lazy(() => import("./pages/IslamicServices"));
+const HalalDirectory = lazy(() => import("./pages/HalalDirectory"));
+const DailyRewards = lazy(() => import("./pages/DailyRewards"));
+const MoreHub = lazy(() => import("./pages/MoreHub"));
+const HalalSearch = lazy(() => import("./pages/HalalSearch"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Account = lazy(() => import("./pages/Account"));
+const ProductCompare = lazy(() => import("./pages/ProductCompare"));
+const SmartBasket = lazy(() => import("./pages/SmartBasket"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +77,7 @@ const App = () => (
               <NetworkStatus />
               <LivingBackground />
               <OnboardingGate />
+              <Suspense fallback={<div className="grid min-h-[60vh] place-items-center px-4" role="status" aria-label="Loading page"><span className="h-8 w-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /></div>}>
               <Routes>
                 <Route path="/onboarding" element={<Onboarding />} />
                 <Route path="/" element={<Index />} />
@@ -182,6 +186,7 @@ const App = () => (
                 
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </Suspense>
               <Footer />
               <BottomNav />
               <CookieConsent />
