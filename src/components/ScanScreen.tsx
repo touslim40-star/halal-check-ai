@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { X, ScanBarcode, Camera, ImagePlus, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { prepareImage, cameraFrameCrop } from "@/lib/imagePrep";
@@ -109,7 +109,15 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
     let cancelled = false;
     setError("");
     const scannerId = "scan-barcode-reader";
-    const scanner = new Html5Qrcode(scannerId);
+    const scanner = new Html5Qrcode(scannerId, {
+      // Retail product codes only; ignoring QR and unrelated formats reduces false detections.
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.ITF,
+      ],
+    });
     qrRef.current = scanner;
     scanner
       .start(
