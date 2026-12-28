@@ -234,7 +234,7 @@ export default function OfflineModePack() {
   };
 
   return (
-    <Card className="my-5 overflow-hidden border border-primary/20 bg-card/90 p-4 shadow-lg shadow-primary/5 sm:p-5">
+    <Card id="offline-reference" className="my-5 overflow-hidden border border-primary/20 bg-card/90 p-4 shadow-lg shadow-primary/5 sm:p-5">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Database className="h-5 w-5" />
