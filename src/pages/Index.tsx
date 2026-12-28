@@ -9,7 +9,6 @@ import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import ScanScreen from "@/components/ScanScreen";
 import TrustSignals from "@/components/TrustSignals";
 import HowItWorks from "@/components/HowItWorks";
-import Testimonials from "@/components/Testimonials";
 import InstallPrompt from "@/components/InstallPrompt";
 import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
@@ -168,24 +167,35 @@ const Index = () => {
         {appState === "idle" && (
           <div className="space-y-6">
             <HeroSection onScan={() => setAppState("scan-photo")} onAdvanced={() => setAppState("advanced-scan")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
-            <Link to="/chat" className="group mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card to-cyan-500/5 p-4 shadow-md transition hover:-translate-y-0.5 hover:border-primary/45">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-2xl">🤖</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-black text-foreground">{t("homeAssistantTitle")}</span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t("homeAssistantDesc")}</span>
-                <span className="mt-1 block text-[10px] font-semibold text-primary">{t("homeAssistantBadge")}</span>
-              </span>
-              <span className="text-xl font-black text-primary transition group-hover:translate-x-1">›</span>
-            </Link>
+            <section aria-label={lang === "ar" ? "أدوات سريعة" : lang === "fr" ? "Accès rapide" : "Quick access"} className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-3">
+              <Link to="/المرافق-الذكي" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><span className="text-2xl">🤖</span></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black text-foreground">{t("homeAssistantTitle")}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t("homeAssistantDesc")}</span>
+                  <span className="mt-2 block text-[10px] font-bold text-primary">{t("homeAssistantBadge")}</span>
+                </span>
+                <span aria-hidden="true" className="text-xl font-black text-primary transition group-hover:translate-x-1">›</span>
+              </Link>
 
-            <Link to="/مقارنة-المنتجات" className="group mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border border-cyan-500/25 bg-gradient-to-r from-cyan-500/10 via-card to-purple-500/5 p-4 shadow-md transition hover:-translate-y-0.5 hover:border-cyan-500/50">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-500/15 text-2xl">⚖️</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-black text-foreground">{t("comparisonTitle")}</span>
-                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t("comparisonDesc")}</span>
-              </span>
-              <span className="text-xl font-black text-cyan-600 transition group-hover:translate-x-1">›</span>
-            </Link>
+              <Link to="/مقارنة-المنتجات" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-cyan-500/10 via-card to-blue-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-cyan-500/50 hover:shadow-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-500/15 text-2xl">⚖️</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black text-foreground">{t("comparisonTitle")}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t("comparisonDesc")}</span>
+                </span>
+                <span aria-hidden="true" className="text-xl font-black text-cyan-600 transition group-hover:translate-x-1">›</span>
+              </Link>
+
+              <Link to="/سلة-الحلال" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 via-card to-orange-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-2xl">🧺</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black text-foreground">{lang === "ar" ? "سلة الحلال الذكية" : lang === "fr" ? "Panier halal intelligent" : "Smart halal basket"}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "نظّم مشترياتك وقارن الأسعار التي تدخلها بنفسك." : lang === "fr" ? "Organisez vos achats et comparez les prix saisis." : "Organize your shopping and compare prices you enter."}</span>
+                </span>
+                <span aria-hidden="true" className="text-xl font-black text-amber-600 transition group-hover:translate-x-1">›</span>
+              </Link>
+            </section>
 
             <div className="mx-auto max-w-2xl space-y-6">
    <OfflineModePack />           
@@ -243,7 +253,6 @@ const Index = () => {
             <PremiumBanner />
             <ReferralCard />
             <HowItWorks />
-            <Testimonials />
             <TrustSignals />
             </div>
           </div>
