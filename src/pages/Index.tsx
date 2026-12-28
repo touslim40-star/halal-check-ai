@@ -200,7 +200,7 @@ const Index = () => {
 
             <div className="mx-auto max-w-2xl space-y-6">
    <OfflineModePack />
-              <OfflineCameraCapture />           
+              <OfflineCameraCapture onImageSelected={handleImageSelected} />           
               
             {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
             <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
