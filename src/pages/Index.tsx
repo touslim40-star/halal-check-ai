@@ -14,6 +14,7 @@ import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
 import OfflineModePack from "@/components/OfflineModePack";
+import OfflineCameraCapture from "@/components/OfflineCameraCapture";
 import AdvancedProductScan from "@/components/AdvancedProductScan";
 import SmartLabelGuide from "@/components/SmartLabelGuide";
 import { toast } from "sonner";
@@ -198,7 +199,8 @@ const Index = () => {
             </section>
 
             <div className="mx-auto max-w-2xl space-y-6">
-   <OfflineModePack />           
+   <OfflineModePack />
+              <OfflineCameraCapture />           
               
             {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
             <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
