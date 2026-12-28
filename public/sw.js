@@ -36,7 +36,7 @@ function isPrivateOrApiPath(pathname) {
 }
 
 function isStaticAsset(pathname) {
-  return /\\.(?:m?js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|otf|json)$/i.test(pathname);
+  return /\.(?:m?js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|otf|json)$/i.test(pathname);
 }
 
 async function cacheUrl(cache, url) {
