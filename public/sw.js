@@ -4,7 +4,7 @@
  * billing, scan, reward, user, storage or API responses.
  */
 const CACHE_PREFIX = "halalcheck-app-";
-const CACHE_NAME = CACHE_PREFIX + "v3";
+const CACHE_NAME = CACHE_PREFIX + "v4";
 const CORE_FILES = [
   "/",
   "/index.html",
@@ -15,7 +15,6 @@ const CORE_FILES = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
-  "/og-image.jpg",
   "/placeholder.svg",
 ];
 
