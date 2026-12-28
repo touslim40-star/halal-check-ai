@@ -89,7 +89,7 @@ function enhance(ctx: CanvasRenderingContext2D, w: number, h: number, brightness
 
 export async function prepareImage(
   input: string | File | HTMLVideoElement,
-  opts: { crop?: { x: number; y: number; w: number; h: number } } = {},
+  opts: { crop?: { x: number; y: number; w: number; h: number }; maxEdge?: number; quality?: number } = {},
 ): Promise<PreparedImage> {
   let source: CanvasImageSource;
   let sw: number;
@@ -141,7 +141,8 @@ export async function prepareImage(
   void cropCanvas;
 
   // 2) downscale to a fast, OCR-friendly size
-  const scale = Math.min(1, MAX_EDGE / Math.max(sw, sh));
+  const maxEdge = Math.max(320, Math.min(2000, opts.maxEdge ?? MAX_EDGE));
+  const scale = Math.min(1, maxEdge / Math.max(sw, sh));
   const w = Math.round(sw * scale);
   const h = Math.round(sh * scale);
   const { canvas, ctx } = toCanvas(source, w, h);
@@ -152,7 +153,7 @@ export async function prepareImage(
 
   const quality = Math.max(0, Math.min(1, variance / 400));
   return {
-    dataUrl: canvas.toDataURL("image/jpeg", 0.85),
+    dataUrl: canvas.toDataURL("image/jpeg", opts.quality ?? 0.85),
     width: w,
     height: h,
     quality,

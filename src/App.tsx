@@ -14,7 +14,6 @@ import WhyInspect from "./pages/WhyInspect";
 import NotFound from "./pages/NotFound";
 import BottomNav from "./components/BottomNav";
 import CookieConsent from "./components/CookieConsent";
-import MonetagAds from "./components/MonetagAds";
 import Footer from "./components/Footer";
 import IngredientPage from "./pages/IngredientPage";
 import IngredientsList from "./pages/IngredientsList";
@@ -43,8 +42,24 @@ import Onboarding from "./pages/Onboarding";
 import Account from "./pages/Account";
 import OnboardingGate from "./components/OnboardingGate";
 import LivingBackground from "./components/LivingBackground";
+import AppErrorBoundary from "./components/AppErrorBoundary";
+import NetworkStatus from "./components/NetworkStatus";
+import ProductCompare from "./pages/ProductCompare";
+import SmartBasket from "./pages/SmartBasket";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -55,6 +70,8 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <AppErrorBoundary>
+              <NetworkStatus />
               <LivingBackground />
               <OnboardingGate />
               <Routes>
@@ -99,12 +116,18 @@ const App = () => (
                 <Route path="/account" element={<Account />} />
                 <Route path="/profile" element={<Account />} />
                 <Route path="/الاشتراك" element={<Pricing />} />
+                <Route path="/مقارنة-المنتجات" element={<ProductCompare />} />
+                <Route path="/compare" element={<ProductCompare />} />
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/upgrade" element={<Pricing />} />
                 <Route path="/النقاط" element={<Gamification />} />
                 <Route path="/سجل-الفحص" element={<ScanHistory />} />
                 <Route path="/التقارير" element={<Reports />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/المفضلة" element={<ScanHistory />} />
                 <Route path="/المجتمع" element={<Community />} />
+                <Route path="/المرافق-الذكي" element={<MohammedAI />} />
+                <Route path="/سلة-الحلال" element={<SmartBasket />} />
                 <Route path="/محمد-ai" element={<MohammedAI />} />
                 <Route path="/مساعد-ذكي" element={<MohammedAI />} />
                 <Route path="/chat" element={<MohammedAI />} />
@@ -162,7 +185,7 @@ const App = () => (
               <Footer />
               <BottomNav />
               <CookieConsent />
-              <MonetagAds />
+              </AppErrorBoundary>
             </BrowserRouter>
           </TooltipProvider>
         </LanguageProvider>

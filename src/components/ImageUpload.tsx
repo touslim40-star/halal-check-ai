@@ -28,6 +28,12 @@ const ImageUpload = ({ onImageSelected, onBarcodeClick, isAnalyzing }: ImageUplo
     setError("");
     try {
       const prepared = await prepareImage(file);
+      if (prepared.tooDark || prepared.blurry) {
+        setError(prepared.tooDark
+          ? (lang === "ar" ? "الصورة مظلمة جداً. أضف إضاءة وأعد التصوير." : lang === "fr" ? "Photo trop sombre. Ajoutez de la lumière." : "Photo is too dark. Add light and retake.")
+          : (lang === "ar" ? "الصورة غير واضحة. قرّب على قائمة المكونات وأعد التصوير." : lang === "fr" ? "Photo floue. Cadrez de près la liste des ingrédients." : "Photo is blurry. Frame the ingredient list closely and retake."));
+        return;
+      }
       const blob = await (await fetch(prepared.dataUrl)).blob();
       onImageSelected(new File([blob], "scan.jpg", { type: "image/jpeg" }), prepared.dataUrl);
     } catch {

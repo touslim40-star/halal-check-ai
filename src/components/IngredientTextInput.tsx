@@ -44,7 +44,15 @@ const IngredientTextInput = ({ onAnalyze, disabled }: Props) => {
       analyze: "Analyze",
       cancel: "Cancel",
     },
-  }[lang] || {} as any;
+  }[lang as "ar" | "fr" | "en"] ?? {
+    title: "💻 No camera?",
+    desc: "Paste the ingredients list for AI analysis",
+    open: "Type ingredients manually",
+    productName: "Product name (optional)",
+    placeholder: "e.g.: sugar, milk powder, soy lecithin, E471, vanillin...",
+    analyze: "Analyze",
+    cancel: "Cancel",
+  };
 
   const handleSubmit = () => {
     const trimmed = text.trim();

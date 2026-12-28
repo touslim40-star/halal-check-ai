@@ -6,9 +6,9 @@ export const TIERS = {
     name: "Premium",
     priceId: "price_1TitvJA98FQggGVoYT8S6PAa",
     productId: "prod_UiKabtjeoAOfiv",
-    price: 9.99,
-    interval: "year" as const,
-    displayPrice: "$9.99/year",
+    price: 2.99,
+    interval: "month" as const,
+    displayPrice: "$2.99/month",
   },
   vip: {
     name: "VIP",
@@ -20,4 +20,4 @@ export const TIERS = {
   },
 } as const;
 
-export const FREE_DAILY_SCAN_LIMIT = 5;
+export const FREE_DAILY_SCAN_LIMIT = 3;

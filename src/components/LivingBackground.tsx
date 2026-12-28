@@ -20,17 +20,25 @@ type Scene =
   | "profile"
   | "islamic"
   | "search"
+  | "basket"
+  | "learning"
+  | "community"
+  | "content"
   | "default";
 
 function sceneFromPath(pathname: string): Scene {
   const p = decodeURIComponent(pathname);
   if (p === "/" || p.includes("افحص") || p.includes("فحص")) return "scanner";
-  if (p.includes("محمد-ai") || p.includes("مساعد-ذكي") || p.includes("chat")) return "ai";
+  if (p.includes("المرافق-الذكي") || p.includes("محمد-ai") || p.includes("مساعد-ذكي") || p.includes("chat")) return "ai";
+  if (p.includes("سلة-الحلال") || p.includes("basket")) return "basket";
   if (p.includes("الاشتراك") || p.includes("pricing")) return "premium";
   if (p.includes("المكافآت") || p.includes("عجلة") || p.includes("التحديات") || p.includes("النقاط")) return "rewards";
   if (p.includes("خدمات-إسلامية") || p.includes("مواقيت") || p.includes("القبلة") || p.includes("أذكار")) return "islamic";
   if (p.includes("search") || p.includes("بحث") || p.includes("recherche")) return "search";
-  if (p.includes("المزيد") || p.includes("لوحة")) return "profile";
+  if (p.includes("education") || p.includes("تعليم") || p.includes("دليل") || p.includes("ingredient")) return "learning";
+  if (p.includes("community") || p.includes("مجتمع")) return "community";
+  if (p.includes("blog") || p.includes("مقال") || p.includes("contact") || p.includes("about") || p.includes("faq") || p.includes("privacy") || p.includes("terms")) return "content";
+  if (p.includes("account") || p.includes("حساب") || p.includes("profile") || p.includes("المزيد") || p.includes("لوحة")) return "profile";
   return "home";
 }
 
@@ -75,6 +83,12 @@ const LivingBackground = () => {
     >
       {/* Base tint layer — reacts to mood */}
       <div className="absolute inset-0 lb-base" />
+
+      {/* Shared holographic depth rings sit behind every app route. */}
+      <div className="hc-depth-rings" data-depth-scene={scene}>
+        <span className="hc-depth-ring hc-depth-ring-one" />
+        <span className="hc-depth-ring hc-depth-ring-two" />
+      </div>
 
       {/* Scene-specific layers */}
       {scene === "scanner" && (
@@ -131,6 +145,16 @@ const LivingBackground = () => {
           <div className="lb-orb lb-orb-ai-1" />
         </>
       )}
+
+      {scene === "basket" && (
+        <>
+          <div className="lb-orb lb-orb-2" />
+          <div className="lb-orb lb-orb-ai-2" />
+        </>
+      )}
+
+      {(scene === "learning" || scene === "content") && <div className="lb-geo" />}
+      {scene === "community" && <div className="lb-neural" />}
 
       {(scene === "home" || scene === "default") && (
         <>

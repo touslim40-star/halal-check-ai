@@ -1,59 +1,77 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Tier = "guest" | "free" | "premium" | "vip";
+const VALID_TIERS: readonly Tier[] = ["free", "premium", "vip"];
 
 /**
- * Global premium gate. Reads subscription_tier from profiles table,
- * subscribes to realtime updates, and re-verifies with Stripe on mount.
+ * Presentation-only subscription state.
+ * Paid access is accepted only from the read-only endpoint backed by
+ * signature-verified Stripe webhook entitlements. Profile fields are not proof
+ * of payment and must never unlock paid features.
  */
 export function usePremium() {
   const [tier, setTier] = useState<Tier>("guest");
   const [loading, setLoading] = useState(true);
+  const requestId = useRef(0);
+
+  const refresh = useCallback(async () => {
+    const currentRequest = ++requestId.current;
+    setLoading(true);
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) {
+        if (currentRequest === requestId.current) {
+          setTier("guest");
+          setLoading(false);
+        }
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke("check-subscription");
+      const verifiedTier = data?.tier as Tier | undefined;
+      if (currentRequest !== requestId.current) return;
+
+      if (!error && data && VALID_TIERS.includes(verifiedTier as Tier)) {
+        setTier(verifiedTier as Tier);
+      } else {
+        // Fail closed on network/configuration errors: never assume paid access.
+        setTier("free");
+      }
+    } catch {
+      if (currentRequest === requestId.current) setTier("free");
+    } finally {
+      if (currentRequest === requestId.current) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-
-    const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { if (alive) { setTier("guest"); setLoading(false); } return; }
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("subscription_tier")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (!alive) return;
-      setTier(((profile?.subscription_tier as Tier) || "free"));
-      setLoading(false);
-
-      // Re-verify with Stripe in the background
-      supabase.functions.invoke("check-subscription").catch(() => {});
-
-      // Live updates when tier changes
-      channel = supabase
-        .channel(`profile-tier-${user.id}`)
-        .on(
-          "postgres_changes",
-          { event: "UPDATE", schema: "public", table: "profiles", filter: `user_id=eq.${user.id}` },
-          (payload) => {
-            const t = (payload.new as any)?.subscription_tier as Tier;
-            if (t) setTier(t);
-          }
-        )
-        .subscribe();
+    const refreshIfAlive = () => {
+      if (alive) void refresh();
     };
-    load();
 
-    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    refreshIfAlive();
+    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+      // Defer Supabase calls out of the auth callback to avoid client deadlocks.
+      window.setTimeout(refreshIfAlive, 0);
+    });
+
+    const onFocus = () => {
+      if (document.visibilityState === "visible") refreshIfAlive();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+
     return () => {
       alive = false;
-      sub.subscription.unsubscribe();
-      if (channel) supabase.removeChannel(channel);
+      requestId.current += 1;
+      authListener.subscription.unsubscribe();
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
-  }, []);
+  }, [refresh]);
 
   const isPremium = tier === "premium" || tier === "vip";
-  return { tier, isPremium, loading };
+  return { tier, isPremium, loading, refresh };
 }

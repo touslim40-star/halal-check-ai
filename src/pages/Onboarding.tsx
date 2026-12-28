@@ -2,18 +2,21 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/i18n/translations";
+import { ANALYSIS_LANGUAGES } from "@/lib/analysisLanguages";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ChevronLeft, ScanLine, Camera, Bot, Gift, Crown, Globe2, Check, Sparkles, CloudUpload, Trophy, ShieldCheck, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ONBOARD_KEY = "hc_onboarded_v1";
 
+type LocalizedText = Partial<Record<Language, string>>;
+
 type Slide = {
   icon: React.ComponentType<{ className?: string }>;
   emoji: string;
   gradient: string;
-  title: Record<Language, string>;
-  desc: Record<Language, string>;
+  title: LocalizedText;
+  desc: LocalizedText;
 };
 
 const SLIDES: Slide[] = [
@@ -55,16 +58,25 @@ const SLIDES: Slide[] = [
   },
 ];
 
-const LANG_OPTIONS: { code: Language; native: string; english: string; flag: string }[] = [
-  { code: "ar", native: "العربية", english: "Arabic", flag: "🇸🇦" },
-  { code: "fr", native: "Français", english: "French", flag: "🇫🇷" },
-  { code: "en", native: "English", english: "English", flag: "🇬🇧" },
-];
+const LANG_FLAGS: Partial<Record<Language, string>> = {
+  ar: "🇩🇿", en: "🇬🇧", fr: "🇫🇷", es: "🇪🇸", de: "🇩🇪", pt: "🇵🇹",
+  it: "🇮🇹", nl: "🇳🇱", tr: "🇹🇷", ur: "🇵🇰", fa: "🇮🇷", id: "🇮🇩",
+  ms: "🇲🇾", bn: "🇧🇩", hi: "🇮🇳", ru: "🇷🇺", zh: "🇨🇳", ja: "🇯🇵",
+  ko: "🇰🇷", sw: "🇰🇪", ha: "🇳🇬", yo: "🇳🇬", am: "🇪🇹", th: "🇹🇭",
+  vi: "🇻🇳", pl: "🇵🇱", uk: "🇺🇦", sv: "🇸🇪", el: "🇬🇷", he: "🇮🇱",
+};
+
+const LANG_OPTIONS = ANALYSIS_LANGUAGES.map((item) => ({
+  code: item.code as Language,
+  native: item.native,
+  english: item.name,
+  flag: LANG_FLAGS[item.code] ?? "🌐",
+}));
 
 const Onboarding = () => {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
-  const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("splash");
+  const [step, setStep] = useState<"splash" | "lang" | "slides" | "value">("lang");
   const [slideIdx, setSlideIdx] = useState(0);
 
   // Auto-advance splash after 2.4s
@@ -94,7 +106,7 @@ const Onboarding = () => {
           onClick={() => setStep("lang")}
           className="absolute top-5 end-5 z-10 text-xs text-white/80 hover:text-white bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 transition-colors"
         >
-          Skip
+          {t("skip")}
         </button>
 
         <div className="relative flex flex-col items-center">
@@ -141,7 +153,7 @@ const Onboarding = () => {
               HalalCheck AI
             </h1>
             <p className="text-muted-foreground mt-3 text-sm">
-              اختر اللغة · Choose language · Choisir la langue
+              {t("chooseAppLanguage")}
             </p>
           </div>
 
@@ -176,7 +188,7 @@ const Onboarding = () => {
             className="w-full mt-8 h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
             size="lg"
           >
-            {lang === "ar" ? "متابعة" : lang === "fr" ? "Continuer" : "Continue"}
+            {t("continue")}
             <ChevronRight className="w-5 h-5 ms-1 rtl:rotate-180" />
           </Button>
         </div>
@@ -186,7 +198,7 @@ const Onboarding = () => {
 
   // ---- Value / Demo step ----
   if (step === "value") {
-    const items = [
+    const items: { icon: React.ComponentType<{ className?: string }>; t: LocalizedText; d: LocalizedText }[] = [
       { icon: CloudUpload, t: { ar: "مزامنة سحابية آمنة", fr: "Synchronisation cloud", en: "Secure cloud sync" }, d: { ar: "بياناتك محفوظة عبر كل أجهزتك.", fr: "Vos données sur tous vos appareils.", en: "Your data across all your devices." } },
       { icon: Trophy, t: { ar: "إنجازات ومكافآت", fr: "Succès & récompenses", en: "Achievements & rewards" }, d: { ar: "احتفظ بتقدمك وشاراتك.", fr: "Conservez vos progrès et badges.", en: "Keep your progress and badges." } },
       { icon: ScanLine, t: { ar: "سجل فحص كامل", fr: "Historique complet", en: "Full scan history" }, d: { ar: "راجع كل ما فحصته سابقاً.", fr: "Consultez tous vos scans passés.", en: "Review every past scan." } },
@@ -216,8 +228,8 @@ const Onboarding = () => {
                     <IIcon className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-sm">{it.t[lang]}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{it.d[lang]}</div>
+                    <div className="font-semibold text-sm">{it.t[lang] ?? it.t.en}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{it.d[lang] ?? it.d.en}</div>
                   </div>
                 </div>
               );
@@ -229,7 +241,7 @@ const Onboarding = () => {
             size="lg"
             className="h-14 text-base font-semibold rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90"
           >
-            {lang === "ar" ? "إنشاء حساب مجاني 🚀" : lang === "fr" ? "Créer un compte gratuit 🚀" : "Create free account 🚀"}
+            {t("createFreeAccount")} 🚀
           </Button>
           <Button
             onClick={tryDemo}
@@ -238,7 +250,7 @@ const Onboarding = () => {
             className="h-12 mt-2 text-sm font-medium rounded-2xl"
           >
             <Play className="w-4 h-4 me-2" />
-            {lang === "ar" ? "جرّب فحصاً تجريبياً أولاً" : lang === "fr" ? "Essayer un scan démo d'abord" : "Try a demo scan first"}
+            {t("tryDemo")}
           </Button>
         </div>
       </div>
@@ -249,7 +261,7 @@ const Onboarding = () => {
   const slide = SLIDES[slideIdx];
   const Icon = slide.icon;
   const isLast = slideIdx === SLIDES.length - 1;
-  const isRTL = lang === "ar";
+  const isRTL = lang === "ar" || lang === "ur" || lang === "fa" || lang === "he";
 
   const next = () => (isLast ? setStep("value") : setSlideIdx((i) => i + 1));
   const prev = () => setSlideIdx((i) => Math.max(0, i - 1));
@@ -297,9 +309,9 @@ const Onboarding = () => {
 
         <div key={`t-${slideIdx}`} className="text-center animate-onb-slide-in">
           <div className="text-4xl mb-3">{slide.emoji}</div>
-          <h2 className="text-2xl font-bold mb-4">{slide.title[lang]}</h2>
+          <h2 className="text-2xl font-bold mb-4">{slide.title[lang] ?? slide.title.en}</h2>
           <p className="text-muted-foreground text-base leading-relaxed px-2">
-            {slide.desc[lang]}
+            {slide.desc[lang] ?? slide.desc.en}
           </p>
         </div>
       </div>

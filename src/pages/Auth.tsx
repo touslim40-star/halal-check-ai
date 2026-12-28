@@ -16,14 +16,21 @@ type Lang = "ar" | "fr" | "en";
 type Mode = "signin" | "signup";
 type Method = "email" | "phone";
 
+const PASSWORD_SYMBOLS = "!@#$%^&*()_+-=[]{};\':\"|<>?,./~" + String.fromCharCode(96, 92);
+
 const L = {
   welcome: { ar: "مرحباً بعودتك", fr: "Bon retour", en: "Welcome back" },
   create: { ar: "أنشئ حسابك", fr: "Créez votre compte", en: "Create your account" },
   subSignin: { ar: "سجّل الدخول لمتابعة فحوصاتك ونقاطك", fr: "Connectez-vous pour retrouver vos scans et points", en: "Sign in to pick up your scans and points" },
-  subSignup: { ar: "ثوانٍ واحدة ويُحفظ كل شيء في السحابة", fr: "Quelques secondes et tout est sauvegardé dans le cloud", en: "A few seconds and everything is saved to the cloud" },
+  subSignup: { ar: "أنشئ حساباً ببريد صحيح لتأكيد ملكيته واسترجاع الوصول إليه", fr: "Créez un compte avec une adresse e-mail valide pour la confirmer et récupérer l’accès", en: "Create an account with a valid email so you can verify it and recover access" },
   email: { ar: "البريد الإلكتروني", fr: "E-mail", en: "Email" },
   phone: { ar: "رقم الهاتف", fr: "Téléphone", en: "Phone number" },
   password: { ar: "كلمة المرور", fr: "Mot de passe", en: "Password" },
+  passwordConfirm: { ar: "تأكيد كلمة المرور", fr: "Confirmer le mot de passe", en: "Confirm password" },
+  passwordHint: { ar: "لإنشاء حساب جديد: 12 حرفاً على الأقل مع حرف كبير وآخر صغير ورقم ورمز خاص.", fr: "Pour un nouveau compte : 12 caractères minimum, une majuscule, une minuscule, un chiffre et un symbole.", en: "For new accounts: at least 12 characters, including uppercase, lowercase, a number, and a symbol." },
+  nameRequired: { ar: "أدخل اسماً صحيحاً من حرفين على الأقل.", fr: "Saisissez un nom d’au moins deux caractères.", en: "Enter a name with at least two characters." },
+  passwordRules: { ar: "كلمة المرور الجديدة يجب أن تضم 12 حرفاً على الأقل، وحرفاً كبيراً وصغيراً ورقماً ورمزاً خاصاً.", fr: "Le nouveau mot de passe doit contenir au moins 12 caractères, une majuscule, une minuscule, un chiffre et un symbole.", en: "The new password must be at least 12 characters and include uppercase, lowercase, a number, and a symbol." },
+  passwordMismatch: { ar: "كلمتا المرور غير متطابقتين.", fr: "Les mots de passe ne correspondent pas.", en: "The passwords do not match." },
   name: { ar: "الاسم", fr: "Nom", en: "Name" },
   signIn: { ar: "دخول", fr: "Se connecter", en: "Sign in" },
   signUp: { ar: "إنشاء الحساب", fr: "Créer le compte", en: "Create account" },
@@ -47,9 +54,9 @@ const L = {
   phoneFormat: { ar: "أدخل الرقم بصيغة دولية مثل ‎+213xxxxxxxxx", fr: "Format international, ex. +213xxxxxxxxx", en: "Use international format, e.g. +213xxxxxxxxx" },
   welcomeBack: { ar: "أهلاً بعودتك 👋", fr: "Content de vous revoir 👋", en: "Welcome back 👋" },
   accountReady: {
-    ar: "✅ تم إنشاء حسابك وحفظه بأمان في السحابة",
-    fr: "✅ Compte créé et sauvegardé en toute sécurité dans le cloud",
-    en: "✅ Account created and securely saved to the cloud",
+    ar: "✅ تم إنشاء الحساب بنجاح.",
+    fr: "✅ Votre compte a été créé.",
+    en: "✅ Your account has been created.",
   },
   confirmEmail: {
     ar: "تم إنشاء الحساب! افتح بريدك لتأكيد الحساب 📧",
@@ -63,7 +70,8 @@ const L = {
     fr: "Mode invité — progression non sauvegardée",
     en: "Guest mode — your progress won't be saved",
   },
-  secure: { ar: "اتصال مشفّر ومحمي", fr: "Connexion chiffrée et sécurisée", en: "Encrypted, secure connection" },
+  secure: { ar: "تسجيل الدخول وإدارة الحساب عبر خدمة المصادقة؛ لا نطلب بيانات البطاقة هنا.", fr: "La connexion est gérée par le service d’authentification ; aucune carte n’est demandée ici.", en: "Sign-in is handled by the authentication service; no card details are requested here." },
+  cardNotice: { ar: "لن نطلب رقم بطاقتك أو رمز CVV في هذه الصفحة. عند الاشتراك ستنتقل إلى صفحة دفع مستضافة لدى مزوّد الدفع.", fr: "Ne saisissez jamais votre numéro de carte ou CVV ici. L’abonnement vous redirige vers la page de paiement hébergée par le prestataire.", en: "Never enter your card number or CVV here. Subscription checkout redirects to the payment provider’s hosted page." },
   refTitle: { ar: "كود الدعوة", fr: "Code de parrainage", en: "Referral code" },
   refNote: {
     ar: "صديقك يحصل على 50 نقطة بعد أول فحص لك",
@@ -84,7 +92,7 @@ const humanError = (raw: string, lang: Lang): string => {
   if (m.includes("already registered") || m.includes("user already"))
     return pick("هذا الحساب موجود مسبقاً — سجّل الدخول", "Ce compte existe déjà — connectez-vous", "This account already exists — sign in instead");
   if (m.includes("password") && (m.includes("6") || m.includes("short") || m.includes("weak")))
-    return pick("كلمة المرور يجب أن تكون 6 أحرف على الأقل", "Le mot de passe doit contenir au moins 6 caractères", "Password must be at least 6 characters");
+    return pick("تحقق من طول كلمة المرور وقوتها، ثم أعد المحاولة.", "Vérifiez la longueur et la complexité du mot de passe.", "Check the password length and complexity, then try again.");
   if (m.includes("rate limit") || m.includes("too many"))
     return pick("محاولات كثيرة، حاول بعد قليل", "Trop de tentatives, réessayez plus tard", "Too many attempts, try again shortly");
   if (m.includes("otp") && m.includes("expired"))
@@ -115,6 +123,7 @@ const Auth = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -129,7 +138,11 @@ const Auth = () => {
     const go = () => {
       if (redirectedRef.current) return;
       redirectedRef.current = true;
-      navigate("/", { replace: true });
+      const requested = searchParams.get("redirect");
+      const destination = requested && requested.startsWith("/") && !requested.startsWith("//")
+        ? requested
+        : "/";
+      navigate(destination, { replace: true });
     };
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) go();
@@ -160,6 +173,27 @@ const Auth = () => {
     busyRef.current = true;
     setLoading("email");
     const cleanEmail = email.trim().toLowerCase();
+
+    if (mode === "signup") {
+      if (name.trim().length < 2) {
+        busyRef.current = false;
+        setLoading(null);
+        toast.error(tr("nameRequired"));
+        return;
+      }
+      if (password.length < 12 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !Array.from(PASSWORD_SYMBOLS).some((symbol) => password.includes(symbol))) {
+        busyRef.current = false;
+        setLoading(null);
+        toast.error(tr("passwordRules"));
+        return;
+      }
+      if (password !== confirmPassword) {
+        busyRef.current = false;
+        setLoading(null);
+        toast.error(tr("passwordMismatch"));
+        return;
+      }
+    }
 
     try {
       if (mode === "signin") {
@@ -318,6 +352,8 @@ const Auth = () => {
                       placeholder={tr("name")}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
+                      required
+                      maxLength={80}
                       autoComplete="name"
                       className="ps-10"
                     />
@@ -345,7 +381,8 @@ const Auth = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={mode === "signup" ? 12 : 6}
+                    maxLength={128}
                     className="px-10"
                   />
                   <button
@@ -357,6 +394,25 @@ const Auth = () => {
                     {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {mode === "signup" && (
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Lock className="absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder={tr("passwordConfirm")}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        minLength={12}
+                        maxLength={128}
+                        className="ps-10"
+                      />
+                    </div>
+                    <p className="px-1 text-[11px] leading-5 text-muted-foreground">{tr("passwordHint")}</p>
+                  </div>
+                )}
                 <Button type="submit" className="h-11 w-full gap-2 text-base" disabled={busy}>
                   {loading === "email" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -476,10 +532,13 @@ const Auth = () => {
           </CardContent>
         </Card>
 
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-          <Lock className="h-3 w-3" />
-          {tr("secure")}
-        </p>
+        <div className="mt-4 space-y-2 text-center">
+          <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {tr("secure")}
+          </p>
+          <p className="mx-auto max-w-sm text-[11px] leading-5 text-muted-foreground">{tr("cardNotice")}</p>
+        </div>
       </div>
     </div>
   );

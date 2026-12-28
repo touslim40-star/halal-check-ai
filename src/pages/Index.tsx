@@ -9,23 +9,27 @@ import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
 import ScanScreen from "@/components/ScanScreen";
 import TrustSignals from "@/components/TrustSignals";
 import HowItWorks from "@/components/HowItWorks";
-import Testimonials from "@/components/Testimonials";
 import InstallPrompt from "@/components/InstallPrompt";
-import AdBanner from "@/components/AdBanner";
 import IngredientTextInput from "@/components/IngredientTextInput";
 import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
-import OfflineModePack from "@/components/src/components/OfflineModePack";
+import OfflineModePack from "@/components/OfflineModePack";
+import AdvancedProductScan from "@/components/AdvancedProductScan";
+import SmartLabelGuide from "@/components/SmartLabelGuide";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
 
-type AppState = "idle" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
+type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
 
 const Index = () => {
-  const { t, lang } = useLanguage();
-  const [appState, setAppState] = useState<AppState>("idle");
+  const { t, lang, analysisLanguage } = useLanguage();
+  const [appState, setAppState] = useState<AppState>(() => {
+    if (typeof window === "undefined") return "idle";
+    const requestedScan = new URLSearchParams(window.location.search).get("scan");
+    return requestedScan === "barcode" ? "scan-barcode" : requestedScan === "photo" ? "scan-photo" : "idle";
+  });
   const [imagePreview, setImagePreview] = useState<string>("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [rechecking, setRechecking] = useState(false);
@@ -45,7 +49,7 @@ const Index = () => {
     setResult(null);
     setAppState("analyzing");
 
-    const outcome = await runScan(input, lang, controller.signal);
+    const outcome = await runScan(input, lang, controller.signal, analysisLanguage);
     if (controller.signal.aborted) return;
 
     if (outcome.ok !== true) {
@@ -58,6 +62,10 @@ const Index = () => {
     setResult(analysis);
     if (!preview && analysis.image_url) setImagePreview(analysis.image_url);
     setAppState("results");
+    if (analysis.scan_reward?.awarded && analysis.scan_reward.points > 0) {
+      const earned = analysis.scan_reward.points;
+      toast.success(lang === "ar" ? "🎁 ربحت " + earned + " نقاط على هذا الفحص!" : lang === "fr" ? "🎁 Vous avez gagné " + earned + " points pour cette analyse !" : "🎁 You earned " + earned + " points for this scan!");
+    }
 
     if (analysis.harmful_ingredients?.length && navigator.vibrate) navigator.vibrate([100, 50, 100]);
 
@@ -76,7 +84,7 @@ const Index = () => {
     } else {
       toast.success(t("analysisComplete"));
     }
-  }, [lang, t]);
+  }, [lang, t, analysisLanguage]);
 
   const handleRecheck = useCallback(async () => {
     if (!lastInput.current) return;
@@ -84,7 +92,7 @@ const Index = () => {
     scanController.current?.abort();
     const controller = new AbortController();
     scanController.current = controller;
-    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang, controller.signal);
+    const outcome = await runScan({ ...lastInput.current, recheck: true }, lang, controller.signal, analysisLanguage);
     if (controller.signal.aborted) return;
     setRechecking(false);
     if (outcome.ok !== true) {
@@ -95,7 +103,7 @@ const Index = () => {
     toast.success(
       lang === "ar" ? "تمت إعادة التحقق" : lang === "fr" ? "Vérification refaite" : "Re-verified",
     );
-  }, [lang]);
+  }, [lang, analysisLanguage]);
 
   const analyzeText = useCallback(
     (ingredients_text: string, product_name: string) => runPipeline({ ingredients_text, product_name }),
@@ -122,13 +130,14 @@ const Index = () => {
   }, []);
 
   const handleSearchResult = useCallback((product: any) => {
-    if (product.analysis_cache) {
+    // Re-run barcode lookups so the selected AI output language and current evidence rules apply.
+    if (product.barcode) {
+      runPipeline({ barcode: product.barcode, product_name: product.name });
+    } else if (product.analysis_cache) {
       setResult(product.analysis_cache as AnalysisResult);
       setImagePreview(product.image_url || "");
-      lastInput.current = product.barcode ? { barcode: product.barcode } : null;
+      lastInput.current = null;
       setAppState("results");
-    } else if (product.barcode) {
-      runPipeline({ barcode: product.barcode, product_name: product.name });
     } else {
       toast.info(t("errorAnalysis"));
     }
@@ -157,39 +166,40 @@ const Index = () => {
       <main className="container max-w-5xl pb-24 pt-5 px-4 sm:pt-8">
         {appState === "idle" && (
           <div className="space-y-6">
-            <HeroSection onScan={() => setAppState("scan-photo")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <HeroSection onScan={() => setAppState("scan-photo")} onAdvanced={() => setAppState("advanced-scan")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
+            <section aria-label={lang === "ar" ? "أدوات سريعة" : lang === "fr" ? "Accès rapide" : "Quick access"} className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-3">
+              <Link to="/المرافق-الذكي" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary"><span className="text-2xl">🤖</span></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black text-foreground">{t("homeAssistantTitle")}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t("homeAssistantDesc")}</span>
+                  <span className="mt-2 block text-[10px] font-bold text-primary">{t("homeAssistantBadge")}</span>
+                </span>
+                <span aria-hidden="true" className="text-xl font-black text-primary transition group-hover:translate-x-1">›</span>
+              </Link>
+
+              <Link to="/مقارنة-المنتجات" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-cyan-500/10 via-card to-blue-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-cyan-500/50 hover:shadow-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-500/15 text-2xl">⚖️</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black text-foreground">{t("comparisonTitle")}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{t("comparisonDesc")}</span>
+                </span>
+                <span aria-hidden="true" className="text-xl font-black text-cyan-600 transition group-hover:translate-x-1">›</span>
+              </Link>
+
+              <Link to="/سلة-الحلال" className="group flex min-h-[116px] items-center gap-3 rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 via-card to-orange-500/[0.04] p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-lg">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-2xl">🧺</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-black text-foreground">{lang === "ar" ? "سلة الحلال الذكية" : lang === "fr" ? "Panier halal intelligent" : "Smart halal basket"}</span>
+                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "ar" ? "نظّم مشترياتك وقارن الأسعار التي تدخلها بنفسك." : lang === "fr" ? "Organisez vos achats et comparez les prix saisis." : "Organize your shopping and compare prices you enter."}</span>
+                </span>
+                <span aria-hidden="true" className="text-xl font-black text-amber-600 transition group-hover:translate-x-1">›</span>
+              </Link>
+            </section>
+
             <div className="mx-auto max-w-2xl space-y-6">
-            <AdBanner slot="home-top" size="medium" />
    <OfflineModePack />           
               
-            {/* 1. بطاقة إعلان المكافأة 🎁 */}
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-4 shadow-sm transition hover:border-amber-500/50">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-xl text-white shadow-md">
-                    🎁
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">
-                      {lang === "ar" ? "شاهد إعلان واربح 30 نقطة مجاناً" : lang === "fr" ? "Regardez une pub et gagnez 30 pts" : "Watch ad & earn 30 free points"}
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground">
-                      {lang === "ar" ? "إعلان سريع لدعم تطبيق HalalCheck" : lang === "fr" ? "Publicité rapide pour soutenir HalalCheck" : "Quick ad to support HalalCheck"}
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href="https://uplcm.com/4/12536987"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-amber-600 active:scale-95"
-                >
-                  <span>{lang === "ar" ? "مشاهدة" : lang === "fr" ? "Voir" : "Watch"}</span>
-                  <span>›</span>
-                </a>
-              </div>
-            </div>
-
             {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
             <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
               <div className="flex items-center justify-between gap-3">
@@ -199,10 +209,10 @@ const Index = () => {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-foreground">
-                      {lang === "ar" ? "ادعم مشروع HalalCheck AI" : lang === "fr" ? "Soutenez le projet HalalCheck" : "Support HalalCheck Project"}
+                      {t("supportTitle")}
                     </h3>
                     <p className="text-[11px] text-muted-foreground">
-                      {lang === "ar" ? "ساهم في تكاليف السيرفرات وتطوير الذكاء الاصطناعي" : lang === "fr" ? "Contribuez aux coûts des serveurs et de l'IA" : "Help cover server & AI costs"}
+                      {t("supportDesc")}
                     </p>
                   </div>
                 </div>
@@ -212,7 +222,7 @@ const Index = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 active:scale-95"
                 >
-                  <span>{lang === "ar" ? "دعم" : lang === "fr" ? "Soutenir" : "Support"}</span>
+                  <span>{t("supportButton")}</span>
                   <span>›</span>
                 </a>
               </div>
@@ -223,15 +233,16 @@ const Index = () => {
                 <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-xl">🌍</div>
                 <div className="flex-1">
                   <h3 className="font-bold text-sm text-foreground">
-                    {lang === "ar" ? "محرك البحث الحلال العالمي" : lang === "fr" ? "Moteur de recherche Halal mondial" : "Global Halal Search Engine"}
+                    {t("globalSearchTitle")}
                   </h3>
                   <p className="text-[11px] text-muted-foreground">
-                    {lang === "ar" ? "منتجات · مكونات · شركات" : lang === "fr" ? "Produits · Ingrédients · Marques" : "Products · Ingredients · Brands"}
+                    {t("globalSearchDesc")}
                   </p>
                 </div>
                 <span className="text-primary font-bold">›</span>
               </div>
             </Link>
+            <SmartLabelGuide />
             <ProductSearch onProductFound={handleSearchResult} />
             <ImageUpload
               onImageSelected={handleImageSelected}
@@ -241,13 +252,18 @@ const Index = () => {
             <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
             <PremiumBanner />
             <ReferralCard />
-            <AdBanner slot="home-mid" size="large" />
             <HowItWorks />
-            <Testimonials />
             <TrustSignals />
-            <AdBanner slot="home-bottom" size="medium" />
             </div>
           </div>
+        )}
+        {appState === "advanced-scan" && (
+          <AdvancedProductScan
+            onAnalyze={(images, productName) => {
+              void runPipeline({ images_base64: images, product_name: productName }, images[0]);
+            }}
+            onClose={() => setAppState("idle")}
+          />
         )}
         {(appState === "scan-barcode" || appState === "scan-photo") && (
           <ScanScreen

@@ -32,10 +32,10 @@ const ReferralCard = () => {
 
   const link = `${window.location.origin}/auth?ref=${code}`;
   const messages = {
-    ar: { title: "ادعُ أصدقاءك واربح", desc: "+50 نقطة لكل صديق ينضم بكودك", share: "شارك الرابط", count: "صديق انضم" },
-    fr: { title: "Invitez et gagnez", desc: "+50 points par ami inscrit", share: "Partager le lien", count: "amis inscrits" },
-    en: { title: "Invite & earn", desc: "+50 points per friend who joins", share: "Share link", count: "friends joined" },
-  }[lang] || { title: "Invite", desc: "+50 points", share: "Share", count: "joined" };
+    ar: { title: "شارك HalalCheck AI", desc: "مكافآت الإحالة متوقفة مؤقتاً حتى يكتمل التحقق الآمن منها.", share: "شارك الرابط", count: "صديق انضم" },
+    fr: { title: "Partager HalalCheck AI", desc: "Les récompenses de parrainage sont temporairement suspendues pendant leur sécurisation.", share: "Partager le lien", count: "amis inscrits" },
+    en: { title: "Share HalalCheck AI", desc: "Referral rewards are temporarily paused while secure verification is completed.", share: "Share link", count: "friends joined" },
+  }[lang] || { title: "Share HalalCheck AI", desc: "Referral rewards are temporarily paused.", share: "Share", count: "joined" };
 
   const copy = async () => {
     await navigator.clipboard.writeText(link);

@@ -1,9 +1,13 @@
-import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot, ArrowLeftRight, BookmarkPlus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { Language } from "@/i18n/translations";
 import { useState, useCallback } from "react";
 import ShareResults from "./ShareResults";
-import AdBanner from "./AdBanner";
 import IngredientPhotoHighlights from "./IngredientPhotoHighlights";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import IngredientRadarPanel from "@/components/IngredientRadar";
+import { saveComparisonProduct } from "@/lib/productCompare";
 
 export interface Ingredient {
   name: string;
@@ -37,6 +41,8 @@ export interface AnalysisResult {
   barcode?: string | null;
   overall_score: number;
   halal_status: string;
+  ingredient_assessment_status?: string;
+  ingredient_assessment_available?: boolean;
   confidence?: number;
   summary: string;
   safe_ingredients: Ingredient[];
@@ -49,6 +55,7 @@ export interface AnalysisResult {
   verification?: VerificationInfo;
   confidence_factors?: ConfidenceFactor[];
   sources?: { name: string; ok: boolean; note?: string; updated_at?: string }[];
+  scan_reward?: { awarded: boolean; points: number; reason?: string; total_points?: number };
 }
 
 interface AnalysisResultsProps {
@@ -72,12 +79,18 @@ const scoreBg = (score: number) => {
   return "bg-harmful/10 border-harmful/30";
 };
 
-const halalBadge = (status: string) => {
-  const s = status.toLowerCase();
-  if (s.includes("حلال") || s.includes("halal")) return { label: "✅ حلال", bg: "bg-safe/15 text-safe border-safe/30" };
-  if (s.includes("حرام") || s.includes("haram")) return { label: "❌ حرام", bg: "bg-harmful/15 text-harmful border-harmful/30" };
-  if (s.includes("غير معروف") || s.includes("unknown")) return { label: "❔ غير معروف", bg: "bg-muted text-muted-foreground border-border" };
-  return { label: "⚠️ مشبوه", bg: "bg-suspicious/15 text-suspicious border-suspicious/30" };
+const halalBadge = (status: string, lang: Language) => {
+  const s = status.toLowerCase().trim();
+  if (s.includes("غير معروف") || s.includes("unknown")) {
+    return { label: lang === "ar" ? "❔ غير معروف" : lang === "fr" ? "❔ Inconnu" : "❔ Unknown", bg: "bg-muted text-muted-foreground border-border" };
+  }
+  if (s === "حلال" || s === "halal") {
+    return { label: lang === "ar" ? "✅ حلال" : "✅ Halal", bg: "bg-safe/15 text-safe border-safe/30" };
+  }
+  if (s === "حرام" || s === "haram") {
+    return { label: lang === "ar" ? "❌ حرام" : "❌ Haram", bg: "bg-harmful/15 text-harmful border-harmful/30" };
+  }
+  return { label: lang === "ar" ? "⚠️ يحتاج إلى تحقق" : lang === "fr" ? "⚠️ À vérifier" : "⚠️ Needs verification", bg: "bg-suspicious/15 text-suspicious border-suspicious/30" };
 };
 
 const VERIF_TEXT = {
@@ -101,7 +114,7 @@ const VerificationPanel = ({
   rechecking,
 }: {
   result: AnalysisResult;
-  lang: "ar" | "fr" | "en";
+  lang: Language;
   onRecheck?: () => void;
   rechecking?: boolean;
 }) => {
@@ -121,7 +134,7 @@ const VerificationPanel = ({
   return (
     <div className={`rounded-2xl border p-4 ${tone}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="font-bold text-sm">{VERIF_TEXT[v.status][lang]}</p>
+        <p className="font-bold text-sm">{(VERIF_TEXT[v.status][lang as keyof typeof VERIF_TEXT.verified] ?? VERIF_TEXT[v.status].en)}</p>
         {onRecheck && (
           <button
             onClick={onRecheck}
@@ -142,6 +155,18 @@ const VerificationPanel = ({
             "Not enough information to verify this product right now.",
           )}
         </p>
+      )}
+
+      {result.ingredient_assessment_available && result.ingredient_assessment_status && result.ingredient_assessment_status !== "غير معروف" && (
+        <div className="mt-3 rounded-xl border border-primary/20 bg-background/70 p-3 text-sm text-foreground">
+          <p className="font-bold">
+            {L("تقييم أولي للمكونات فقط: ", "Évaluation provisoire des ingrédients uniquement : ", "Provisional ingredient assessment only: ")}
+            {result.ingredient_assessment_status}
+          </p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            {L("هذا ليس حكماً نهائياً على المنتج ولا يثبت شهادة الحلال أو مصدر المكونات المشتقة.", "Cela ne constitue pas un verdict final sur le produit et ne prouve ni certification halal ni origine des ingrédients.", "This is not a final product verdict and does not prove halal certification or the origin of ingredients.")}
+          </p>
+        </div>
       )}
 
       {v.conflicts.length > 0 && (
@@ -168,8 +193,8 @@ const VerificationPanel = ({
         <>
           <button onClick={() => setOpen(!open)} className="text-xs font-bold mt-3 underline underline-offset-2">
             {open
-              ? L("إخفاء تفاصيل الثقة", "Masquer les détails", "Hide confidence details")
-              : L("لماذا هذه النسبة من الثقة؟", "Pourquoi ce niveau de confiance ?", "Why this confidence level?")}
+              ? L("إخفاء تفاصيل الأدلة", "Masquer les détails des preuves", "Hide evidence details")
+              : L("كيف قُيّمت جودة الأدلة؟", "Comment les preuves ont-elles été évaluées ?", "How was evidence quality assessed?")}
           </button>
           {open && (
             <div className="mt-2 space-y-1">
@@ -201,10 +226,11 @@ const originLabel = (origin: string | undefined, t: (k: string) => string) => {
   const lower = origin.toLowerCase();
   if (lower.includes("نبات") || lower.includes("plant") || lower.includes("végét")) return { label: t("plant"), color: "bg-safe/10 text-safe" };
   if (lower.includes("حيوان") || lower.includes("animal")) return { label: t("animal"), color: "bg-suspicious/10 text-suspicious" };
-  return { label: t("synthetic"), color: "bg-muted text-muted-foreground" };
+  if (lower.includes("صناعي") || lower.includes("synthetic") || lower.includes("synthétique")) return { label: t("synthetic"), color: "bg-muted text-muted-foreground" };
+  return null;
 };
 
-const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string }) => {
+const IngredientCard = ({ ingredient, type, t, lang }: { ingredient: Ingredient; type: "safe" | "harmful" | "suspicious"; t: (k: string) => string; lang: Language }) => {
   const [expanded, setExpanded] = useState(false);
   const config = {
     safe: { icon: CheckCircle2, bg: "bg-safe/8", border: "border-safe/20", text: "text-safe" },
@@ -214,7 +240,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 
   const Icon = config.icon;
   const origin = originLabel(ingredient.origin, t);
-  const halal = ingredient.halal_status ? halalBadge(ingredient.halal_status) : null;
+  const halal = ingredient.halal_status ? halalBadge(ingredient.halal_status, lang) : null;
   const hasDetails = ingredient.reason || ingredient.e_number;
 
   return (
@@ -242,12 +268,7 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
                 {origin.label}
               </span>
             )}
-            {ingredient.confidence != null && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
-                🎯 {ingredient.confidence}%
-              </span>
-            )}
-          </div>
+</div>
           <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{ingredient.description}</p>
           {expanded && ingredient.reason && (
             <div className={`mt-3 pt-3 border-t ${config.border}`}>
@@ -270,7 +291,16 @@ const IngredientCard = ({ ingredient, type, t }: { ingredient: Ingredient; type:
 const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking }: AnalysisResultsProps) => {
   const { t, lang } = useLanguage();
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const halal = halalBadge(result.halal_status);
+  const displayHalalStatus =
+    result.verification && result.verification.data_sufficient !== true
+      ? "غير معروف"
+      : result.halal_status;
+  const halal = halalBadge(displayHalalStatus, lang);
+  const aiQuestion = lang === "ar"
+    ? `اشرح لي نتيجة فحص المنتج "${result.product_name}" في HalalCheck AI. الحالة المعروضة: ${displayHalalStatus}. الملخص: ${result.summary.slice(0, 450)}. ما أسباب النتيجة وما المعلومات التي لا تزال تحتاج إلى تحقق؟`
+    : lang === "fr"
+    ? `Expliquez le résultat HalalCheck AI pour "${result.product_name}". Statut affiché : ${displayHalalStatus}. Résumé : ${result.summary.slice(0, 450)}. Pourquoi ce résultat et que faut-il encore vérifier ?`
+    : `Explain the HalalCheck AI result for "${result.product_name}". Displayed status: ${displayHalalStatus}. Summary: ${result.summary.slice(0, 450)}. Why was this result returned, and what still needs verification?`;
 
   const speakResult = useCallback(() => {
     if (!("speechSynthesis" in window)) return;
@@ -281,8 +311,8 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
       return;
     }
 
-    const halalText = result.halal_status.includes("حلال") ? t("voiceHalal") :
-                      result.halal_status.includes("حرام") ? t("voiceHaram") :
+    const halalText = displayHalalStatus.includes("حلال") ? t("voiceHalal") :
+                      displayHalalStatus.includes("حرام") ? t("voiceHaram") :
                       t("voiceSuspicious");
 
     const text = `${result.product_name}. ${halalText}. ${result.summary}`;
@@ -294,7 +324,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
 
     setIsSpeaking(true);
     window.speechSynthesis.speak(utterance);
-  }, [result, isSpeaking, lang, t]);
+  }, [result, displayHalalStatus, isSpeaking, lang, t]);
 
   return (
     <div className="space-y-5 animate-fade-up">
@@ -309,23 +339,16 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{result.summary}</p>
           </div>
         </div>
-        {/* Score + Confidence bar */}
-        <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.overall_score)} flex items-center justify-between`}>
+        {/* Evidence completeness only — never a food-safety or halal score. */}
+        <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.confidence ?? result.overall_score)}`}>
           <div className="text-center">
-            <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "درجة الأمان" : "Safety Score"}</p>
-            <span className={`text-3xl font-black ${scoreColor(result.overall_score)}`}>
-              {result.overall_score}
+            <p className="text-xs text-muted-foreground mb-1">
+              {lang === "ar" ? "جودة الأدلة المتاحة (وليست درجة أمان)" : lang === "fr" ? "Qualité des preuves (pas un score de sécurité)" : "Evidence quality (not a safety score)"}
+            </p>
+            <span className={`text-3xl font-black ${scoreColor(result.confidence ?? result.overall_score)}`}>
+              {result.confidence ?? result.overall_score}%
             </span>
-            <span className="text-lg text-muted-foreground">/100</span>
           </div>
-          {result.confidence != null && (
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-1">{lang === "ar" ? "نسبة الثقة" : "Confidence"}</p>
-              <span className={`text-3xl font-black ${scoreColor(result.confidence)}`}>
-                {result.confidence}%
-              </span>
-            </div>
-          )}
         </div>
         {/* Halal status banner */}
         <div className={`px-5 py-4 border-t flex items-center justify-between ${halal.bg}`}>
@@ -340,8 +363,50 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
         </div>
       </div>
 
+      <div className="grid gap-2 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => {
+            const saved = saveComparisonProduct(result);
+            if (saved.status === "limit") {
+              toast.error(lang === "ar" ? "وصلت إلى الحد الأقصى: 4 منتجات. احذف منتجاً من المختبر أولاً." : lang === "fr" ? "Limite de 4 produits atteinte. Retirez-en un du comparateur." : "The 4-product limit is reached. Remove one item from the comparison lab first.");
+            } else if (saved.status === "storage") {
+              toast.error(lang === "ar" ? "تعذّر الحفظ على هذا الجهاز. تحقق من مساحة المتصفح." : lang === "fr" ? "Impossible d’enregistrer sur cet appareil." : "Could not save on this device. Check browser storage.");
+            } else {
+              toast.success(lang === "ar" ? (saved.status === "updated" ? "تم تحديث المنتج في المقارنة" : "أُضيف المنتج إلى المقارنة") : lang === "fr" ? (saved.status === "updated" ? "Produit mis à jour dans la comparaison" : "Produit ajouté à la comparaison") : (saved.status === "updated" ? "Product updated in comparison" : "Product added to comparison"));
+            }
+          }}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm font-bold text-primary transition hover:-translate-y-0.5 hover:bg-primary/15"
+        >
+          <BookmarkPlus className="h-4 w-4" />
+          {lang === "ar" ? "أضف إلى المقارنة الذكية" : lang === "fr" ? "Ajouter à la comparaison" : "Add to smart comparison"}
+        </button>
+        <Link
+          to="/مقارنة-المنتجات"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card/80 px-4 py-3 text-sm font-bold text-foreground transition hover:-translate-y-0.5 hover:border-primary/40"
+        >
+          <ArrowLeftRight className="h-4 w-4" />
+          {lang === "ar" ? "افتح مختبر المقارنة" : lang === "fr" ? "Ouvrir le comparateur" : "Open comparison lab"}
+        </Link>
+      </div>
+
+      <Link
+        to={`/chat?question=${encodeURIComponent(aiQuestion)}`}
+        className="flex items-center gap-3 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 to-cyan-500/5 p-4 transition hover:border-primary/50 hover:bg-primary/10"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <Bot className="h-6 w-6" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-black text-foreground">{lang === "ar" ? "اسأل محمد AI عن هذه النتيجة" : lang === "fr" ? "Demander à Mohammed AI à propos du résultat" : "Ask Mohammed AI about this result"}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{lang === "ar" ? "يفتح محادثة بسؤال جاهز عن المنتج · يتطلب Premium." : lang === "fr" ? "Ouvre une discussion préremplie · Premium requis." : "Opens a pre-filled chat · Premium required."}</span>
+        </span>
+        <span className="text-primary">›</span>
+      </Link>
+
       {/* Verification engine output */}
       <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
+      <IngredientRadarPanel result={result} />
       {imagePreview.startsWith("data:image/") && (
         <IngredientPhotoHighlights image={imagePreview} result={result} />
       )}
@@ -355,16 +420,13 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           <div className="space-y-3">
             {result.harmful_ingredients.map((ing, i) => (
-              <IngredientCard key={i} ingredient={ing} type="harmful" t={t} />
+              <IngredientCard key={i} ingredient={ing} type="harmful" t={t} lang={lang} />
             ))}
           </div>
         </div>
       )}
 
-      {/* Ad after harmful */}
-      <AdBanner slot="results-mid" size="medium" />
-
-      {/* Suspicious */}
+{/* Suspicious */}
       {result.suspicious_ingredients.length > 0 && (
         <div className="animate-fade-up" style={{ animationDelay: "0.2s" }}>
           <div className="flex items-center gap-2 mb-3">
@@ -373,7 +435,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           <div className="space-y-3">
             {result.suspicious_ingredients.map((ing, i) => (
-              <IngredientCard key={i} ingredient={ing} type="suspicious" t={t} />
+              <IngredientCard key={i} ingredient={ing} type="suspicious" t={t} lang={lang} />
             ))}
           </div>
         </div>
@@ -388,7 +450,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
           </div>
           <div className="space-y-3">
             {result.safe_ingredients.map((ing, i) => (
-              <IngredientCard key={i} ingredient={ing} type="safe" t={t} />
+              <IngredientCard key={i} ingredient={ing} type="safe" t={t} lang={lang} />
             ))}
           </div>
         </div>
@@ -443,9 +505,7 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
       )}
 
       {/* Ad bottom */}
-      <AdBanner slot="results-bottom" size="large" />
-
-      {/* Disclaimer */}
+{/* Disclaimer */}
       <div className="animate-fade-up rounded-xl bg-muted/50 border p-4 text-center" style={{ animationDelay: "0.5s" }}>
         <div className="flex items-center justify-center gap-2 mb-1">
           <Info className="w-4 h-4 text-muted-foreground" />

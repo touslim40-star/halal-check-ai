@@ -497,6 +497,12 @@ export type Database = {
           },
         ]
       }
+      scan_reward_events: {
+        Row: { created_at: string; id: string; points_awarded: number; reward_date: string; scan_fingerprint: string; user_id: string }
+        Insert: { created_at?: string; id?: string; points_awarded?: number; reward_date: string; scan_fingerprint: string; user_id: string }
+        Update: { created_at?: string; id?: string; points_awarded?: number; reward_date?: string; scan_fingerprint?: string; user_id?: string }
+        Relationships: []
+      }
       user_points: {
         Row: {
           created_at: string | null

@@ -1,21 +1,40 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { AnalysisResult } from "@/components/AnalysisResults";
+import type { Language } from "@/i18n/translations";
 
-export type Lang = "ar" | "fr" | "en";
+type LegacyMessageLanguage = "ar" | "fr" | "en";
+export type Lang = Language;
 
 export interface ScanInput {
   barcode?: string;
   image_base64?: string;
+  images_base64?: string[];
   ingredients_text?: string;
   product_name?: string;
   recheck?: boolean;
+  response_language?: string;
 }
 
 export type ScanOutcome =
   | { ok: true; result: AnalysisResult }
   | { ok: false; code: string; message: string; hint?: string };
 
-const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>> = {
+const MESSAGES: Record<string, Record<LegacyMessageLanguage, { message: string; hint?: string }>> = {
+  invalid_barcode: {
+    ar: { message: "الباركود غير صالح.", hint: "استخدم باركوداً مكوّناً من 8 أو 12 أو 13 أو 14 رقماً." },
+    fr: { message: "Code-barres invalide.", hint: "Utilisez un code de 8, 12, 13 ou 14 chiffres." },
+    en: { message: "Invalid barcode.", hint: "Use an 8, 12, 13 or 14-digit product barcode." },
+  },
+  invalid_image: {
+    ar: { message: "صيغة الصورة غير مدعومة.", hint: "استخدم صورة JPG أو PNG أو WebP." },
+    fr: { message: "Format d’image non pris en charge.", hint: "Utilisez une image JPG, PNG ou WebP." },
+    en: { message: "Unsupported image format.", hint: "Use a JPG, PNG or WebP image." },
+  },
+  ai_timeout: {
+    ar: { message: "تأخر محرك التحليل في الاستجابة.", hint: "تحقق من الاتصال ثم أعد المحاولة." },
+    fr: { message: "Le moteur d’analyse met trop de temps à répondre.", hint: "Vérifiez votre connexion puis réessayez." },
+    en: { message: "The analysis service timed out.", hint: "Check your connection and try again." },
+  },
   no_input: {
     ar: { message: "لا يوجد ما يمكن تحليله.", hint: "امسح باركود أو صوّر قائمة المكونات." },
     fr: { message: "Rien à analyser.", hint: "Scannez un code-barres ou photographiez les ingrédients." },
@@ -57,9 +76,9 @@ const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>>
     en: { message: "Analysis credits exhausted.", hint: "Add credits to continue." },
   },
   quota_exceeded: {
-    ar: { message: "انتهت فحوصاتك المجانية لليوم (5).", hint: "اشترك في Premium لفحوصات غير محدودة." },
-    fr: { message: "Vos 5 analyses gratuites du jour sont épuisées.", hint: "Passez Premium pour des analyses illimitées." },
-    en: { message: "You've used your 5 free scans for today.", hint: "Go Premium for unlimited scans." },
+    ar: { message: "انتهت فحوصاتك المجانية لليوم (3).", hint: "اشترك في Premium لفحوصات غير محدودة." },
+    fr: { message: "Vos 3 analyses gratuites du jour sont épuisées.", hint: "Passez Premium pour des analyses illimitées." },
+    en: { message: "You've used your 3 free scans for today.", hint: "Go Premium for unlimited scans." },
   },
   unauthorized: {
     ar: { message: "يجب تسجيل الدخول لإجراء الفحص.", hint: "أنشئ حسابًا مجانيًا في ثوانٍ." },
@@ -85,7 +104,8 @@ const MESSAGES: Record<string, Record<Lang, { message: string; hint?: string }>>
 
 export function scanErrorText(code: string, lang: Lang) {
   const entry = MESSAGES[code] || MESSAGES.ai_failed;
-  return entry[lang] || entry.ar;
+  const messageLanguage: LegacyMessageLanguage = lang === "ar" ? "ar" : lang === "fr" ? "fr" : "en";
+  return entry[messageLanguage] || entry.en || entry.ar;
 }
 
 /**
@@ -94,7 +114,7 @@ export function scanErrorText(code: string, lang: Lang) {
  */
 export const SCAN_TIMEOUT_MS = 60_000;
 
-export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal): Promise<ScanOutcome> {
+export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal, responseLanguage: string = lang): Promise<ScanOutcome> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return { ok: false, code: "offline", ...scanErrorText("offline", lang) };
   }
@@ -107,7 +127,7 @@ export async function runScan(input: ScanInput, lang: Lang, signal?: AbortSignal
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, SCAN_TIMEOUT_MS);
   let response: { data: (AnalysisResult & { error_code?: string }) | null; error: Error | null };
   try {
-    response = await supabase.functions.invoke<AnalysisResult & { error_code?: string }>("scan-verify", { body: input, signal: controller.signal });
+    response = await supabase.functions.invoke<AnalysisResult & { error_code?: string }>("scan-verify", { body: { ...input, response_language: responseLanguage }, signal: controller.signal });
   } catch {
     const code = timedOut ? "scan_timeout" : signal?.aborted ? "cancelled" : "ai_failed";
     return { ok: false, code, ...scanErrorText(code, lang) };

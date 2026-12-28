@@ -47,10 +47,10 @@ export default function PremiumBanner() {
 
   const sub =
     lang === "ar"
-      ? "فحوصات غير محدودة · بدون إعلانات · AI متقدم · تقارير شهرية"
+      ? "فحوصات غير محدودة · بدون إعلانات · AI متقدم · وضع دون إنترنت"
       : lang === "fr"
-      ? "Scans illimités · Sans pub · IA avancée · Rapports mensuels"
-      : "Unlimited scans · Ad-free · Advanced AI · Monthly reports";
+      ? "Scans illimités · Sans pub · IA avancée · Mode hors ligne"
+      : "Unlimited scans · Ad-free · Advanced AI · Offline reference";
 
   const cta = lang === "ar" ? "ترقية الآن" : lang === "fr" ? "Mettre à niveau" : "Upgrade Now";
 

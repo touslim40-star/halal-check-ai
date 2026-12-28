@@ -5,14 +5,14 @@ import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Bell, Trophy, Gift, MapPin, Moon, History, Users, Crown,
-  BookOpen, LayoutGrid, Heart, Bot, Sparkles, BarChart3, FileText
+  BookOpen, LayoutGrid, Heart, Bot, Sparkles, BarChart3, FileText, ShoppingBasket
 } from "lucide-react";
 
 const MoreHub = () => {
   const { lang } = useLanguage();
   const isAr = lang === "ar";
   const isFr = lang === "fr";
-  const dir = isAr ? "rtl" : "ltr";
+  const dir = isAr || lang === "ur" || lang === "fa" || lang === "he" ? "rtl" : "ltr";
 
   const T = {
     title: isAr ? "المزيد" : isFr ? "Plus" : "More",
@@ -38,7 +38,8 @@ const MoreHub = () => {
     { to: "/قائمة-المكونات", icon: LayoutGrid, label: isAr ? "موسوعة المكونات" : isFr ? "Ingrédients" : "Ingredients", color: "bg-teal-500" },
     { to: "/education", icon: BookOpen, label: isAr ? "تعليم الحلال" : isFr ? "Éducation halal" : "Halal Education", color: "bg-orange-500" },
     { to: "/مقالات", icon: FileText, label: isAr ? "المقالات" : isFr ? "Articles" : "Articles", color: "bg-cyan-500" },
-    { to: "/محمد-ai", icon: Bot, label: isAr ? "محمد AI" : "Mohammed AI", color: "bg-violet-500" },
+    { to: "/المرافق-الذكي", icon: Bot, label: isAr ? "المرافق الذكي" : isFr ? "Compagnon intelligent" : "Smart Companion", color: "bg-violet-500" },
+    { to: "/سلة-الحلال", icon: ShoppingBasket, label: isAr ? "سلة الحلال الذكية" : isFr ? "Panier halal intelligent" : "Smart Halal Basket", color: "bg-emerald-500" },
     { to: "/الاشتراك", icon: Crown, label: isAr ? "الاشتراك المميز" : isFr ? "Abonnement Premium" : "Premium", color: "bg-amber-500" },
   ];
 

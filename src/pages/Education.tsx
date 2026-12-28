@@ -52,8 +52,9 @@ const tips = {
 const Education = () => {
   const { t, lang } = useLanguage();
 
-  const getDesc = (item: { ar: string; fr: string; en: string }) => item[lang];
-  const currentTips = tips[lang];
+  const displayLang = lang === "ar" || lang === "fr" ? lang : "en";
+  const getDesc = (item: { ar: string; fr: string; en: string }) => item[displayLang];
+  const currentTips = tips[displayLang];
 
   return (
     <div className="min-h-screen bg-background transition-colors">

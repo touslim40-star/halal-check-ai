@@ -1,6 +1,9 @@
-export type Language = "ar" | "fr" | "en";
+import type { AnalysisLanguage } from "@/lib/analysisLanguages";
 
-export const translations: Record<Language, Record<string, string>> = {
+/** Interface locale codes supported by the language picker. */
+export type Language = AnalysisLanguage;
+
+export const translations: Partial<Record<Language, Record<string, string>>> = {
   ar: {
     photoHighlights: "المكونات على الصورة",
     photoRisky: "خطِر",
@@ -54,6 +57,10 @@ export const translations: Record<Language, Record<string, string>> = {
     darkMode: "الوضع الداكن",
     lightMode: "الوضع الفاتح",
     language: "اللغة",
+    interfaceLanguage: "لغة الواجهة",
+    analysisLanguage: "لغة نتائج الذكاء الاصطناعي",
+    changeLanguage: "تغيير اللغة",
+    toggleTheme: "تغيير المظهر",
     halal: "حلال",
     haram: "حرام",
     suspicious: "مشبوه",
@@ -137,6 +144,10 @@ export const translations: Record<Language, Record<string, string>> = {
     darkMode: "Mode sombre",
     lightMode: "Mode clair",
     language: "Langue",
+    interfaceLanguage: "Langue de l’interface",
+    analysisLanguage: "Langue des résultats IA",
+    changeLanguage: "Changer de langue",
+    toggleTheme: "Changer de thème",
     halal: "Halal",
     haram: "Haram",
     suspicious: "Suspect",
@@ -220,6 +231,10 @@ export const translations: Record<Language, Record<string, string>> = {
     darkMode: "Dark Mode",
     lightMode: "Light Mode",
     language: "Language",
+    interfaceLanguage: "Interface language",
+    analysisLanguage: "AI result language",
+    changeLanguage: "Change language",
+    toggleTheme: "Toggle appearance",
     halal: "Halal",
     haram: "Haram",
     suspicious: "Suspicious",
@@ -254,8 +269,255 @@ export const translations: Record<Language, Record<string, string>> = {
 
 export const languageNames: Record<Language, string> = {
   ar: "العربية",
-  fr: "Français",
   en: "English",
+  fr: "Français",
+  es: "Español",
+  de: "Deutsch",
+  pt: "Português",
+  it: "Italiano",
+  nl: "Nederlands",
+  tr: "Türkçe",
+  ur: "اردو",
+  fa: "فارسی",
+  id: "Bahasa Indonesia",
+  ms: "Bahasa Melayu",
+  bn: "বাংলা",
+  hi: "हिन्दी",
+  ru: "Русский",
+  zh: "简体中文",
+  ja: "日本語",
+  ko: "한국어",
+  sw: "Kiswahili",
+  ha: "Hausa",
+  yo: "Yorùbá",
+  am: "አማርኛ",
+  th: "ไทย",
+  vi: "Tiếng Việt",
+  pl: "Polski",
+  uk: "Українська",
+  sv: "Svenska",
+  el: "Ελληνικά",
+  he: "עברית",
 };
 
-export const isRTL = (lang: Language) => lang === "ar";
+
+/**
+ * Fully localized navigation and first-run controls for the 30 interface locales.
+ * The larger page-by-page dictionaries are being migrated in batches; missing keys
+ * intentionally fall back to English rather than displaying a missing-key token.
+ */
+export const localeEssentials: Partial<Record<Language, Record<string, string>>> = {
+  ar: {
+    navHome: "الفحص", navAssistant: "المساعد الذكي", navIslam: "إسلامي", navRewards: "المكافآت", navMore: "المزيد",
+    language: "اللغة", interfaceLanguage: "لغة الواجهة", analysisLanguage: "لغة نتائج الذكاء الاصطناعي",
+    changeLanguage: "تغيير اللغة", toggleTheme: "تغيير المظهر", chooseAppLanguage: "اختر لغة التطبيق",
+    continue: "متابعة", skip: "تخطي", previous: "السابق", next: "التالي", getStarted: "ابدأ الآن",
+    createFreeAccount: "إنشاء حساب مجاني", tryDemo: "جرّب الفحص التجريبي", darkMode: "الوضع الداكن", lightMode: "الوضع الفاتح",
+  },
+  en: {
+    navHome: "Scan", navAssistant: "AI Assistant", navIslam: "Islamic", navRewards: "Rewards", navMore: "More",
+    language: "Language", interfaceLanguage: "Interface language", analysisLanguage: "AI result language",
+    changeLanguage: "Change language", toggleTheme: "Change appearance", chooseAppLanguage: "Choose your app language",
+    continue: "Continue", skip: "Skip", previous: "Previous", next: "Next", getStarted: "Get started",
+    createFreeAccount: "Create free account", tryDemo: "Try a demo scan", darkMode: "Dark mode", lightMode: "Light mode",
+  },
+  fr: {
+    navHome: "Analyse", navAssistant: "Assistant IA", navIslam: "Islam", navRewards: "Récompenses", navMore: "Plus",
+    language: "Langue", interfaceLanguage: "Langue de l’interface", analysisLanguage: "Langue des résultats IA",
+    changeLanguage: "Changer de langue", toggleTheme: "Changer d’apparence", chooseAppLanguage: "Choisissez la langue de l’application",
+    continue: "Continuer", skip: "Passer", previous: "Précédent", next: "Suivant", getStarted: "Commencer",
+    createFreeAccount: "Créer un compte gratuit", tryDemo: "Essayer une analyse démo", darkMode: "Mode sombre", lightMode: "Mode clair",
+  },
+  es: {
+    navHome: "Analizar", navAssistant: "Asistente IA", navIslam: "Islam", navRewards: "Recompensas", navMore: "Más",
+    language: "Idioma", interfaceLanguage: "Idioma de la interfaz", analysisLanguage: "Idioma de los resultados de IA",
+    changeLanguage: "Cambiar idioma", toggleTheme: "Cambiar apariencia", chooseAppLanguage: "Elige el idioma de la aplicación",
+    continue: "Continuar", skip: "Omitir", previous: "Anterior", next: "Siguiente", getStarted: "Comenzar",
+    createFreeAccount: "Crear cuenta gratis", tryDemo: "Probar un análisis de demostración", darkMode: "Modo oscuro", lightMode: "Modo claro",
+  },
+  de: {
+    navHome: "Prüfen", navAssistant: "KI-Assistent", navIslam: "Islam", navRewards: "Belohnungen", navMore: "Mehr",
+    language: "Sprache", interfaceLanguage: "Oberflächensprache", analysisLanguage: "Sprache der KI-Ergebnisse",
+    changeLanguage: "Sprache ändern", toggleTheme: "Darstellung ändern", chooseAppLanguage: "Wähle die App-Sprache",
+    continue: "Weiter", skip: "Überspringen", previous: "Zurück", next: "Weiter", getStarted: "Los geht’s",
+    createFreeAccount: "Kostenloses Konto erstellen", tryDemo: "Demo-Scan testen", darkMode: "Dunkelmodus", lightMode: "Hellmodus",
+  },
+  pt: {
+    navHome: "Analisar", navAssistant: "Assistente IA", navIslam: "Islâmico", navRewards: "Recompensas", navMore: "Mais",
+    language: "Idioma", interfaceLanguage: "Idioma da interface", analysisLanguage: "Idioma dos resultados da IA",
+    changeLanguage: "Alterar idioma", toggleTheme: "Alterar aparência", chooseAppLanguage: "Escolha o idioma do aplicativo",
+    continue: "Continuar", skip: "Pular", previous: "Anterior", next: "Próximo", getStarted: "Começar",
+    createFreeAccount: "Criar conta gratuita", tryDemo: "Experimentar análise de demonstração", darkMode: "Modo escuro", lightMode: "Modo claro",
+  },
+  it: {
+    navHome: "Scansione", navAssistant: "Assistente IA", navIslam: "Islam", navRewards: "Premi", navMore: "Altro",
+    language: "Lingua", interfaceLanguage: "Lingua dell’interfaccia", analysisLanguage: "Lingua dei risultati IA",
+    changeLanguage: "Cambia lingua", toggleTheme: "Cambia aspetto", chooseAppLanguage: "Scegli la lingua dell’app",
+    continue: "Continua", skip: "Salta", previous: "Precedente", next: "Avanti", getStarted: "Inizia",
+    createFreeAccount: "Crea un account gratuito", tryDemo: "Prova una scansione demo", darkMode: "Modalità scura", lightMode: "Modalità chiara",
+  },
+  nl: {
+    navHome: "Scannen", navAssistant: "AI-assistent", navIslam: "Islamitisch", navRewards: "Beloningen", navMore: "Meer",
+    language: "Taal", interfaceLanguage: "Interfacetaal", analysisLanguage: "Taal van AI-resultaten",
+    changeLanguage: "Taal wijzigen", toggleTheme: "Weergave wijzigen", chooseAppLanguage: "Kies de taal van de app",
+    continue: "Doorgaan", skip: "Overslaan", previous: "Vorige", next: "Volgende", getStarted: "Aan de slag",
+    createFreeAccount: "Gratis account aanmaken", tryDemo: "Proefscan proberen", darkMode: "Donkere modus", lightMode: "Lichte modus",
+  },
+  tr: {
+    navHome: "Tara", navAssistant: "Yapay zekâ asistanı", navIslam: "İslami", navRewards: "Ödüller", navMore: "Daha fazla",
+    language: "Dil", interfaceLanguage: "Arayüz dili", analysisLanguage: "Yapay zekâ sonuç dili",
+    changeLanguage: "Dili değiştir", toggleTheme: "Görünümü değiştir", chooseAppLanguage: "Uygulama dilini seçin",
+    continue: "Devam et", skip: "Atla", previous: "Önceki", next: "Sonraki", getStarted: "Başla",
+    createFreeAccount: "Ücretsiz hesap oluştur", tryDemo: "Deneme taramasını dene", darkMode: "Koyu mod", lightMode: "Açık mod",
+  },
+  ur: {
+    navHome: "اسکین", navAssistant: "AI معاون", navIslam: "اسلامی", navRewards: "انعامات", navMore: "مزید",
+    language: "زبان", interfaceLanguage: "انٹرفیس کی زبان", analysisLanguage: "AI نتائج کی زبان",
+    changeLanguage: "زبان تبدیل کریں", toggleTheme: "ظاہری شکل تبدیل کریں", chooseAppLanguage: "ایپ کی زبان منتخب کریں",
+    continue: "جاری رکھیں", skip: "چھوڑیں", previous: "پچھلا", next: "اگلا", getStarted: "شروع کریں",
+    createFreeAccount: "مفت اکاؤنٹ بنائیں", tryDemo: "آزمائشی اسکین کریں", darkMode: "ڈارک موڈ", lightMode: "لائٹ موڈ",
+  },
+  fa: {
+    navHome: "اسکن", navAssistant: "دستیار هوشمند", navIslam: "اسلامی", navRewards: "پاداش‌ها", navMore: "بیشتر",
+    language: "زبان", interfaceLanguage: "زبان رابط کاربری", analysisLanguage: "زبان نتایج هوش مصنوعی",
+    changeLanguage: "تغییر زبان", toggleTheme: "تغییر ظاهر", chooseAppLanguage: "زبان برنامه را انتخاب کنید",
+    continue: "ادامه", skip: "رد کردن", previous: "قبلی", next: "بعدی", getStarted: "شروع کنید",
+    createFreeAccount: "ایجاد حساب رایگان", tryDemo: "آزمایش اسکن نمایشی", darkMode: "حالت تاریک", lightMode: "حالت روشن",
+  },
+  id: {
+    navHome: "Pindai", navAssistant: "Asisten AI", navIslam: "Islami", navRewards: "Hadiah", navMore: "Lainnya",
+    language: "Bahasa", interfaceLanguage: "Bahasa antarmuka", analysisLanguage: "Bahasa hasil AI",
+    changeLanguage: "Ganti bahasa", toggleTheme: "Ubah tampilan", chooseAppLanguage: "Pilih bahasa aplikasi",
+    continue: "Lanjutkan", skip: "Lewati", previous: "Sebelumnya", next: "Berikutnya", getStarted: "Mulai",
+    createFreeAccount: "Buat akun gratis", tryDemo: "Coba pemindaian demo", darkMode: "Mode gelap", lightMode: "Mode terang",
+  },
+  ms: {
+    navHome: "Imbas", navAssistant: "Pembantu AI", navIslam: "Islamik", navRewards: "Ganjaran", navMore: "Lagi",
+    language: "Bahasa", interfaceLanguage: "Bahasa antara muka", analysisLanguage: "Bahasa keputusan AI",
+    changeLanguage: "Tukar bahasa", toggleTheme: "Tukar paparan", chooseAppLanguage: "Pilih bahasa aplikasi",
+    continue: "Teruskan", skip: "Langkau", previous: "Sebelumnya", next: "Seterusnya", getStarted: "Mulakan",
+    createFreeAccount: "Cipta akaun percuma", tryDemo: "Cuba imbasan demo", darkMode: "Mod gelap", lightMode: "Mod cerah",
+  },
+  bn: {
+    navHome: "স্ক্যান", navAssistant: "এআই সহকারী", navIslam: "ইসলামিক", navRewards: "পুরস্কার", navMore: "আরও",
+    language: "ভাষা", interfaceLanguage: "ইন্টারফেসের ভাষা", analysisLanguage: "এআই ফলাফলের ভাষা",
+    changeLanguage: "ভাষা পরিবর্তন", toggleTheme: "চেহারা পরিবর্তন", chooseAppLanguage: "অ্যাপের ভাষা নির্বাচন করুন",
+    continue: "চালিয়ে যান", skip: "এড়িয়ে যান", previous: "আগে", next: "পরবর্তী", getStarted: "শুরু করুন",
+    createFreeAccount: "বিনামূল্যে অ্যাকাউন্ট তৈরি করুন", tryDemo: "ডেমো স্ক্যান চেষ্টা করুন", darkMode: "ডার্ক মোড", lightMode: "লাইট মোড",
+  },
+  hi: {
+    navHome: "स्कैन", navAssistant: "एआई सहायक", navIslam: "इस्लामी", navRewards: "इनाम", navMore: "और",
+    language: "भाषा", interfaceLanguage: "इंटरफ़ेस की भाषा", analysisLanguage: "एआई परिणामों की भाषा",
+    changeLanguage: "भाषा बदलें", toggleTheme: "रूप बदलें", chooseAppLanguage: "ऐप की भाषा चुनें",
+    continue: "जारी रखें", skip: "छोड़ें", previous: "पिछला", next: "अगला", getStarted: "शुरू करें",
+    createFreeAccount: "मुफ़्त खाता बनाएँ", tryDemo: "डेमो स्कैन आज़माएँ", darkMode: "डार्क मोड", lightMode: "लाइट मोड",
+  },
+  ru: {
+    navHome: "Сканировать", navAssistant: "ИИ-помощник", navIslam: "Ислам", navRewards: "Награды", navMore: "Ещё",
+    language: "Язык", interfaceLanguage: "Язык интерфейса", analysisLanguage: "Язык результатов ИИ",
+    changeLanguage: "Сменить язык", toggleTheme: "Изменить оформление", chooseAppLanguage: "Выберите язык приложения",
+    continue: "Продолжить", skip: "Пропустить", previous: "Назад", next: "Далее", getStarted: "Начать",
+    createFreeAccount: "Создать бесплатный аккаунт", tryDemo: "Попробовать демо-сканирование", darkMode: "Тёмная тема", lightMode: "Светлая тема",
+  },
+  zh: {
+    navHome: "扫描", navAssistant: "AI 助手", navIslam: "伊斯兰", navRewards: "奖励", navMore: "更多",
+    language: "语言", interfaceLanguage: "界面语言", analysisLanguage: "AI 结果语言",
+    changeLanguage: "更改语言", toggleTheme: "更改外观", chooseAppLanguage: "选择应用语言",
+    continue: "继续", skip: "跳过", previous: "上一步", next: "下一步", getStarted: "开始使用",
+    createFreeAccount: "创建免费账户", tryDemo: "试用演示扫描", darkMode: "深色模式", lightMode: "浅色模式",
+  },
+  ja: {
+    navHome: "スキャン", navAssistant: "AIアシスタント", navIslam: "イスラム", navRewards: "報酬", navMore: "その他",
+    language: "言語", interfaceLanguage: "インターフェースの言語", analysisLanguage: "AI結果の言語",
+    changeLanguage: "言語を変更", toggleTheme: "表示を変更", chooseAppLanguage: "アプリの言語を選択してください",
+    continue: "続行", skip: "スキップ", previous: "戻る", next: "次へ", getStarted: "始める",
+    createFreeAccount: "無料アカウントを作成", tryDemo: "デモスキャンを試す", darkMode: "ダークモード", lightMode: "ライトモード",
+  },
+  ko: {
+    navHome: "스캔", navAssistant: "AI 도우미", navIslam: "이슬람", navRewards: "보상", navMore: "더보기",
+    language: "언어", interfaceLanguage: "인터페이스 언어", analysisLanguage: "AI 결과 언어",
+    changeLanguage: "언어 변경", toggleTheme: "화면 모양 변경", chooseAppLanguage: "앱 언어를 선택하세요",
+    continue: "계속", skip: "건너뛰기", previous: "이전", next: "다음", getStarted: "시작하기",
+    createFreeAccount: "무료 계정 만들기", tryDemo: "데모 스캔 해보기", darkMode: "다크 모드", lightMode: "라이트 모드",
+  },
+  sw: {
+    navHome: "Changanua", navAssistant: "Msaidizi wa AI", navIslam: "Kiislamu", navRewards: "Zawadi", navMore: "Zaidi",
+    language: "Lugha", interfaceLanguage: "Lugha ya kiolesura", analysisLanguage: "Lugha ya matokeo ya AI",
+    changeLanguage: "Badilisha lugha", toggleTheme: "Badilisha mwonekano", chooseAppLanguage: "Chagua lugha ya programu",
+    continue: "Endelea", skip: "Ruka", previous: "Iliyotangulia", next: "Inayofuata", getStarted: "Anza",
+    createFreeAccount: "Fungua akaunti ya bure", tryDemo: "Jaribu uchanganuzi wa majaribio", darkMode: "Hali nyeusi", lightMode: "Hali angavu",
+  },
+  ha: {
+    navHome: "Duba", navAssistant: "Mataimakin AI", navIslam: "Na Musulunci", navRewards: "Kyaututtuka", navMore: "Ƙari",
+    language: "Harshe", interfaceLanguage: "Harshen manhaja", analysisLanguage: "Harshen sakamakon AI",
+    changeLanguage: "Canza harshe", toggleTheme: "Canza kamanni", chooseAppLanguage: "Zaɓi harshen manhajar",
+    continue: "Ci gaba", skip: "Tsallake", previous: "Na baya", next: "Na gaba", getStarted: "Fara",
+    createFreeAccount: "Ƙirƙiri asusun kyauta", tryDemo: "Gwada binciken samfuri", darkMode: "Yanayin duhu", lightMode: "Yanayin haske",
+  },
+  yo: {
+    navHome: "Ṣàyẹ̀wò", navAssistant: "Olùrànlọ́wọ́ AI", navIslam: "Ìmísílámù", navRewards: "Ẹ̀bùn", navMore: "Sí i",
+    language: "Èdè", interfaceLanguage: "Èdè ojú-ìwé", analysisLanguage: "Èdè èsì AI",
+    changeLanguage: "Yí èdè padà", toggleTheme: "Yí ìrísí padà", chooseAppLanguage: "Yan èdè ìṣàfilọ́lẹ̀",
+    continue: "Tẹ̀síwájú", skip: "Fò ó", previous: "Tẹ́lẹ̀", next: "Tókàn", getStarted: "Bẹ̀rẹ̀",
+    createFreeAccount: "Ṣẹ̀dá àkọọ́lẹ̀ ọ̀fẹ́", tryDemo: "Dán àyẹ̀wò àpẹẹrẹ wò", darkMode: "Ìrísí òkùnkùn", lightMode: "Ìrísí ìmọ́lẹ̀",
+  },
+  am: {
+    navHome: "ምርመራ", navAssistant: "የAI ረዳት", navIslam: "እስላማዊ", navRewards: "ሽልማቶች", navMore: "ተጨማሪ",
+    language: "ቋንቋ", interfaceLanguage: "የመተግበሪያ ቋንቋ", analysisLanguage: "የAI ውጤት ቋንቋ",
+    changeLanguage: "ቋንቋ ቀይር", toggleTheme: "መልክ ቀይር", chooseAppLanguage: "የመተግበሪያውን ቋንቋ ይምረጡ",
+    continue: "ቀጥል", skip: "ዝለል", previous: "ቀዳሚ", next: "ቀጣይ", getStarted: "ጀምር",
+    createFreeAccount: "ነፃ መለያ ፍጠር", tryDemo: "የሙከራ ምርመራ ይሞክሩ", darkMode: "ጨለማ ሁነታ", lightMode: "ብርሃን ሁነታ",
+  },
+  th: {
+    navHome: "สแกน", navAssistant: "ผู้ช่วย AI", navIslam: "อิสลาม", navRewards: "รางวัล", navMore: "เพิ่มเติม",
+    language: "ภาษา", interfaceLanguage: "ภาษาของอินเทอร์เฟซ", analysisLanguage: "ภาษาผลลัพธ์ AI",
+    changeLanguage: "เปลี่ยนภาษา", toggleTheme: "เปลี่ยนรูปลักษณ์", chooseAppLanguage: "เลือกภาษาของแอป",
+    continue: "ดำเนินการต่อ", skip: "ข้าม", previous: "ก่อนหน้า", next: "ถัดไป", getStarted: "เริ่มต้น",
+    createFreeAccount: "สร้างบัญชีฟรี", tryDemo: "ลองสแกนตัวอย่าง", darkMode: "โหมดมืด", lightMode: "โหมดสว่าง",
+  },
+  vi: {
+    navHome: "Quét", navAssistant: "Trợ lý AI", navIslam: "Hồi giáo", navRewards: "Phần thưởng", navMore: "Thêm",
+    language: "Ngôn ngữ", interfaceLanguage: "Ngôn ngữ giao diện", analysisLanguage: "Ngôn ngữ kết quả AI",
+    changeLanguage: "Đổi ngôn ngữ", toggleTheme: "Đổi giao diện", chooseAppLanguage: "Chọn ngôn ngữ ứng dụng",
+    continue: "Tiếp tục", skip: "Bỏ qua", previous: "Trước", next: "Tiếp theo", getStarted: "Bắt đầu",
+    createFreeAccount: "Tạo tài khoản miễn phí", tryDemo: "Thử quét bản demo", darkMode: "Chế độ tối", lightMode: "Chế độ sáng",
+  },
+  pl: {
+    navHome: "Skanuj", navAssistant: "Asystent AI", navIslam: "Islam", navRewards: "Nagrody", navMore: "Więcej",
+    language: "Język", interfaceLanguage: "Język interfejsu", analysisLanguage: "Język wyników AI",
+    changeLanguage: "Zmień język", toggleTheme: "Zmień wygląd", chooseAppLanguage: "Wybierz język aplikacji",
+    continue: "Kontynuuj", skip: "Pomiń", previous: "Wstecz", next: "Dalej", getStarted: "Rozpocznij",
+    createFreeAccount: "Utwórz bezpłatne konto", tryDemo: "Wypróbuj skan demonstracyjny", darkMode: "Tryb ciemny", lightMode: "Tryb jasny",
+  },
+  uk: {
+    navHome: "Сканувати", navAssistant: "ШІ-помічник", navIslam: "Іслам", navRewards: "Нагороди", navMore: "Ще",
+    language: "Мова", interfaceLanguage: "Мова інтерфейсу", analysisLanguage: "Мова результатів ШІ",
+    changeLanguage: "Змінити мову", toggleTheme: "Змінити вигляд", chooseAppLanguage: "Виберіть мову застосунку",
+    continue: "Продовжити", skip: "Пропустити", previous: "Назад", next: "Далі", getStarted: "Почати",
+    createFreeAccount: "Створити безкоштовний обліковий запис", tryDemo: "Спробувати демосканування", darkMode: "Темний режим", lightMode: "Світлий режим",
+  },
+  sv: {
+    navHome: "Skanna", navAssistant: "AI-assistent", navIslam: "Islamiskt", navRewards: "Belöningar", navMore: "Mer",
+    language: "Språk", interfaceLanguage: "Gränssnittsspråk", analysisLanguage: "Språk för AI-resultat",
+    changeLanguage: "Byt språk", toggleTheme: "Ändra utseende", chooseAppLanguage: "Välj appens språk",
+    continue: "Fortsätt", skip: "Hoppa över", previous: "Föregående", next: "Nästa", getStarted: "Kom igång",
+    createFreeAccount: "Skapa ett kostnadsfritt konto", tryDemo: "Testa en demoskanning", darkMode: "Mörkt läge", lightMode: "Ljust läge",
+  },
+  el: {
+    navHome: "Σάρωση", navAssistant: "Βοηθός AI", navIslam: "Ισλαμικά", navRewards: "Ανταμοιβές", navMore: "Περισσότερα",
+    language: "Γλώσσα", interfaceLanguage: "Γλώσσα διεπαφής", analysisLanguage: "Γλώσσα αποτελεσμάτων AI",
+    changeLanguage: "Αλλαγή γλώσσας", toggleTheme: "Αλλαγή εμφάνισης", chooseAppLanguage: "Επιλέξτε τη γλώσσα της εφαρμογής",
+    continue: "Συνέχεια", skip: "Παράλειψη", previous: "Προηγούμενο", next: "Επόμενο", getStarted: "Ξεκινήστε",
+    createFreeAccount: "Δημιουργία δωρεάν λογαριασμού", tryDemo: "Δοκιμή δοκιμαστικής σάρωσης", darkMode: "Σκούρα λειτουργία", lightMode: "Φωτεινή λειτουργία",
+  },
+  he: {
+    navHome: "סריקה", navAssistant: "עוזר AI", navIslam: "אסלאמי", navRewards: "תגמולים", navMore: "עוד",
+    language: "שפה", interfaceLanguage: "שפת הממשק", analysisLanguage: "שפת תוצאות ה-AI",
+    changeLanguage: "שינוי שפה", toggleTheme: "שינוי מראה", chooseAppLanguage: "בחרו את שפת האפליקציה",
+    continue: "המשך", skip: "דלג", previous: "הקודם", next: "הבא", getStarted: "מתחילים",
+    createFreeAccount: "יצירת חשבון בחינם", tryDemo: "נסו סריקת הדגמה", darkMode: "מצב כהה", lightMode: "מצב בהיר",
+  },
+};
+
+export const isRTL = (lang: Language) =>
+  lang === "ar" || lang === "ur" || lang === "fa" || lang === "he";
