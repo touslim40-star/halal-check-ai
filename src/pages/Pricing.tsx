@@ -99,6 +99,7 @@ const plans: ReadonlyArray<Plan> = [
       { ar: "سلة VIP: حتى 20 قائمة مشتريات مستقلة", fr: "Panier VIP : jusqu’à 20 listes d’achats", en: "VIP Basket: up to 20 separate shopping lists" },
       { ar: "مختبر مقارنة الأسعار بين المتاجر وتحديد أقل سعر مسجّل لكل منتج", fr: "Laboratoire de comparaison des prix entre magasins et repérage du prix saisi le plus bas", en: "Store price comparison lab that highlights the lowest manually recorded price per item" },
       { ar: "مقارنة أسعار نفس المنتج بين متاجر تسجل أسعارها يدوياً، مع إبراز الأرخص", fr: "Comparaison des prix saisis manuellement entre magasins, avec le moins cher mis en évidence", en: "Compare manually entered store prices for each product and highlight the lowest" },
+      { ar: "عدسة الطبق VIP: تعرّف بصري على الأطعمة الظاهرة مع تنبيه بالمكونات التي لا يمكن للصورة كشفها", fr: "Lentille du plat VIP : reconnaissance des aliments visibles avec avertissement sur les ingrédients invisibles", en: "VIP Meal Lens: visual recognition of visible foods with clear warnings about ingredients a photo cannot reveal" },
       { ar: "شارة VIP وتقارير متقدمة", fr: "Badge VIP et rapports avancés", en: "VIP badge and advanced reports" },
       { ar: "أولوية الدعم والميزات التجريبية", fr: "Assistance prioritaire et nouveautés en avant-première", en: "Priority support and early features" },
     ],
