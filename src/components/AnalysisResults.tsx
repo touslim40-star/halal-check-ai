@@ -345,28 +345,41 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{result.summary}</p>
           </div>
         </div>
-        {/* Evidence completeness only — never a food-safety or halal score. */}
-        <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.confidence ?? result.overall_score)}`}>
-          <div className="text-center">
-            <p className="text-xs text-muted-foreground mb-1">
-              {lang === "ar" ? "جودة الأدلة المتاحة (وليست درجة أمان)" : lang === "fr" ? "Qualité des preuves (pas un score de sécurité)" : "Evidence quality (not a safety score)"}
+        {result.image_mode === "plate" ? (
+          <div className="mx-5 mb-4 rounded-xl border border-violet-500/25 bg-violet-500/[0.06] p-4 text-center">
+            <p className="text-sm font-black text-foreground">
+              {lang === "ar" ? "تحليل بصري للطبق فقط" : lang === "fr" ? "Analyse visuelle du plat uniquement" : "Visual meal recognition only"}
             </p>
-            <span className={`text-3xl font-black ${scoreColor(result.confidence ?? result.overall_score)}`}>
-              {result.confidence ?? result.overall_score}%
-            </span>
+            <p className="mt-1 text-xs leading-6 text-muted-foreground">
+              {lang === "ar" ? "لا تصدر هذه الميزة حكماً حلالاً أو حراماً، ولا تُعد شهادة." : lang === "fr" ? "Cette fonction ne rend aucun verdict halal/haram et ne constitue pas une certification." : "This feature does not issue a halal/haram verdict or certification."}
+            </p>
           </div>
-        </div>
-        {/* Halal status banner */}
-        <div className={`px-5 py-4 border-t flex items-center justify-between ${halal.bg}`}>
-          <span className="font-bold text-lg">{t("halalVerdict")}: {halal.label}</span>
-          <button
-            onClick={speakResult}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isSpeaking ? "bg-primary text-primary-foreground animate-pulse-soft" : "bg-background/50 text-foreground hover:bg-background/80"}`}
-            title={t("speakResult")}
-          >
-            {isSpeaking ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-          </button>
-        </div>
+        ) : (
+          <>
+            {/* Evidence completeness only — never a food-safety or halal score. */}
+            <div className={`mx-5 mb-4 rounded-xl p-4 border ${scoreBg(result.confidence ?? result.overall_score)}`}>
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground mb-1">
+                  {lang === "ar" ? "جودة الأدلة المتاحة (وليست درجة أمان)" : lang === "fr" ? "Qualité des preuves (pas un score de sécurité)" : "Evidence quality (not a safety score)"}
+                </p>
+                <span className={`text-3xl font-black ${scoreColor(result.confidence ?? result.overall_score)}`}>
+                  {result.confidence ?? result.overall_score}%
+                </span>
+              </div>
+            </div>
+            {/* Product-level halal status; separate from preliminary ingredient assessment. */}
+            <div className={`px-5 py-4 border-t flex items-center justify-between ${halal.bg}`}>
+              <span className="font-bold text-lg">{t("halalVerdict")}: {halal.label}</span>
+              <button
+                onClick={speakResult}
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${isSpeaking ? "bg-primary text-primary-foreground animate-pulse-soft" : "bg-background/50 text-foreground hover:bg-background/80"}`}
+                title={t("speakResult")}
+              >
+                {isSpeaking ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
