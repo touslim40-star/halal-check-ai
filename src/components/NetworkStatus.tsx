@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { WifiOff } from "lucide-react";
+import { WifiOff, ArrowUpLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function NetworkStatus() {
@@ -33,6 +34,10 @@ export default function NetworkStatus() {
     >
       <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
       <span>{copy}</span>
+      <Link to="/وضع-دون-إنترنت" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-background/70 px-2.5 py-1 font-bold text-foreground hover:border-amber-500/60">
+        {lang === "ar" ? "مركز دون نت" : lang === "fr" ? "Mode hors ligne" : "Offline center"}
+        <ArrowUpLeft className="h-3 w-3" />
+      </Link>
     </div>
   );
 }
