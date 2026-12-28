@@ -22,16 +22,19 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
       empty: "لم نعثر على منتج مطابق. جرّب اسماً آخر أو امسح الباركود.",
       error: "تعذّر البحث الآن. تحقق من الاتصال وأعد المحاولة.",
       min: "أدخل حرفين على الأقل أو باركود المنتج.",
+      invalidBarcode: "رقم الباركود غير صحيح أو رقم التحقق الأخير غير مطابق. أعد قراءة الرمز من العبوة.",
     },
     fr: {
       empty: "Aucun produit trouvé. Essayez un autre nom ou scannez le code-barres.",
       error: "Recherche indisponible. Vérifiez votre connexion et réessayez.",
       min: "Saisissez au moins deux caractères ou un code-barres.",
+      invalidBarcode: "Code-barres invalide ou chiffre de contrôle incorrect. Scannez à nouveau l’emballage.",
     },
     en: {
       empty: "No matching product found. Try another name or scan the barcode.",
       error: "Search is unavailable. Check your connection and try again.",
       min: "Enter at least two characters or a product barcode.",
+      invalidBarcode: "The barcode or its check digit is invalid. Scan the package again.",
     },
   }[displayLang];
 
@@ -47,6 +50,13 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
     // Treat input as a value, never as a raw PostgREST filter expression.
     const nameTerm = raw.replace(/[%_\\]/g, " ").replace(/\s+/g, " ").trim();
     const validBarcode = isValidGtin(raw);
+    const looksLikeBarcode = /^[0-9\s-]{8,20}$/.test(raw);
+    if (looksLikeBarcode && !validBarcode) {
+      setError(copy.invalidBarcode);
+      setResults([]);
+      setSearched(false);
+      return;
+    }
 
     setLoading(true);
     setError("");
