@@ -25,6 +25,8 @@ const labels = {
     hintBarcode: "ضع الباركود داخل الإطار",
     hintPhoto: "صوّر قائمة المكونات داخل الإطار",
     hintPlate: "صوّر طبق الطعام كاملاً من الأعلى قدر الإمكان",
+    blurryPlate: "الصورة غير واضحة. أبعد الهاتف قليلاً حتى يظهر الطبق كاملاً وثبّت التصوير.",
+    capturePlate: "حلّل الطبق",
     scanNow: "SCAN NOW",
     gallery: "المعرض",
     permError: "تعذّر الوصول إلى الكاميرا. تحقق من الأذونات.",
@@ -40,6 +42,8 @@ const labels = {
     hintBarcode: "Placez le code-barres dans le cadre",
     hintPhoto: "Cadrez la liste des ingrédients",
     hintPlate: "Photographiez le plat entier, de préférence du dessus",
+    blurryPlate: "Photo floue. Reculez pour cadrer tout le plat et stabilisez le téléphone.",
+    capturePlate: "Analyser le plat",
     scanNow: "SCAN NOW",
     gallery: "Galerie",
     permError: "Accès caméra refusé. Vérifiez les permissions.",
@@ -55,6 +59,8 @@ const labels = {
     hintBarcode: "Place the barcode inside the frame",
     hintPhoto: "Frame the ingredients list",
     hintPlate: "Photograph the whole meal, preferably from above",
+    blurryPlate: "Blurry photo. Move back until the whole plate fits and hold the camera steady.",
+    capturePlate: "Analyze plate",
     scanNow: "SCAN NOW",
     gallery: "Gallery",
     permError: "Camera access denied. Check permissions.",
@@ -235,13 +241,18 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
     setError("");
     if (navigator.vibrate) navigator.vibrate(40);
     try {
-      // Crop to the on-screen frame, auto-level, sharpen and downscale before sending
+      // Ingredient mode frames the label tightly; VIP plate mode uses a wider frame
+      // and a little more image detail to keep the entire meal visible.
       const crop = cameraFrameCrop({ width: video.videoWidth, height: video.videoHeight },
         video.getBoundingClientRect(), frame.getBoundingClientRect());
-      const prepared = await prepareImage(video, { crop });
+      const prepared = await prepareImage(video, {
+        crop,
+        maxEdge: purpose === "plate" ? 1800 : 1400,
+        quality: purpose === "plate" ? 0.88 : 0.85,
+      });
       if (prepared.blurry || prepared.tooDark) {
         setDetecting(false);
-        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        setError(prepared.tooDark ? l.tooDark : purpose === "plate" ? l.blurryPlate : l.blurry);
         return;
       }
       const blob = await (await fetch(prepared.dataUrl)).blob();
@@ -250,11 +261,11 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
       onPhoto(file, prepared.dataUrl);
     } catch {
       setDetecting(false);
-      setError(l.blurry);
+      setError(purpose === "plate" ? l.blurryPlate : l.blurry);
     } finally {
       busyRef.current = false;
     }
-  }, [onPhoto, stopAll, cameraReady, l.blurry, l.tooDark]);
+  }, [onPhoto, stopAll, cameraReady, purpose, l.blurry, l.blurryPlate, l.tooDark]);
 
   const onGalleryPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -267,7 +278,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
       const prepared = await prepareImage(file);
       if (prepared.tooDark || prepared.blurry) {
         setDetecting(false);
-        setError(prepared.tooDark ? l.tooDark : l.blurry);
+        setError(prepared.tooDark ? l.tooDark : purpose === "plate" ? l.blurryPlate : l.blurry);
         return;
       }
       const blob = await (await fetch(prepared.dataUrl)).blob();
@@ -276,7 +287,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
       onPhoto(prepFile, prepared.dataUrl);
     } catch {
       setDetecting(false);
-      setError(l.blurry);
+      setError(purpose === "plate" ? l.blurryPlate : l.blurry);
     } finally {
       busyRef.current = false;
     }
@@ -315,8 +326,8 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
           data-testid="camera-frame"
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-3xl"
           style={{
-            width: "min(82vw, 360px)",
-            height: mode === "barcode" ? "min(200px, 32vh)" : "min(320px, 40vh)",
+            width: purpose === "plate" ? "min(92vw, 520px)" : "min(82vw, 360px)",
+            height: mode === "barcode" ? "min(200px, 32vh)" : purpose === "plate" ? "min(52vh, 430px)" : "min(320px, 40vh)",
             boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)",
           }}
         >
@@ -332,10 +343,12 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
               }`}
             />
           ))}
-          {/* Scanning line */}
-          <div className="absolute inset-x-3 top-0 h-full overflow-hidden rounded-3xl">
-            <div className="animate-scanline h-[3px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_18px_4px_rgba(52,211,153,0.7)]" />
-          </div>
+          {/* Scanning line is for label photos, not full-meal photography. */}
+          {purpose !== "plate" && (
+            <div className="absolute inset-x-3 top-0 h-full overflow-hidden rounded-3xl">
+              <div className="animate-scanline h-[3px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_18px_4px_rgba(52,211,153,0.7)]" />
+            </div>
+          )}
         </div>
       </div>
 
@@ -409,7 +422,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
                 ? "bg-emerald-500"
                 : "bg-emerald-500/70 cursor-default"
             }`}
-            aria-label={l.hintPhoto}
+            aria-label={purpose === "plate" ? l.capturePlate : l.hintPhoto}
           >
             <span className="absolute inset-1 rounded-full border-[3px] border-white/90" />
             {mode === "photo" ? (
