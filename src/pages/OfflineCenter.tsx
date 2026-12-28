@@ -49,7 +49,8 @@ const COPY = {
     ] as Feature[],
     importantTitle: "مهم حتى لا تختلط عليك النتائج",
     important: "مرجع المكونات المحلي محدود، وليس فحصاً بالذكاء الاصطناعي ولا شهادة حلال ولا فتوى. عدم ظهور مكوّن في المرجع لا يعني أنه حلال. لا نخزن كلمات المرور أو بيانات الدفع في ذاكرة العمل دون اتصال.",
-    goCamera: "افتح الكاميرا والمرجع المحلي",
+    goCamera: "افتح الكاميرا والصور المحفوظة",
+    goReference: "افتح مرجع المكونات",
     allFeatures: "العودة إلى جميع المميزات",
     install: "ثبّت التطبيق أولاً، ثم افتحه مرة واحدة مع الإنترنت حتى ينتهي تنزيل ملفات الشاشات. بعدها تستطيع فتح الواجهة والخصائص المحلية دون اتصال.",
     statusLocal: "يعمل محلياً",
@@ -91,7 +92,8 @@ const COPY = {
     ] as Feature[],
     importantTitle: "Important",
     important: "La référence locale est limitée : elle ne remplace ni l’analyse IA, ni une certification halal, ni un avis religieux. L’absence d’un ingrédient dans la base ne signifie pas qu’il est halal. Les mots de passe et paiements ne sont pas stockés dans le mode hors ligne.",
-    goCamera: "Ouvrir la caméra et la référence",
+    goCamera: "Ouvrir la caméra et les photos",
+    goReference: "Ouvrir la référence des ingrédients",
     allFeatures: "Retour aux fonctionnalités",
     install: "Installez d’abord l’application et ouvrez-la une fois en ligne pour télécharger les fichiers des écrans. Les interfaces et fonctions locales seront ensuite accessibles hors ligne.",
     statusLocal: "Local",
@@ -133,7 +135,8 @@ const COPY = {
     ] as Feature[],
     importantTitle: "Important",
     important: "The local ingredient reference is limited. It is not an AI scan, halal certificate, or religious ruling. An ingredient missing from the reference is not necessarily halal. Passwords and payment details are not stored in offline mode.",
-    goCamera: "Open camera and local reference",
+    goCamera: "Open camera and saved photos",
+    goReference: "Open ingredient reference",
     allFeatures: "Back to all features",
     install: "Install the app first and open it once online so the app screens can be downloaded. The interface and local features can then open offline.",
     statusLocal: "Works locally",
@@ -229,9 +232,12 @@ export default function OfflineCenter() {
           </div>
         </Card>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link to="/#offline-reference" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-md transition hover:-translate-y-0.5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Link to="/#offline-camera-studio" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-md transition hover:-translate-y-0.5">
             <Camera className="h-4 w-4" />{c.goCamera}
+          </Link>
+          <Link to="/#offline-reference" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary/25 bg-card px-4 py-3 text-sm font-bold text-foreground transition hover:border-primary/50">
+            <Database className="h-4 w-4" />{c.goReference}
           </Link>
           <Link to="/المزيد" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition hover:border-primary/40">
             <ArrowLeft className="h-4 w-4" />{c.allFeatures}
