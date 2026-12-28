@@ -18,6 +18,7 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
   useEffect(() => {
     const scannerId = "barcode-reader";
     const scanner = new Html5Qrcode(scannerId, {
+      verbose: false,
       formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
         Html5QrcodeSupportedFormats.EAN_8,
