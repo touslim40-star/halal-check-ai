@@ -49,6 +49,7 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Account = lazy(() => import("./pages/Account"));
 const ProductCompare = lazy(() => import("./pages/ProductCompare"));
 const SmartBasket = lazy(() => import("./pages/SmartBasket"));
+const OfflineCenter = lazy(() => import("./pages/OfflineCenter"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -86,6 +87,9 @@ const App = () => (
                 <Route path="/why-inspect" element={<WhyInspect />} />
                 <Route path="/لماذا-الفحص" element={<WhyInspect />} />
                 
+                <Route path="/وضع-دون-إنترنت" element={<OfflineCenter />} />
+                <Route path="/offline" element={<OfflineCenter />} />
+
                 {/* Ingredient pages */}
                 <Route path="/قائمة-المكونات" element={<IngredientsList />} />
                 <Route path="/المضافات-الغذائية" element={<IngredientsList />} />
