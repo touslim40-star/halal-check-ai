@@ -151,10 +151,10 @@ const Index = () => {
     }
   }, [t, runPipeline]);
 
-  const seoTitle = lang === "ar" ? "HalalCheck AI - فحص المنتجات الحلال بالذكاء الاصطناعي" :
-                   lang === "fr" ? "HalalCheck AI - Vérification halal par IA" :
-                   "HalalCheck AI - AI Halal Product Scanner";
-  const seoDesc = lang === "ar" ? "افحص أي منتج غذائي أو تجميلي في ثوانٍ. تحليل ذكي للمكونات بالذكاء الاصطناعي لمعرفة الحلال من الحرام." :
+  const seoTitle = lang === "ar" ? "فاحص المنتجات الحلال بالذكاء الاصطناعي والباركود | HalalCheck AI" :
+                   lang === "fr" ? "Scanner halal IA : ingrédients et code-barres | HalalCheck AI" :
+                   "AI Halal Ingredient & Barcode Checker | HalalCheck AI";
+  const seoDesc = lang === "ar" ? "هل المنتج حلال؟ افحص مكونات الطعام ومستحضرات التجميل بالصور أو الباركود. تعرّف على المضافات الغذائية وأرقام E مثل E471 والجيلاتين، واعرف ما يحتاج إلى تحقق." :
                   lang === "fr" ? "Vérifiez tout produit alimentaire ou cosmétique en secondes. Analyse IA des ingrédients pour connaître le statut halal." :
                   "Check any food or cosmetic product in seconds. AI-powered ingredient analysis for halal verification.";
 
@@ -263,6 +263,78 @@ const Index = () => {
             <ReferralCard />
             <HowItWorks />
             <TrustSignals />
+            <section aria-labelledby="home-search-guide-title" className="mt-8 space-y-5 rounded-3xl border border-primary/15 bg-card/70 p-5 shadow-sm sm:p-7">
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">{lang === "ar" ? "دليل فحص المكونات" : lang === "fr" ? "Guide des ingrédients" : "Ingredient checking guide"}</p>
+                <h2 id="home-search-guide-title" className="text-xl font-black leading-relaxed text-foreground sm:text-2xl">
+                  {lang === "ar" ? "كيف تعرف مكونات المنتج وهل يحتاج إلى تحقق؟" : lang === "fr" ? "Comment vérifier les ingrédients d’un produit ?" : "How can you check a product’s ingredients?"}
+                </h2>
+                <p className="text-sm leading-8 text-muted-foreground">
+                  {lang === "ar"
+                    ? "يساعدك HalalCheck AI على قراءة قائمة مكونات الأغذية ومستحضرات التجميل، والبحث عن دلالات المضافات الغذائية وأرقام E، وفهم المعلومات المتاحة حول المكونات التي قد يكون مصدرها غير واضح. امسح الباركود أو صوّر الملصق أو أدخل المكونات يدويًا."
+                    : lang === "fr"
+                    ? "HalalCheck AI vous aide à lire les listes d’ingrédients alimentaires et cosmétiques, à comprendre les additifs et les numéros E, et à repérer les informations qui nécessitent une vérification. Scannez un code-barres, photographiez l’étiquette ou saisissez les ingrédients."
+                    : "HalalCheck AI helps you read food and cosmetic ingredient lists, understand food additives and E-numbers, and identify information that may need further checking. Scan a barcode, photograph a label, or enter the ingredients manually."}
+                </p>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <details className="rounded-2xl border border-border/70 bg-background/70 p-4">
+                  <summary className="cursor-pointer font-bold text-foreground">
+                    {lang === "ar" ? "هل E471 حلال؟" : lang === "fr" ? "E471 est-il halal ?" : "Is E471 halal?"}
+                  </summary>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    {lang === "ar"
+                      ? "يرتبط الحكم على E471 بمصدر المواد الدهنية وطريقة التصنيع وشهادة المنتج. لا يكفي رقم المضاف وحده للجزم؛ راجع بيانات الشركة أو جهة اعتماد موثوقة عند غياب المصدر."
+                      : lang === "fr"
+                      ? "Le statut de E471 dépend notamment de l’origine des matières grasses et des informations du fabricant. Le numéro seul ne permet pas toujours de conclure : vérifiez la documentation ou une certification fiable."
+                      : "The status of E471 can depend on the source of the fats and the manufacturer's information. The additive number alone may not be enough; check product documentation or a reliable certification."}
+                  </p>
+                </details>
+                <details className="rounded-2xl border border-border/70 bg-background/70 p-4">
+                  <summary className="cursor-pointer font-bold text-foreground">
+                    {lang === "ar" ? "هل الجيلاتين حلال؟" : lang === "fr" ? "La gélatine est-elle halal ?" : "Is gelatin halal?"}
+                  </summary>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    {lang === "ar"
+                      ? "يعتمد الأمر على مصدر الجيلاتين وشهادة المنتج؛ فقد تختلف المصادر وطرق المعالجة. ابحث عن توضيح صريح من الشركة أو شهادة حلال موثوقة بدل الاعتماد على الاسم وحده."
+                      : lang === "fr"
+                      ? "Cela dépend de la source de la gélatine et de la certification du produit. Recherchez une déclaration claire du fabricant ou une certification halal fiable."
+                      : "It depends on the gelatin source and the product's certification. Look for a clear manufacturer statement or a reliable halal certification rather than relying on the ingredient name alone."}
+                  </p>
+                </details>
+                <details className="rounded-2xl border border-border/70 bg-background/70 p-4">
+                  <summary className="cursor-pointer font-bold text-foreground">
+                    {lang === "ar" ? "كيف أفحص منتجًا بالباركود أو الصورة؟" : lang === "fr" ? "Comment scanner un produit par code-barres ou photo ?" : "How do I scan a product by barcode or photo?"}
+                  </summary>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    {lang === "ar"
+                      ? "افتح الفحص، ثم امسح الباركود أو التقط صورة واضحة لقائمة المكونات. يمكنك أيضًا إدخال النص يدويًا. قارن النتيجة بملصق العبوة ومعلومات الشركة، لأن قواعد البيانات قد لا تحتوي دائمًا على أحدث البيانات."
+                      : lang === "fr"
+                      ? "Ouvrez le scanner, lisez le code-barres ou prenez une photo nette de la liste des ingrédients. Vous pouvez aussi saisir le texte. Comparez toujours le résultat avec l’étiquette et les informations du fabricant."
+                      : "Open the scanner, scan the barcode, or take a clear photo of the ingredient list. You can also type the ingredients. Compare the result with the package label and manufacturer information because databases may not always be up to date."}
+                  </p>
+                </details>
+                <details className="rounded-2xl border border-border/70 bg-background/70 p-4">
+                  <summary className="cursor-pointer font-bold text-foreground">
+                    {lang === "ar" ? "هل يفحص التطبيق مستحضرات التجميل أيضًا؟" : lang === "fr" ? "L’application vérifie-t-elle aussi les cosmétiques ?" : "Can it check cosmetic ingredients too?"}
+                  </summary>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    {lang === "ar"
+                      ? "نعم، يمكنك إدخال قائمة مكونات مستحضرات التجميل أو تصويرها لفهم المكونات ومصادر المعلومات المتاحة. الفحص أداة مساعدة ولا يُعد شهادة اعتماد أو فتوى نهائية."
+                      : lang === "fr"
+                      ? "Oui. Vous pouvez saisir ou photographier la liste des ingrédients cosmétiques. L’analyse est une aide à la compréhension, pas une certification ni un avis religieux définitif."
+                      : "Yes. You can enter or photograph a cosmetic ingredient list to understand the ingredients and available information. The scan is an informational aid, not a certification or a final religious ruling."}
+                  </p>
+                </details>
+              </div>
+              <p className="text-xs leading-6 text-muted-foreground">
+                {lang === "ar"
+                  ? "ملاحظة: نتائج الفحص معلوماتية وتعتمد على البيانات المتاحة؛ تحقّق من الملصق والشركة وجهة الاعتماد عند الحاجة."
+                  : lang === "fr"
+                  ? "Remarque : les résultats dépendent des données disponibles. Vérifiez l’étiquette, le fabricant et l’organisme de certification si nécessaire."
+                  : "Note: results depend on available data. Check the label, manufacturer, and certification body when needed."}
+              </p>
+            </section>
             </div>
           </div>
         )}
