@@ -1,15 +1,22 @@
 /*
- * HalalCheck AI offline application shell.
- * Only public static files and the SPA document are cached. Authentication,
- * profiles, scans, rewards, billing and all API responses are never cached.
+ * HalalCheck AI — installable offline app shell.
+ * Caches only same-origin public application files. Never caches account,
+ * billing, scan, reward, user, storage or API responses.
  */
-const CACHE_PREFIX = "halalcheck-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_PREFIX = "halalcheck-app-";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const CORE_FILES = [
+  "/",
+  "/index.html",
   "/manifest.json",
+  "/favicon.png",
+  "/icon-192.png",
+  "/icon-512.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
+  "/og-image.jpg",
+  "/placeholder.svg",
 ];
 
 function isSameOrigin(url) {
@@ -23,59 +30,64 @@ function isPrivateOrApiPath(pathname) {
     pathname.startsWith("/functions/") ||
     pathname.startsWith("/storage/") ||
     pathname.startsWith("/api/") ||
-    pathname.startsWith("/graphql")
+    pathname.startsWith("/graphql") ||
+    pathname.startsWith("/webhooks/")
   );
 }
 
 function isStaticAsset(pathname) {
-  return /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?|ttf|otf|json)$/i.test(pathname);
+  return /\.(?:m?js|css|png|jpe?g|webp|avif|svg|ico|woff2?|ttf|otf|json)$/i.test(pathname);
 }
 
-async function cacheResponse(cache, url) {
+async function cacheUrl(cache, url) {
   try {
     const response = await fetch(url, { cache: "reload" });
     if (response.ok && response.type !== "opaque") {
       await cache.put(url, response.clone());
-      return response;
+      return true;
     }
   } catch {
-    // A single unavailable icon or optional asset must not prevent SW install.
+    // Optional files may be unavailable; they must not block app installation.
   }
-  return null;
+  return false;
+}
+
+async function readPrecacheManifest() {
+  try {
+    const response = await fetch("/precache-manifest.json", { cache: "no-store" });
+    if (!response.ok) return [];
+    const files = await response.json();
+    if (!Array.isArray(files)) return [];
+    return files.filter((path) => {
+      if (typeof path !== "string") return false;
+      try {
+        const url = new URL(path, self.location.origin);
+        return isSameOrigin(url) && !isPrivateOrApiPath(url.pathname) && isStaticAsset(url.pathname);
+      } catch {
+        return false;
+      }
+    });
+  } catch {
+    return [];
+  }
 }
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    // Cache the application document, then discover Vite's versioned JS/CSS bundles.
-    const documentResponse = (await cacheResponse(cache, "/")) || (await cacheResponse(cache, "/index.html"));
-    if (documentResponse) await cache.put("/index.html", documentResponse.clone());
-    if (documentResponse) {
-      const html = await documentResponse.clone().text();
-      const assetUrls = new Set();
-      const matches = html.matchAll(/(?:src|href)=["']([^"']+)["']/g);
-
-      for (const match of matches) {
-        try {
-          const url = new URL(match[1], self.location.origin);
-          if (
-            isSameOrigin(url) &&
-            !isPrivateOrApiPath(url.pathname) &&
-            /\.(?:js|mjs|css)$/i.test(url.pathname)
-          ) {
-            assetUrls.add(url.pathname + url.search);
-          }
-        } catch {
-          // Ignore malformed/non-URL attributes.
-        }
-      }
-
-      // Vite can emit modulepreload links for dependencies; cache those too.
-      await Promise.all([...assetUrls].map((url) => cacheResponse(cache, url)));
+    // Store the SPA document first, so every client-side route has an offline fallback.
+    const shell = (await cacheUrl(cache, "/")) || (await cacheUrl(cache, "/index.html"));
+    if (!shell) {
+      throw new Error("HalalCheck app shell could not be cached. Open the app online and retry.");
     }
 
-    await Promise.all(CORE_FILES.map((url) => cacheResponse(cache, url)));
+    const precacheFiles = await readPrecacheManifest();
+    // Cache all Vite chunks, including lazy-loaded routes, without failing the
+    // complete install because an optional image/font is missing.
+    await Promise.all(precacheFiles.map((url) => cacheUrl(cache, url)));
+    await Promise.all(CORE_FILES.slice(2).map((url) => cacheUrl(cache, url)));
+
     await self.skipWaiting();
   })());
 });
@@ -99,7 +111,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (!isSameOrigin(url) || isPrivateOrApiPath(url.pathname)) return;
 
-  // Every page route loads the cached SPA document when the network is unavailable.
+  // Network-first navigation: users see the latest page online and the cached
+  // app shell when offline. React Router can then render any precached route.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -115,7 +128,7 @@ self.addEventListener("fetch", (event) => {
         return (
           await cache.match("/index.html") ||
           await cache.match("/") ||
-          new Response("HalalCheck AI is not available offline yet. Open it once while connected to the internet.", {
+          new Response("افتح HalalCheck AI مرة واحدة مع الإنترنت لتجهيز وضع عدم الاتصال.", {
             status: 503,
             headers: { "Content-Type": "text/plain; charset=utf-8" },
           })
@@ -125,20 +138,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache immutable Vite bundles and public static assets. Never cache API responses.
   if (isStaticAsset(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      if (cached) {
-        // Vite assets are content-hashed; a new deploy gets new URLs and is
-        // precached by the new worker, so cached bundles do not need revalidation.
-        return cached;
-      }
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
 
       try {
         const response = await fetch(request);
-        if (response.ok && response.type !== "opaque") await cache.put(request, response.clone());
+        if (response.ok && response.type !== "opaque") {
+          await cache.put(request, response.clone());
+        }
         return response;
       } catch {
         return new Response("", { status: 503, statusText: "Offline asset unavailable" });

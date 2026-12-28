@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Bell, Trophy, Gift, MapPin, Moon, History, Users, Crown,
-  BookOpen, LayoutGrid, Heart, Bot, Sparkles, BarChart3, FileText, ShoppingBasket
+  BookOpen, LayoutGrid, Heart, Bot, Sparkles, BarChart3, FileText, ShoppingBasket, WifiOff
 } from "lucide-react";
 
 const MoreHub = () => {
@@ -41,6 +41,7 @@ const MoreHub = () => {
     { to: "/المرافق-الذكي", icon: Bot, label: isAr ? "المرافق الذكي" : isFr ? "Compagnon intelligent" : "Smart Companion", color: "bg-violet-500" },
     { to: "/سلة-الحلال", icon: ShoppingBasket, label: isAr ? "سلة الحلال الذكية" : isFr ? "Panier halal intelligent" : "Smart Halal Basket", color: "bg-emerald-500" },
     { to: "/الاشتراك", icon: Crown, label: isAr ? "الاشتراك المميز" : isFr ? "Abonnement Premium" : "Premium", color: "bg-amber-500" },
+    { to: "/وضع-دون-إنترنت", icon: WifiOff, label: isAr ? "مركز دون إنترنت" : isFr ? "Mode hors ligne" : "Offline Center", color: "bg-slate-500" },
   ];
 
   return (

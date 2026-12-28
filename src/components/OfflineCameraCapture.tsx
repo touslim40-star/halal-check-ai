@@ -94,7 +94,7 @@ export default function OfflineCameraCapture({ onImageSelected }: Props) {
   };
 
   return (
-    <Card className="hc-camera-studio my-4 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-md">
+    <Card id="offline-camera-studio" className="hc-camera-studio my-4 overflow-hidden border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-cyan-500/[0.04] p-4 shadow-md">
       <div className="flex items-start gap-3">
         <div className="hc-camera-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><Camera className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
