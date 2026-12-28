@@ -50,6 +50,7 @@ const Account = lazy(() => import("./pages/Account"));
 const ProductCompare = lazy(() => import("./pages/ProductCompare"));
 const SmartBasket = lazy(() => import("./pages/SmartBasket"));
 const OfflineCenter = lazy(() => import("./pages/OfflineCenter"));
+const GroceryHalalGuide = lazy(() => import("./pages/GroceryHalalGuide"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -89,6 +90,8 @@ const App = () => (
                 
                 <Route path="/وضع-دون-إنترنت" element={<OfflineCenter />} />
                 <Route path="/offline" element={<OfflineCenter />} />
+                <Route path="/موسوعة-المشتريات-الحلال" element={<GroceryHalalGuide />} />
+                <Route path="/halal-grocery-guide" element={<GroceryHalalGuide />} />
 
                 {/* Ingredient pages */}
                 <Route path="/قائمة-المكونات" element={<IngredientsList />} />
