@@ -1026,64 +1026,316 @@ body {
 }
 
 
-/* Premium visual atmosphere — layered light, subtle depth and restrained motion. */
-.home-ambient { isolation: isolate; }
-.home-ambient::before {
-  content: ""; position: absolute; inset: -12% -8%; pointer-events: none; opacity: .42;
+
+
+/* ============================================================
+   HALALCHECK SIGNATURE VISUAL SYSTEM
+   A calm, premium scanner aesthetic: layered light, depth,
+   glass surfaces and controlled motion. No JS animation loops.
+   ============================================================ */
+
+/* Global atmospheric canvas shared by all app routes. */
+.lb-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .92;
+  contain: paint;
+}
+.lb-atmosphere-mesh {
+  position: absolute;
+  inset: -4%;
+  opacity: .18;
+  background-image:
+    linear-gradient(115deg, transparent 0 48%, hsl(var(--primary) / .10) 49%, transparent 50%),
+    linear-gradient(25deg, transparent 0 48%, hsl(190 85% 55% / .08) 49%, transparent 50%);
+  background-size: 190px 190px, 250px 250px;
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 8%, transparent 78%);
+  animation: hc-mesh-flow 48s linear infinite;
+}
+.lb-atmosphere-glow {
+  position: absolute;
+  width: min(58vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(78px);
+  opacity: .19;
+  will-change: transform;
+}
+.lb-atmosphere-glow-one {
+  top: -27%;
+  inset-inline-start: -18%;
+  background: radial-gradient(circle, hsl(158 78% 48% / .58), transparent 68%);
+  animation: hc-atmosphere-float 26s ease-in-out infinite alternate;
+}
+.lb-atmosphere-glow-two {
+  right: -22%;
+  bottom: -30%;
+  background: radial-gradient(circle, hsl(190 88% 55% / .50), transparent 68%);
+  animation: hc-atmosphere-float 32s ease-in-out -11s infinite alternate-reverse;
+}
+.lb-atmosphere-specks {
+  position: absolute;
+  inset: 0;
+  opacity: .22;
+  background-image:
+    radial-gradient(1px 1px at 14% 22%, hsl(var(--primary) / .8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 74% 17%, hsl(190 85% 60% / .7) 98%, transparent),
+    radial-gradient(1px 1px at 38% 72%, hsl(var(--primary) / .7) 98%, transparent),
+    radial-gradient(1px 1px at 91% 61%, hsl(190 85% 60% / .7) 98%, transparent);
+  background-size: 270px 250px, 330px 290px, 390px 360px, 310px 330px;
+  animation: hc-speck-drift 54s linear infinite;
+}
+.lb-atmosphere-arc {
+  position: absolute;
+  width: min(74vw, 880px);
+  height: min(27vw, 320px);
+  min-height: 150px;
+  border: 1px solid hsl(var(--primary) / .075);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 0 16px hsl(var(--primary) / .045));
+}
+.lb-atmosphere-arc-one {
+  top: 11%;
+  inset-inline-end: -32%;
+  transform: rotateX(68deg) rotateZ(-18deg);
+  animation: hc-arc-breathe 22s ease-in-out infinite alternate;
+}
+.lb-atmosphere-arc-two {
+  bottom: 9%;
+  inset-inline-start: -36%;
+  border-color: hsl(190 85% 58% / .07);
+  transform: rotateX(66deg) rotateZ(17deg);
+  animation: hc-arc-breathe 28s ease-in-out -8s infinite alternate-reverse;
+}
+[data-scene="ai"] .lb-atmosphere-glow-one { background: radial-gradient(circle, hsl(266 82% 68% / .5), transparent 68%); }
+[data-scene="premium"] .lb-atmosphere-glow-one,
+[data-scene="rewards"] .lb-atmosphere-glow-one { background: radial-gradient(circle, hsl(44 88% 58% / .36), transparent 68%); }
+[data-scene="islamic"] .lb-atmosphere-specks { opacity: .32; }
+
+@keyframes hc-mesh-flow {
+  from { background-position: 0 0, 0 0; transform: translate3d(0,0,0); }
+  to { background-position: 190px 190px, -250px 250px; transform: translate3d(0,-8px,0); }
+}
+@keyframes hc-atmosphere-float {
+  0% { transform: translate3d(-2%, -1%, 0) scale(.96); }
+  50% { transform: translate3d(2%, 2%, 0) scale(1.04); }
+  100% { transform: translate3d(0, -2%, 0) scale(1); }
+}
+@keyframes hc-speck-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 270px 210px, -330px 250px, 390px -260px, -310px -220px; }
+}
+@keyframes hc-arc-breathe {
+  from { opacity: .35; translate: 0 0; }
+  to { opacity: .9; translate: 0 -12px; }
+}
+
+/* Header: clear glass edge and tiny brand highlight. */
+.hc-app-header {
+  position: sticky;
+  isolation: isolate;
+}
+.hc-app-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / .48), hsl(190 85% 55% / .34), transparent);
+  opacity: .72;
+}
+.hc-header-brand-cube {
+  animation: hc-brand-light 8s ease-in-out infinite;
+}
+.hc-chrome-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 hsl(var(--foreground) / .045), 0 12px 20px hsl(var(--hc-depth-ink) / .10),
+              inset 0 1px 0 hsl(0 0% 100% / .75);
+}
+
+/* Three-dimensional scanner stage: rotating optical halo + focus frame. */
+.hc-3d-stage {
+  isolation: isolate;
+}
+.hc-3d-stage::before {
+  content: "";
+  position: absolute;
+  width: min(88%, 360px);
+  height: 72%;
+  top: 14%;
+  left: 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, hsl(var(--primary) / .12), hsl(190 85% 55% / .045) 42%, transparent 72%);
+  filter: blur(15px);
+  pointer-events: none;
+  animation: hc-stage-light 8s ease-in-out infinite alternate;
+}
+.hc-3d-scanner-halo {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 49%;
+  width: 292px;
+  height: 292px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 12%, hsl(var(--primary) / .42) 17%, transparent 25% 48%, hsl(190 90% 60% / .5) 55%, transparent 64% 86%, hsl(var(--primary) / .24) 92%, transparent);
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 56.5%, #000 58%, transparent 59.5%);
+  mask: radial-gradient(circle, transparent 55%, #000 56.5%, #000 58%, transparent 59.5%);
+  animation: hc-halo-rotate 34s linear infinite;
+  filter: drop-shadow(0 0 10px hsl(var(--primary) / .16));
+}
+.hc-3d-scanner-halo span {
+  position: absolute;
+  inset: 12%;
+  border: 1px dashed hsl(var(--primary) / .24);
+  border-radius: 50%;
+}
+.hc-3d-scanner-halo span:first-child { animation: hc-halo-rotate 46s linear infinite reverse; }
+.hc-3d-scanner-halo span:nth-child(2) {
+  inset: 25%;
+  border-style: solid;
+  border-color: hsl(190 85% 55% / .18);
+  animation: hc-halo-rotate 62s linear infinite;
+}
+.hc-3d-scanner-halo i {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: hsl(165 85% 62%);
+  box-shadow: 0 0 0 5px hsl(165 85% 62% / .12), 0 0 18px hsl(165 85% 62% / .8);
+  transform: translateX(-50%);
+}
+.hc-3d-focus-frame {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 48%;
+  width: 224px;
+  height: 296px;
+  transform: translate(-50%, -50%) rotateY(-18deg) rotateX(7deg);
+  border-radius: 24px;
+  pointer-events: none;
   background:
-    radial-gradient(1.5px 1.5px at 12% 18%, hsl(var(--primary) / .55) 98%, transparent),
-    radial-gradient(1px 1px at 72% 24%, hsl(190 85% 55% / .55) 98%, transparent),
-    radial-gradient(1.5px 1.5px at 42% 62%, hsl(var(--primary) / .42) 98%, transparent),
-    radial-gradient(1px 1px at 88% 76%, hsl(190 85% 55% / .45) 98%, transparent);
-  background-size: 230px 230px, 290px 290px, 340px 340px, 260px 260px;
-  animation: hc-particle-drift 42s linear infinite;
+    linear-gradient(hsl(165 85% 65% / .78), hsl(165 85% 65% / .78)) left top / 27px 2px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .78), hsl(165 85% 65% / .78)) left top / 2px 27px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .52), hsl(165 85% 65% / .52)) right top / 27px 2px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .52), hsl(165 85% 65% / .52)) right top / 2px 27px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .52), hsl(165 85% 65% / .52)) left bottom / 27px 2px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .52), hsl(165 85% 65% / .52)) left bottom / 2px 27px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .78), hsl(165 85% 65% / .78)) right bottom / 27px 2px no-repeat,
+    linear-gradient(hsl(165 85% 65% / .78), hsl(165 85% 65% / .78)) right bottom / 2px 27px no-repeat;
+  opacity: .52;
+  animation: hc-focus-pulse 5.5s ease-in-out infinite;
 }
-.home-ambient::after {
-  content: ""; position: absolute; inset: -30% -20%; pointer-events: none; opacity: .52;
+.hc-3d-product {
+  filter: drop-shadow(20px 28px 26px hsl(160 70% 10% / .26));
+}
+.hc-3d-product-front {
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .26),
+              inset -12px 0 28px hsl(0 0% 0% / .13),
+              0 24px 52px hsl(170 60% 8% / .30),
+              0 0 34px hsl(var(--primary) / .10);
+}
+.hc-3d-scan-beam {
+  height: 2px;
+  box-shadow: 0 0 14px 4px hsl(165 85% 60% / .58), 0 0 42px hsl(185 90% 55% / .34);
+}
+.hc-3d-float-card {
+  border-color: hsl(var(--border) / .62);
+  box-shadow: 0 18px 42px hsl(160 45% 8% / .14), 0 2px 9px hsl(var(--primary) / .10),
+              inset 0 1px 0 hsl(0 0% 100% / .5);
+}
+.hc-3d-status-dot {
+  box-shadow: 0 0 0 4px hsl(38 92% 50% / .12), 0 0 16px hsl(38 92% 50% / .38);
+}
+
+/* Make the camera feature feel like a compact capture studio. */
+.hc-camera-studio {
+  position: relative;
+  isolation: isolate;
+  border-color: hsl(var(--primary) / .24) !important;
   background:
-    radial-gradient(ellipse at 18% 28%, hsl(158 80% 48% / .11), transparent 34%),
-    radial-gradient(ellipse at 78% 46%, hsl(190 90% 55% / .10), transparent 32%),
-    radial-gradient(ellipse at 52% 88%, hsl(145 75% 45% / .08), transparent 38%);
-  filter: blur(22px); animation: hc-aurora-flow 28s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 92% 0%, hsl(190 85% 55% / .11), transparent 42%),
+    radial-gradient(ellipse at 0% 100%, hsl(var(--primary) / .10), transparent 48%),
+    linear-gradient(145deg, hsl(var(--card) / .96), hsl(var(--background) / .88)) !important;
+  box-shadow: 0 20px 50px -36px hsl(var(--hc-depth-ink) / .42),
+              inset 0 1px 0 hsl(0 0% 100% / .56);
+  backdrop-filter: blur(16px);
 }
-@keyframes hc-particle-drift {
-  from { background-position: 0 0, 0 0, 0 0, 0 0; transform: translate3d(0,0,0); }
-  to { background-position: 230px 180px, -290px 220px, 340px -180px, -260px -200px; transform: translate3d(0,-12px,0); }
+.hc-camera-studio::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / .5), hsl(190 85% 55% / .38), transparent);
 }
-@keyframes hc-aurora-flow {
-  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
-  50% { transform: translate3d(1%, 1.5%, 0) scale(1.04); }
-  100% { transform: translate3d(2%, -1%, 0) scale(1.02); }
+.hc-camera-icon {
+  border: 1px solid hsl(var(--primary) / .18);
+  box-shadow: 0 8px 18px hsl(var(--primary) / .13), inset 0 1px 0 hsl(0 0% 100% / .52);
 }
-.hc-hero3d { background-size: 140% 140%; animation: hc-hero-breathe 18s ease-in-out infinite alternate; }
-.hc-hero3d-glow { animation: hc-glow-breathe 10s ease-in-out infinite alternate; }
-.hc-hero3d-glow-b { animation-delay: -5s; }
-.hc-3d-orbit-one { animation: hc-orbit-glint 7s ease-in-out infinite alternate; }
-.hc-3d-orbit-two { animation: hc-orbit-glint 9s ease-in-out -3s infinite alternate; }
-.hc-3d-float-card { box-shadow: 0 14px 38px hsl(160 70% 12% / .12), 0 2px 8px hsl(var(--primary) / .08); }
-.hc-hero3d-primary { position: relative; overflow: hidden; }
-.hc-hero3d-primary::after {
-  content: ""; position: absolute; inset-block: -60%; inset-inline-start: -45%; width: 32%;
-  transform: rotate(22deg); background: linear-gradient(90deg, transparent, hsl(0 0% 100% / .28), transparent);
-  animation: hc-button-sheen 5.5s ease-in-out infinite; pointer-events: none;
+.hc-camera-trigger {
+  min-height: 48px;
+  border: 1px solid hsl(var(--primary) / .3);
+  box-shadow: 0 8px 18px hsl(var(--primary) / .20), inset 0 1px 0 hsl(0 0% 100% / .24);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
-@keyframes hc-hero-breathe { from { background-position: 0% 45%; } to { background-position: 100% 55%; } }
-@keyframes hc-glow-breathe { from { opacity: .14; transform: scale(.94); } to { opacity: .3; transform: scale(1.06); } }
-@keyframes hc-orbit-glint {
-  from { opacity: .42; filter: drop-shadow(0 0 2px hsl(var(--primary) / .08)); }
-  to { opacity: .9; filter: drop-shadow(0 0 10px hsl(var(--primary) / .22)); }
+.hc-camera-trigger:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: saturate(1.08);
+  box-shadow: 0 13px 24px hsl(var(--primary) / .23), inset 0 1px 0 hsl(0 0% 100% / .28);
 }
-@keyframes hc-button-sheen {
-  0%, 65% { inset-inline-start: -45%; opacity: 0; }
-  75% { opacity: 1; }
-  100% { inset-inline-start: 125%; opacity: 0; }
+.hc-camera-photo-row {
+  border-color: hsl(var(--border) / .72) !important;
+  background: hsl(var(--background) / .76) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Home shortcuts: tactile hover, never shifts layout at rest. */
+.home-page main section a.group {
+  box-shadow: 0 12px 28px -24px hsl(var(--hc-depth-ink) / .5), inset 0 1px 0 hsl(0 0% 100% / .36);
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-page main section a.group:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 34px -24px hsl(var(--hc-depth-ink) / .42), inset 0 1px 0 hsl(0 0% 100% / .48);
+  }
+}
+
+@keyframes hc-halo-rotate { to { transform: rotate(360deg); } }
+@keyframes hc-stage-light {
+  from { opacity: .48; transform: scale(.94) translateY(4px); }
+  to { opacity: .9; transform: scale(1.05) translateY(-5px); }
+}
+@keyframes hc-focus-pulse { 0%, 100% { opacity: .34; } 50% { opacity: .72; } }
+@keyframes hc-brand-light {
+  0%, 100% { filter: drop-shadow(0 0 0 hsl(var(--primary) / 0)); }
+  50% { filter: drop-shadow(0 5px 12px hsl(var(--primary) / .22)); }
 }
 @media (max-width: 640px) {
-  .home-ambient::before { opacity: .25; }
-  .hc-hero3d { animation-duration: 24s; }
-  .hc-3d-stage { height: 330px; }
+  .lb-atmosphere { opacity: .62; }
+  .lb-atmosphere-glow { filter: blur(58px); opacity: .14; width: 78vw; }
+  .lb-atmosphere-mesh { opacity: .10; }
+  .lb-atmosphere-arc { opacity: .6; }
+  .hc-3d-scanner-halo { width: 248px; height: 248px; }
+  .hc-3d-focus-frame { width: 210px; height: 282px; opacity: .38; }
+  .hc-3d-stage::before { width: 100%; left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-ambient::before, .home-ambient::after, .hc-hero3d, .hc-hero3d-glow,
-  .hc-3d-orbit-one, .hc-3d-orbit-two, .hc-hero3d-primary::after { animation: none !important; }
+  .lb-atmosphere-mesh, .lb-atmosphere-glow, .lb-atmosphere-specks,
+  .lb-atmosphere-arc, .hc-header-brand-cube, .hc-3d-stage::before,
+  .hc-3d-scanner-halo, .hc-3d-scanner-halo span, .hc-3d-focus-frame {
+    animation: none !important;
+  }
+  .hc-camera-trigger, .home-page main section a.group { transition: none !important; }
 }
