@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Loader2, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { isValidGtin } from "@/lib/gtin";
 
 interface ProductSearchProps {
   onProductFound: (product: any) => void;
@@ -45,7 +46,7 @@ const ProductSearch = ({ onProductFound }: ProductSearchProps) => {
 
     // Treat input as a value, never as a raw PostgREST filter expression.
     const nameTerm = raw.replace(/[%_\\]/g, " ").replace(/\s+/g, " ").trim();
-    const validBarcode = /^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(raw);
+    const validBarcode = isValidGtin(raw);
 
     setLoading(true);
     setError("");
