@@ -36,17 +36,18 @@ const AccountMenu = () => {
   }, []);
 
   if (loading) {
-    return <div className="h-9 w-9 animate-pulse rounded-full bg-secondary" />;
+    return <div aria-hidden="true" className="h-9 w-9 shrink-0 rounded-full bg-secondary" />;
   }
 
   if (!user) {
     return (
       <Link
         to="/تسجيل-الدخول"
-        className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+        aria-label={tr("signIn")}
+        title={tr("signIn")}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition-colors hover:bg-primary/20"
       >
-        <UserPlus className="h-3.5 w-3.5" />
-        {tr("signIn")}
+        <UserPlus className="h-4 w-4" />
       </Link>
     );
   }
