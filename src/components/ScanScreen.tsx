@@ -3,6 +3,7 @@ import { Html5Qrcode } from "html5-qrcode";
 import { X, ScanBarcode, Camera, ImagePlus, Zap, ZapOff } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { prepareImage, cameraFrameCrop } from "@/lib/imagePrep";
+import { isValidGtin } from "@/lib/gtin";
 
 type Mode = "barcode" | "photo";
 
@@ -11,6 +12,8 @@ interface ScanScreenProps {
   onBarcode: (barcode: string) => void;
   onPhoto: (file: File, preview: string) => void;
   onClose: () => void;
+  lockMode?: boolean;
+  purpose?: "ingredients" | "plate";
 }
 
 const labels = {
@@ -21,6 +24,7 @@ const labels = {
     photo: "صورة",
     hintBarcode: "ضع الباركود داخل الإطار",
     hintPhoto: "صوّر قائمة المكونات داخل الإطار",
+    hintPlate: "صوّر طبق الطعام كاملاً من الأعلى قدر الإمكان",
     scanNow: "SCAN NOW",
     gallery: "المعرض",
     permError: "تعذّر الوصول إلى الكاميرا. تحقق من الأذونات.",
@@ -35,6 +39,7 @@ const labels = {
     photo: "Photo",
     hintBarcode: "Placez le code-barres dans le cadre",
     hintPhoto: "Cadrez la liste des ingrédients",
+    hintPlate: "Photographiez le plat entier, de préférence du dessus",
     scanNow: "SCAN NOW",
     gallery: "Galerie",
     permError: "Accès caméra refusé. Vérifiez les permissions.",
@@ -49,6 +54,7 @@ const labels = {
     photo: "Photo",
     hintBarcode: "Place the barcode inside the frame",
     hintPhoto: "Frame the ingredients list",
+    hintPlate: "Photograph the whole meal, preferably from above",
     scanNow: "SCAN NOW",
     gallery: "Gallery",
     permError: "Camera access denied. Check permissions.",
@@ -58,7 +64,7 @@ const labels = {
   },
 };
 
-const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: ScanScreenProps) => {
+const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lockMode = false, purpose = "ingredients" }: ScanScreenProps) => {
   const { lang } = useLanguage();
   const l = labels[lang as keyof typeof labels] ?? labels.en;
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -112,6 +118,12 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         (decodedText) => {
           if (cancelled || !qrRunning.current) return;
           const code = decodedText.trim();
+          // Ignore QR payloads and invalid GTINs before accepting a barcode.
+          if (!isValidGtin(code)) {
+            lastCodeRef.current = "";
+            hitsRef.current = 0;
+            return;
+          }
           // Require two consecutive identical reads → no misreads
           if (lastCodeRef.current !== code) {
             lastCodeRef.current = code;
@@ -329,7 +341,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         </button>
 
         {/* Mode toggle pill */}
-        <div className="flex bg-white/15 backdrop-blur rounded-full p-1">
+        {!lockMode && <div className="flex bg-white/15 backdrop-blur rounded-full p-1">
           <button
             onClick={() => switchMode("barcode")}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold transition-all ${
@@ -348,7 +360,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
             <Camera className="w-4 h-4" />
             {l.photo}
           </button>
-        </div>
+        </div>}
 
         <div className="w-11" />
       </div>
@@ -356,7 +368,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
       {/* Hint text */}
       <div className="absolute left-0 right-0 z-10 text-center px-6" style={{ top: "max(85px, calc(50% - min(160px, 20vh) - 48px))" }}>
         <p className="inline-block text-sm font-semibold bg-black/55 backdrop-blur px-4 py-2 rounded-full">
-          {detecting ? l.detecting : (mode === "barcode" ? l.hintBarcode : l.hintPhoto)}
+          {detecting ? l.detecting : (mode === "photo" && purpose === "plate" ? l.hintPlate : mode === "barcode" ? l.hintBarcode : l.hintPhoto)}
         </p>
       </div>
 
@@ -416,7 +428,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose }: Sc
         </div>
 
         <p className="text-center text-[11px] text-white/50 mt-3 px-6">
-          HalalCheck AI · {mode === "barcode" ? l.barcode : l.photo} Mode
+          HalalCheck AI · {purpose === "plate" ? "VIP Plate Lens" : mode === "barcode" ? l.barcode : l.photo} Mode
         </p>
       </div>
 
