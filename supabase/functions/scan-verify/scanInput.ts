@@ -10,6 +10,7 @@ export interface ValidatedScanInput {
   barcode?: string;
   image_base64?: string;
   images_base64?: string[];
+  image_mode: "ingredients" | "plate";
   ingredients_text?: string;
   product_name_hint: string;
   recheck: boolean;
@@ -63,6 +64,12 @@ function normalizeImage(value: unknown, maxChars = MAX_IMAGE_BASE64_CHARS): { im
 export function validateScanInput(body: unknown): ScanInputValidation {
   if (!isRecord(body)) return { ok: false, code: "bad_request" };
 
+  const requestedImageMode = body.image_mode === undefined ? "ingredients" : body.image_mode;
+  if (requestedImageMode !== "ingredients" && requestedImageMode !== "plate") {
+    return { ok: false, code: "bad_request" };
+  }
+  const image_mode = requestedImageMode;
+
   let barcode: string | undefined;
   if (body.barcode !== undefined && body.barcode !== null) {
     if (typeof body.barcode !== "string") return { ok: false, code: "invalid_barcode" };
@@ -111,6 +118,11 @@ export function validateScanInput(body: unknown): ScanInputValidation {
   if (!barcode && !image_base64 && !images_base64?.length && !ingredients_text) {
     return { ok: false, code: "no_input" };
   }
+  // A meal photo is a visual-only feature: it cannot be combined with a
+  // barcode or a pasted ingredient list to manufacture a product verdict.
+  if (image_mode === "plate" && (!image_base64 && !images_base64?.length || barcode || ingredients_text)) {
+    return { ok: false, code: "bad_request" };
+  }
 
   const product_name_hint = typeof body.product_name === "string" ? body.product_name.trim().slice(0, 200) : "";
   const requestedLanguage = typeof body.response_language === "string" ? body.response_language.trim().toLowerCase() : "ar";
@@ -121,6 +133,7 @@ export function validateScanInput(body: unknown): ScanInputValidation {
       barcode,
       image_base64,
       images_base64,
+      image_mode,
       ingredients_text,
       product_name_hint,
       recheck: body.recheck === true,
