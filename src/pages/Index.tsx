@@ -1,12 +1,12 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { lazy, Suspense, useState, useCallback, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
 import ImageUpload from "@/components/ImageUpload";
 import ProductSearch from "@/components/ProductSearch";
-import AnalyzingState from "@/components/AnalyzingState";
-import AnalysisResults, { AnalysisResult } from "@/components/AnalysisResults";
-import ScanScreen from "@/components/ScanScreen";
+
+
+
 import TrustSignals from "@/components/TrustSignals";
 import HowItWorks from "@/components/HowItWorks";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -15,14 +15,21 @@ import ReferralCard from "@/components/ReferralCard";
 import PremiumBanner from "@/components/PremiumBanner";
 import OfflineModePack from "@/components/OfflineModePack";
 import OfflineCameraCapture from "@/components/OfflineCameraCapture";
-import AdvancedProductScan from "@/components/AdvancedProductScan";
+
 import SmartLabelGuide from "@/components/SmartLabelGuide";
+import type { AnalysisResult } from "@/components/AnalysisResults";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { runScan, type ScanInput } from "@/lib/scanEngine";
 import { Helmet } from "react-helmet-async";
 
 type AppState = "idle" | "advanced-scan" | "analyzing" | "results" | "scan-barcode" | "scan-photo";
+
+const AnalyzingState = lazy(() => import("@/components/AnalyzingState"));
+const AnalysisResults = lazy(() => import("@/components/AnalysisResults"));
+const ScanScreen = lazy(() => import("@/components/ScanScreen"));
+const AdvancedProductScan = lazy(() => import("@/components/AdvancedProductScan"));
+
 
 const Index = () => {
   const { t, lang, analysisLanguage } = useLanguage();
@@ -259,6 +266,7 @@ const Index = () => {
             </div>
           </div>
         )}
+        <Suspense fallback={<div className="grid min-h-[260px] place-items-center" role="status" aria-label="Loading scan interface"><span className="h-7 w-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /></div>}>
         {appState === "advanced-scan" && (
           <AdvancedProductScan
             onAnalyze={(images, productName) => {
@@ -279,6 +287,7 @@ const Index = () => {
         {appState === "results" && result && (
           <AnalysisResults result={result} imagePreview={imagePreview} onReset={handleReset} onRecheck={handleRecheck} rechecking={rechecking} />
         )}
+        </Suspense>
       </main>
       <InstallPrompt />
     </div>
