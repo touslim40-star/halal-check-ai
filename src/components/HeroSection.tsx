@@ -169,6 +169,8 @@ const HeroSection = ({ onScan, onAdvanced, onManual, onBarcode }: HeroSectionPro
           <div className="hc-3d-stage" role="img" aria-label={c.visualLabel}>
             <div aria-hidden="true" className="hc-3d-orbit hc-3d-orbit-one" />
             <div aria-hidden="true" className="hc-3d-orbit hc-3d-orbit-two" />
+            <div aria-hidden="true" className="hc-3d-scanner-halo"><span /><span /><i /></div>
+            <div aria-hidden="true" className="hc-3d-focus-frame" />
             <div aria-hidden="true" className="hc-3d-pedestal" />
 
             <div className="hc-3d-product-wrap">

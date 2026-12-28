@@ -83,6 +83,15 @@ const LivingBackground = () => {
     >
       {/* Base tint layer — reacts to mood */}
       <div className="absolute inset-0 lb-base" />
+      {/* A restrained atmospheric layer shared by every route. */}
+      <div aria-hidden="true" className="lb-atmosphere">
+        <div className="lb-atmosphere-mesh" />
+        <div className="lb-atmosphere-glow lb-atmosphere-glow-one" />
+        <div className="lb-atmosphere-glow lb-atmosphere-glow-two" />
+        <div className="lb-atmosphere-specks" />
+        <div className="lb-atmosphere-arc lb-atmosphere-arc-one" />
+        <div className="lb-atmosphere-arc lb-atmosphere-arc-two" />
+      </div>
 
       {/* Shared holographic depth rings sit behind every app route. */}
       <div className="hc-depth-rings" data-depth-scene={scene}>
