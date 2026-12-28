@@ -9,6 +9,14 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index";
 
+import BottomNav from "./components/BottomNav";
+import CookieConsent from "./components/CookieConsent";
+import Footer from "./components/Footer";
+import OnboardingGate from "./components/OnboardingGate";
+import LivingBackground from "./components/LivingBackground";
+import AppErrorBoundary from "./components/AppErrorBoundary";
+import NetworkStatus from "./components/NetworkStatus";
+
 const HalalGuides = lazy(() => import("./pages/HalalGuides"));
 const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
 const Education = lazy(() => import("./pages/Education"));
@@ -41,13 +49,6 @@ const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Account = lazy(() => import("./pages/Account"));
 const ProductCompare = lazy(() => import("./pages/ProductCompare"));
 const SmartBasket = lazy(() => import("./pages/SmartBasket"));
-import BottomNav from "./components/BottomNav";
-import CookieConsent from "./components/CookieConsent";
-import Footer from "./components/Footer";
-import OnboardingGate from "./components/OnboardingGate";
-import LivingBackground from "./components/LivingBackground";
-import AppErrorBoundary from "./components/AppErrorBoundary";
-import NetworkStatus from "./components/NetworkStatus";
 
 const queryClient = new QueryClient({
   defaultOptions: {
