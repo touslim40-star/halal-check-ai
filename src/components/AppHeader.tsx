@@ -33,12 +33,12 @@ const AppHeader = () => {
   const languages: Language[] = ANALYSIS_LANGUAGES.map((item) => item.code);
 
   return (
-    <header className="sticky top-0 z-50 bg-card/70 backdrop-blur-xl border-b border-border/60 shadow-sm">
+    <header className="hc-app-header sticky top-0 z-50 bg-card/70 backdrop-blur-xl border-b border-border/60 shadow-sm">
       <div className="container flex items-center justify-between py-3">
         <div className="flex items-center gap-2.5">
           <div className="relative w-10 h-10">
             <div className="absolute inset-0 rounded-xl bg-primary/40 blur-md" />
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-emerald-600 shadow-lg shadow-primary/30 flex items-center justify-center">
+            <div className="hc-header-brand-cube relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-emerald-600 shadow-lg shadow-primary/30 flex items-center justify-center">
               <Shield className="w-5 h-5 text-primary-foreground" />
             </div>
           </div>
@@ -60,7 +60,7 @@ const AppHeader = () => {
               aria-expanded={showLangMenu}
               aria-controls="app-language-menu"
               onClick={() => setShowLangMenu(!showLangMenu)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+              className="hc-chrome-button w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
               title={t("language")}
             >
               <Globe className="w-4 h-4" />

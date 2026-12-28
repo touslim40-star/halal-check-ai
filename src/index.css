@@ -812,3 +812,217 @@ body {
 
 .hc-bottom-nav-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .hc-bottom-nav-scroll::-webkit-scrollbar { display: none; }
+
+
+/* ============================================================
+   HALALCHECK 3D EXPERIENCE — shared depth system for every page
+   Soft holographic depth, tactile controls, responsive + accessible.
+   ============================================================ */
+:root {
+  --hc-depth-ink: 220 35% 12%;
+}
+.dark { --hc-depth-ink: 160 45% 3%; }
+
+#root { min-height: 100vh; }
+html { scroll-padding-top: 5rem; }
+body {
+  background:
+    radial-gradient(ellipse at 8% 6%, hsl(var(--primary) / .055), transparent 38%),
+    radial-gradient(ellipse at 92% 78%, hsl(190 75% 45% / .035), transparent 36%),
+    hsl(var(--background));
+}
+
+/* App chrome: glass, soft metal highlights and a raised brand mark. */
+.hc-app-header {
+  background: color-mix(in srgb, hsl(var(--card)) 82%, transparent) !important;
+  border-color: hsl(var(--border) / .72) !important;
+  box-shadow: 0 10px 34px -26px hsl(var(--hc-depth-ink) / .42),
+              inset 0 1px 0 hsl(0 0% 100% / .55);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+.dark .hc-app-header {
+  box-shadow: 0 12px 34px -24px hsl(0 0% 0% / .85),
+              inset 0 1px 0 hsl(0 0% 100% / .08);
+}
+.hc-header-brand-cube {
+  transform: perspective(520px) rotateX(5deg) rotateY(-8deg);
+  transform-style: preserve-3d;
+  box-shadow: 0 9px 0 hsl(158 68% 18% / .28),
+              0 16px 28px hsl(var(--primary) / .24),
+              inset 0 1px 0 hsl(0 0% 100% / .42);
+}
+.hc-header-brand-cube::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, hsl(0 0% 100% / .24), transparent 46%);
+}
+.hc-chrome-button {
+  border: 1px solid hsl(var(--border) / .7);
+  background: linear-gradient(145deg, hsl(var(--card) / .92), hsl(var(--muted) / .72));
+  box-shadow: 0 3px 0 hsl(var(--foreground) / .055),
+              0 7px 16px hsl(var(--hc-depth-ink) / .07),
+              inset 0 1px 0 hsl(0 0% 100% / .7);
+  transition: transform .2s ease, box-shadow .2s ease, color .2s ease;
+}
+.hc-chrome-button:active { transform: translateY(2px); }
+
+/* Shared 3D surfaces across scan, account, learning, community and utility pages. */
+#root [class*="rounded-2xl"][class*="border"]:not(button):not(a),
+#root [class*="rounded-3xl"][class*="border"]:not(button):not(a),
+#root [class~="glass"],
+#root [class~="glass-strong"] {
+  transform-style: preserve-3d;
+  box-shadow: 0 16px 36px -30px hsl(var(--hc-depth-ink) / .38),
+              0 3px 10px -8px hsl(var(--hc-depth-ink) / .20),
+              inset 0 1px 0 hsl(0 0% 100% / .44);
+  border-color: hsl(var(--border) / .82);
+}
+.dark #root [class*="rounded-2xl"][class*="border"]:not(button):not(a),
+.dark #root [class*="rounded-3xl"][class*="border"]:not(button):not(a),
+.dark #root [class~="glass"],
+.dark #root [class~="glass-strong"] {
+  box-shadow: 0 18px 40px -30px hsl(0 0% 0% / .85),
+              0 2px 8px hsl(0 0% 0% / .22),
+              inset 0 1px 0 hsl(0 0% 100% / .07);
+  border-color: hsl(var(--border) / .92);
+}
+@media (hover: hover) and (pointer: fine) {
+  #root [class*="bg-card"][class*="rounded"]:is(div, section, article),
+  #root [class~="glass"]:is(div, section, article),
+  #root [class~="glass-strong"]:is(div, section, article) {
+    transition: transform .24s cubic-bezier(.2,.7,.2,1), box-shadow .24s ease, border-color .24s ease;
+  }
+  #root [class*="bg-card"][class*="rounded"]:is(div, section, article):hover,
+  #root [class~="glass"]:is(div, section, article):hover,
+  #root [class~="glass-strong"]:is(div, section, article):hover {
+    transform: translateY(-3px) translateZ(5px);
+    border-color: hsl(var(--primary) / .34);
+    box-shadow: 0 22px 42px -30px hsl(var(--hc-depth-ink) / .48),
+                0 5px 14px -9px hsl(var(--primary) / .2),
+                inset 0 1px 0 hsl(0 0% 100% / .55);
+  }
+}
+
+/* Raised primary controls with a tactile press response. */
+#root button[class~="bg-primary"],
+#root a[class~="bg-primary"],
+#root button[class~="hc-3d-action"],
+#root a[class~="hc-3d-action"] {
+  box-shadow: 0 4px 0 hsl(var(--primary) / .25),
+              0 12px 24px -12px hsl(var(--primary) / .58),
+              inset 0 1px 0 hsl(0 0% 100% / .30);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+#root button[class~="bg-primary"]:active,
+#root a[class~="bg-primary"]:active,
+#root button[class~="hc-3d-action"]:active,
+#root a[class~="hc-3d-action"]:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 hsl(var(--primary) / .25),
+              0 5px 12px -8px hsl(var(--primary) / .48),
+              inset 0 1px 0 hsl(0 0% 100% / .22);
+}
+#root input:not([type="checkbox"]):not([type="radio"]),
+#root textarea,
+#root select {
+  box-shadow: inset 0 2px 5px hsl(var(--hc-depth-ink) / .045),
+              0 1px 0 hsl(0 0% 100% / .5);
+}
+.dark #root input:not([type="checkbox"]):not([type="radio"]),
+.dark #root textarea,
+.dark #root select {
+  box-shadow: inset 0 2px 6px hsl(0 0% 0% / .22),
+              0 1px 0 hsl(0 0% 100% / .04);
+}
+
+/* A floating glass navigation dock, with a lifted active tab. */
+.hc-bottom-nav {
+  background: color-mix(in srgb, hsl(var(--card)) 88%, transparent) !important;
+  border-color: hsl(var(--border) / .68) !important;
+  box-shadow: 0 -14px 42px hsl(var(--hc-depth-ink) / .10),
+              inset 0 1px 0 hsl(0 0% 100% / .62);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+}
+.dark .hc-bottom-nav {
+  box-shadow: 0 -16px 42px hsl(0 0% 0% / .42),
+              inset 0 1px 0 hsl(0 0% 100% / .06);
+}
+.hc-bottom-nav-item {
+  transform: translateZ(0);
+  transition: transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.hc-bottom-nav-item[aria-current="page"] {
+  background: linear-gradient(145deg, hsl(var(--primary) / .16), hsl(var(--primary) / .055));
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .48),
+              0 5px 14px -10px hsl(var(--primary) / .50);
+}
+.hc-bottom-nav-item[aria-current="page"] > span:first-child {
+  filter: drop-shadow(0 3px 5px hsl(var(--primary) / .25));
+}
+
+/* Holographic 3D rings live behind every route, not only the home screen. */
+.hc-depth-rings {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1000px;
+  pointer-events: none;
+  opacity: .66;
+}
+.hc-depth-ring {
+  position: absolute;
+  display: block;
+  border: 1px solid hsl(var(--primary) / .15);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  box-shadow: 0 0 34px hsl(var(--primary) / .07),
+              inset 0 0 28px hsl(var(--primary) / .045);
+  animation: hc-depth-orbit 28s ease-in-out infinite alternate;
+}
+.hc-depth-ring-one {
+  width: min(68vw, 690px);
+  height: min(28vw, 280px);
+  min-height: 150px;
+  top: 7%;
+  inset-inline-end: -24%;
+  transform: rotateX(66deg) rotateZ(-22deg);
+}
+.hc-depth-ring-two {
+  width: min(52vw, 510px);
+  height: min(23vw, 230px);
+  min-height: 120px;
+  bottom: 8%;
+  inset-inline-start: -22%;
+  border-color: hsl(190 78% 50% / .13);
+  transform: rotateX(65deg) rotateZ(18deg);
+  animation-delay: -11s;
+  animation-duration: 34s;
+}
+.hc-depth-rings[data-depth-scene="ai"] .hc-depth-ring { border-color: hsl(265 82% 68% / .20); }
+.hc-depth-rings[data-depth-scene="basket"] .hc-depth-ring { border-color: hsl(190 82% 50% / .22); }
+.hc-depth-rings[data-depth-scene="premium"] .hc-depth-ring { border-color: hsl(45 85% 58% / .22); }
+.hc-depth-rings[data-depth-scene="islamic"] .hc-depth-ring { border-color: hsl(45 85% 65% / .20); }
+.hc-depth-rings[data-depth-scene="learning"] .hc-depth-ring { border-color: hsl(165 70% 48% / .16); }
+.hc-depth-rings[data-depth-scene="community"] .hc-depth-ring { border-color: hsl(205 78% 58% / .20); }
+@keyframes hc-depth-orbit {
+  from { translate: 0 0; rotate: -3deg; }
+  to { translate: 0 -15px; rotate: 3deg; }
+}
+@media (max-width: 640px) {
+  .hc-depth-rings { opacity: .42; }
+  .hc-depth-ring-one { width: 92vw; height: 36vw; inset-inline-end: -38%; top: 11%; }
+  .hc-depth-ring-two { width: 78vw; height: 32vw; inset-inline-start: -38%; bottom: 12%; }
+  .hc-header-brand-cube { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-depth-ring { animation: none !important; }
+  .hc-chrome-button, .hc-bottom-nav-item,
+  #root button[class~="bg-primary"], #root a[class~="bg-primary"] {
+    transition: none !important;
+  }
+}
