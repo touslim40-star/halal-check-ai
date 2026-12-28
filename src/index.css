@@ -809,3 +809,6 @@ body {
   .home-page .hc-hero3d-primary,
   .hc-bottom-nav-item { transition: none !important; }
 }
+
+.hc-bottom-nav-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.hc-bottom-nav-scroll::-webkit-scrollbar { display: none; }

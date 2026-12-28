@@ -33,7 +33,8 @@ const BottomNav = () => {
       aria-label={lang === "ar" ? "التنقل الرئيسي" : lang === "fr" ? "Navigation principale" : "Main navigation"}
       className="hc-bottom-nav fixed inset-x-0 bottom-0 z-50 border-t border-border/70 bg-card/90 backdrop-blur-2xl safe-bottom"
     >
-      <div className="mx-auto flex w-full max-w-3xl items-stretch justify-between gap-1 px-2 py-2 sm:px-4">
+      <div className="hc-bottom-nav-scroll mx-auto w-full max-w-3xl overflow-x-auto">
+        <div className="mx-auto flex min-w-[348px] items-stretch justify-between gap-1 px-2 py-2 sm:min-w-0 sm:px-4">
         {tabs.map((tab) => {
           const active = isActive(tab.path);
           return (
@@ -59,6 +60,7 @@ const BottomNav = () => {
             </button>
           );
         })}
+        </div>
       </div>
     </nav>
   );
