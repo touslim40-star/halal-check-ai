@@ -82,8 +82,8 @@ self.addEventListener("install", (event) => {
     }
 
     const precacheFiles = await readPrecacheManifest();
-    // Cache all Vite chunks, including lazy-loaded routes, without failing the
-    // complete install because an optional image/font is missing.
+    // Cache only the lightweight assets listed by the build manifest.
+    // JavaScript chunks and larger images are fetched and cached on first use.
     await Promise.all(precacheFiles.map((url) => cacheUrl(cache, url)));
     await Promise.all(CORE_FILES.slice(2).map((url) => cacheUrl(cache, url)));
 
