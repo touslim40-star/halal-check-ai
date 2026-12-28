@@ -66,7 +66,7 @@ const AccountMenu = () => {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={tr("account")}
-        className="rounded-full transition-transform active:scale-95"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95"
       >
         <UserAvatar
           src={avatarSrc}
