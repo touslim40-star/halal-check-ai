@@ -13,9 +13,19 @@ function offlinePrecacheManifest(): Plugin {
     apply: "build",
     generateBundle(_options, bundle) {
       const bundledAssets = Object.values(bundle)
-        .map((item) => item.fileName)
-        .filter((fileName) => /\.(?:m?js|css|svg|png|jpe?g|webp|avif|woff2?|ttf|ico)$/i.test(fileName))
-        .map((fileName) => `/${fileName}`);
+        .filter((item) => {
+          if (item.type !== "asset") return false;
+          const fileName = item.fileName;
+          // Keep install-time caching small. Large raster images and JavaScript
+          // chunks are cached only after they are actually requested.
+          if (/\.(?:css|svg|woff2?|ico)$/i.test(fileName)) return true;
+          if (!/\.(?:png|jpe?g|webp|avif)$/i.test(fileName)) return false;
+          const bytes = typeof item.source === "string"
+            ? new TextEncoder().encode(item.source).byteLength
+            : item.source.byteLength;
+          return bytes <= 96 * 1024;
+        })
+        .map((item) => `/${item.fileName}`);
       const publicAssets = [
         "/manifest.json",
         "/favicon.png",
@@ -24,7 +34,6 @@ function offlinePrecacheManifest(): Plugin {
         "/icons/icon-192.png",
         "/icons/icon-512.png",
         "/icons/apple-touch-icon.png",
-        "/og-image.jpg",
         "/placeholder.svg",
       ];
       const files = [...new Set([...bundledAssets, ...publicAssets])];
