@@ -1,4 +1,4 @@
-import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot, ArrowLeftRight, BookmarkPlus } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldQuestion, AlertTriangle, CheckCircle2, HelpCircle, RotateCcw, Lightbulb, Heart, Info, Volume2, VolumeX, Bot, ArrowLeftRight, BookmarkPlus, Utensils } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Language } from "@/i18n/translations";
 import { useState, useCallback } from "react";
@@ -55,6 +55,8 @@ export interface AnalysisResult {
   verification?: VerificationInfo;
   confidence_factors?: ConfidenceFactor[];
   sources?: { name: string; ok: boolean; note?: string; updated_at?: string }[];
+  image_mode?: "ingredients" | "plate";
+  meal_components?: { name: string; category?: string; visibility?: "visible" | "uncertain"; note?: string }[];
   scan_reward?: { awarded: boolean; points: number; reason?: string; total_points?: number };
 }
 
@@ -296,6 +298,10 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
       ? "غير معروف"
       : result.halal_status;
   const halal = halalBadge(displayHalalStatus, lang);
+  const preliminaryIngredientBadge =
+    result.ingredient_assessment_available && result.ingredient_assessment_status
+      ? halalBadge(result.ingredient_assessment_status, lang)
+      : null;
   const aiQuestion = lang === "ar"
     ? `اشرح لي نتيجة فحص المنتج "${result.product_name}" في HalalCheck AI. الحالة المعروضة: ${displayHalalStatus}. الملخص: ${result.summary.slice(0, 450)}. ما أسباب النتيجة وما المعلومات التي لا تزال تحتاج إلى تحقق؟`
     : lang === "fr"
@@ -403,6 +409,50 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
         </span>
         <span className="text-primary">›</span>
       </Link>
+
+
+      {preliminaryIngredientBadge && result.verification?.data_sufficient !== true && (
+        <section role="status" className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.05] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-black text-foreground">
+              {lang === "ar" ? "التقييم الأولي لقائمة المكونات" : lang === "fr" ? "Évaluation préliminaire des ingrédients" : "Preliminary ingredient-list assessment"}
+            </h3>
+            <span className={`rounded-full border px-3 py-1 text-xs font-bold ${preliminaryIngredientBadge.bg}`}>{preliminaryIngredientBadge.label}</span>
+          </div>
+          <p className="mt-2 text-xs leading-6 text-muted-foreground">
+            {lang === "ar" ? "هذا التقييم يخص قائمة المكونات التي أمكن قراءتها فقط، ولا يؤكد حالة المنتج كاملًا أو يمنح شهادة حلال. تحقّق من مصادر المكونات الغامضة ومن ملصق العبوة." : lang === "fr" ? "Cette évaluation concerne uniquement les ingrédients lisibles. Elle ne certifie pas le produit entier ; vérifiez les ingrédients ambigus et l’étiquette." : "This assessment applies only to the readable ingredient list. It does not certify the whole product; verify ambiguous ingredients and the package label."}
+          </p>
+        </section>
+      )}
+
+      {result.image_mode === "plate" && (
+        <section className="overflow-hidden rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-500/[0.08] via-card to-fuchsia-500/[0.04] p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600"><Utensils className="h-5 w-5" /></span>
+            <div>
+              <h3 className="font-black text-foreground">{lang === "ar" ? "عدسة الطبق VIP" : lang === "fr" ? "Lentille du plat VIP" : "VIP Meal Lens"}</h3>
+              <p className="text-xs text-muted-foreground">{lang === "ar" ? "الأطعمة المرئية في الصورة" : lang === "fr" ? "Aliments visibles sur la photo" : "Foods visible in the photo"}</p>
+            </div>
+          </div>
+          {(result.meal_components?.length ?? 0) > 0 ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {result.meal_components!.map((component, index) => (
+                <span key={`${component.name}-${index}`} className="rounded-full border border-violet-500/20 bg-background/70 px-3 py-2 text-xs font-semibold text-foreground">
+                  {component.name}{component.visibility === "uncertain" ? " · ?" : ""}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {lang === "ar" ? "لم أتمكن من تحديد عناصر الطعام بثقة من هذه الصورة. جرّب صورة أوضح." : lang === "fr" ? "Impossible d’identifier clairement les aliments sur cette photo. Essayez une image plus nette." : "The foods could not be identified confidently from this image. Try a clearer photo."}
+            </p>
+          )}
+          {result.summary && <p className="mt-3 text-sm leading-7 text-muted-foreground">{result.summary}</p>}
+          <p className="mt-3 rounded-xl bg-amber-500/[0.07] p-3 text-xs leading-6 text-muted-foreground">
+            {lang === "ar" ? "تنبيه: الصورة لا تكشف الزيوت والصلصات والمكونات المخفية أو طريقة ذبح اللحوم؛ لذلك لا تصدر هذه العدسة حكمًا حلالًا أو حرامًا للطبق." : lang === "fr" ? "Attention : une photo ne révèle pas les huiles, sauces, ingrédients cachés ni la méthode d’abattage. Cette fonction ne rend donc pas de verdict halal/haram." : "A photo cannot reveal oils, sauces, hidden ingredients, or slaughter method. This feature does not issue a halal/haram verdict for the meal."}
+          </p>
+        </section>
+      )}
 
       {/* Verification engine output */}
       <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
