@@ -4,7 +4,7 @@
  * billing, scan, reward, user, storage or API responses.
  */
 const CACHE_PREFIX = "halalcheck-app-";
-const CACHE_NAME = CACHE_PREFIX + "v4";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const CORE_FILES = [
   "/",
   "/index.html",
@@ -15,6 +15,7 @@ const CORE_FILES = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
+  "/og-image.jpg",
   "/placeholder.svg",
 ];
 
@@ -82,8 +83,8 @@ self.addEventListener("install", (event) => {
     }
 
     const precacheFiles = await readPrecacheManifest();
-    // Cache only the lightweight assets listed by the build manifest.
-    // JavaScript chunks and larger images are fetched and cached on first use.
+    // Cache all Vite chunks, including lazy-loaded routes, without failing the
+    // complete install because an optional image/font is missing.
     await Promise.all(precacheFiles.map((url) => cacheUrl(cache, url)));
     await Promise.all(CORE_FILES.slice(2).map((url) => cacheUrl(cache, url)));
 

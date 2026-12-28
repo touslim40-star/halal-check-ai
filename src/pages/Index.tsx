@@ -2,17 +2,20 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
+import ProductSearch from "@/components/ProductSearch";
 
 
 
+import TrustSignals from "@/components/TrustSignals";
+import HowItWorks from "@/components/HowItWorks";
+import InstallPrompt from "@/components/InstallPrompt";
+import IngredientTextInput from "@/components/IngredientTextInput";
+import ReferralCard from "@/components/ReferralCard";
+import PremiumBanner from "@/components/PremiumBanner";
+import OfflineModePack from "@/components/OfflineModePack";
+import OfflineCameraCapture from "@/components/OfflineCameraCapture";
 
-
-
-
-
-
-
-
+import SmartLabelGuide from "@/components/SmartLabelGuide";
 import type { AnalysisResult } from "@/components/AnalysisResults";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -27,16 +30,6 @@ const AnalyzingState = lazy(() => import("@/components/AnalyzingState"));
 const AnalysisResults = lazy(() => import("@/components/AnalysisResults"));
 const ScanScreen = lazy(() => import("@/components/ScanScreen"));
 const AdvancedProductScan = lazy(() => import("@/components/AdvancedProductScan"));
-const HowItWorks = lazy(() => import("@/components/HowItWorks"));
-const InstallPrompt = lazy(() => import("@/components/InstallPrompt"));
-const ReferralCard = lazy(() => import("@/components/ReferralCard"));
-const PremiumBanner = lazy(() => import("@/components/PremiumBanner"));
-const OfflineModePack = lazy(() => import("@/components/OfflineModePack"));
-const OfflineCameraCapture = lazy(() => import("@/components/OfflineCameraCapture"));
-const TrustSignals = lazy(() => import("@/components/TrustSignals"));
-const ProductSearch = lazy(() => import("@/components/ProductSearch"));
-const IngredientTextInput = lazy(() => import("@/components/IngredientTextInput"));
-const SmartLabelGuide = lazy(() => import("@/components/SmartLabelGuide"));
 
 
 const Index = () => {
@@ -53,38 +46,8 @@ const Index = () => {
   const lastInput = useRef<ScanInput | null>(null);
   const scanController = useRef<AbortController | null>(null);
   const manualSection = useRef<HTMLDivElement>(null);
-  const belowFoldSentinel = useRef<HTMLDivElement>(null);
-  const [showBelowFold, setShowBelowFold] = useState(false);
-  const [scrollToManual, setScrollToManual] = useState(false);
 
   useEffect(() => () => scanController.current?.abort(), []);
-  // Load secondary homepage tools only when the visitor approaches them.
-  useEffect(() => {
-    if (appState !== "idle" || showBelowFold) return;
-    const target = belowFoldSentinel.current;
-    if (!target) return;
-    if (!("IntersectionObserver" in window)) {
-      setShowBelowFold(true);
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setShowBelowFold(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "100px 0px" });
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [appState, showBelowFold]);
-
-  useEffect(() => {
-    if (!scrollToManual || !showBelowFold || !manualSection.current) return;
-    manualSection.current.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      block: "center",
-    });
-    setScrollToManual(false);
-  }, [scrollToManual, showBelowFold]);
 
   /** Full pipeline: Scan → Understand → Analyze → Compare → Verify → Confidence → Result */
   const runPipeline = useCallback(async (input: ScanInput, preview?: string) => {
@@ -230,7 +193,7 @@ const Index = () => {
       <main className="container max-w-5xl pb-24 pt-5 px-4 sm:pt-8">
         {appState === "idle" && (
           <div className="space-y-6">
-            <HeroSection onScan={() => setAppState("scan-photo")} onAdvanced={() => setAppState("advanced-scan")} onBarcode={() => setAppState("scan-barcode")} onManual={() => { setShowBelowFold(true); setScrollToManual(true); }} />
+            <HeroSection onScan={() => setAppState("scan-photo")} onAdvanced={() => setAppState("advanced-scan")} onBarcode={() => setAppState("scan-barcode")} onManual={() => manualSection.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })} />
             <section aria-label={lang === "ar" ? "طرق الفحص الثلاث" : lang === "fr" ? "Trois méthodes d’analyse" : "Three scan methods"} className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-3">
               <button type="button" onClick={() => setAppState("scan-barcode")} className="group min-h-[150px] rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/15 via-card to-cyan-500/[0.06] p-4 text-start shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary"><ScanBarcode className="h-6 w-6" /></span>
@@ -279,48 +242,61 @@ const Index = () => {
               </Link>
             </section>
 
-            <div ref={belowFoldSentinel} className="min-h-8" aria-hidden={!showBelowFold}>
-              {showBelowFold && (
-                <Suspense fallback={<div className="min-h-24" aria-hidden="true" />}>
-                  <div className="mx-auto max-w-2xl space-y-6">
-                    <OfflineModePack />
-                    <OfflineCameraCapture onImageSelected={handleImageSelected} />
-                    <InstallPrompt />
-                    <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-xl text-white shadow-md">☕</div>
-                          <div>
-                            <h3 className="text-sm font-bold text-foreground">{t("supportTitle")}</h3>
-                            <p className="text-[11px] text-muted-foreground">{t("supportDesc")}</p>
-                          </div>
-                        </div>
-                        <a href="https://buymeacoffee.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 active:scale-95">
-                          <span>{t("supportButton")}</span><span>›</span>
-                        </a>
-                      </div>
-                    </div>
-                    <Link to="/search" className="block rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 active:scale-[0.98] transition">
-                      <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-xl">🌍</div>
-                        <div className="flex-1">
-                          <h3 className="font-bold text-sm text-foreground">{t("globalSearchTitle")}</h3>
-                          <p className="text-[11px] text-muted-foreground">{t("globalSearchDesc")}</p>
-                        </div>
-                        <span className="text-primary font-bold">›</span>
-                      </div>
-                    </Link>
-                    <SmartLabelGuide />
-                    <ProductSearch onProductFound={handleSearchResult} />
-                    <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
-                    <PremiumBanner />
-                    <ReferralCard />
-                    <HowItWorks />
-                    <TrustSignals />
+            <div className="mx-auto max-w-2xl space-y-6">
+   <OfflineModePack />
+              <OfflineCameraCapture onImageSelected={handleImageSelected} />           
+              <InstallPrompt />
+
+              
+            {/* 2. بطاقة دعم وتطوير المشروع ☕ */}
+            <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent p-4 shadow-sm transition hover:border-emerald-500/50">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-xl text-white shadow-md">
+                    ☕
                   </div>
-                </Suspense>
-              )}
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">
+                      {t("supportTitle")}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t("supportDesc")}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://buymeacoffee.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 active:scale-95"
+                >
+                  <span>{t("supportButton")}</span>
+                  <span>›</span>
+                </a>
+              </div>
             </div>
+
+            <Link to="/search" className="block rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 active:scale-[0.98] transition">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center text-xl">🌍</div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-sm text-foreground">
+                    {t("globalSearchTitle")}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("globalSearchDesc")}
+                  </p>
+                </div>
+                <span className="text-primary font-bold">›</span>
+              </div>
+            </Link>
+            <SmartLabelGuide />
+            <ProductSearch onProductFound={handleSearchResult} />
+            <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
+            <PremiumBanner />
+            <ReferralCard />
+            <HowItWorks />
+            <TrustSignals />
             <section aria-labelledby="home-search-guide-title" className="mt-8 space-y-5 rounded-3xl border border-primary/15 bg-card/70 p-5 shadow-sm sm:p-7">
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">{lang === "ar" ? "دليل فحص المكونات" : lang === "fr" ? "Guide des ingrédients" : "Ingredient checking guide"}</p>
@@ -393,6 +369,7 @@ const Index = () => {
                   : "Note: results depend on available data. Check the label, manufacturer, and certification body when needed."}
               </p>
             </section>
+            </div>
           </div>
         )}
         <Suspense fallback={<div className="grid min-h-[260px] place-items-center" role="status" aria-label="Loading scan interface"><span className="h-7 w-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /></div>}>
