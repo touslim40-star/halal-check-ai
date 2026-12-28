@@ -379,7 +379,6 @@ const Index = () => {
                   : "Note: results depend on available data. Check the label, manufacturer, and certification body when needed."}
               </p>
             </section>
-            </div>
           </div>
         )}
         <Suspense fallback={<div className="grid min-h-[260px] place-items-center" role="status" aria-label="Loading scan interface"><span className="h-7 w-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /></div>}>
