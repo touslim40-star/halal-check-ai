@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Trash2, Wifi, WifiOff, ScanSearch } from "lucide-react";
+import { Camera, Trash2, Wifi, WifiOff, ScanSearch, ChevronDown } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -57,7 +57,8 @@ export default function OfflineCameraCapture({ onImageSelected }: Props) {
   const [photos, setPhotos] = useState<SavedPhoto[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const photoUrls = useMemo(() => photos.map((photo) => ({ ...photo, url: URL.createObjectURL(photo.blob) })), [photos]);
+  const [showPhotos, setShowPhotos] = useState(false);
+  const photoUrls = useMemo(() => showPhotos ? photos.map((photo) => ({ ...photo, url: URL.createObjectURL(photo.blob) })) : [], [photos, showPhotos]);
   useEffect(() => () => photoUrls.forEach((photo) => URL.revokeObjectURL(photo.url)), [photoUrls]);
 
   const refresh = async () => {
@@ -112,8 +113,20 @@ export default function OfflineCameraCapture({ onImageSelected }: Props) {
         <Camera className="h-4 w-4" />{busy ? (ar ? "جارٍ الحفظ..." : fr ? "Enregistrement..." : "Saving...") : (ar ? "افتح الكاميرا والتقط صورة" : fr ? "Ouvrir la caméra et prendre une photo" : "Open camera and take photo")}
       </Button>
       {error && <p role="alert" className="mt-3 text-xs text-destructive">{error}</p>}
-      {photos.length > 0 && <div className="mt-4 space-y-2">
-        <p className="text-xs font-bold text-foreground">{ar ? "الصور المحفوظة على هذا الجهاز" : fr ? "Photos enregistrées sur cet appareil" : "Photos saved on this device"} ({photos.length})</p>
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-3 w-full justify-between"
+        onClick={() => setShowPhotos((visible) => !visible)}
+        aria-expanded={showPhotos}
+      >
+        <span>{ar ? "الصور المحفوظة على هذا الجهاز" : fr ? "Photos enregistrées sur cet appareil" : "Photos saved on this device"}</span>
+        <span className="inline-flex items-center gap-2">
+          <span className="min-w-6 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">{photos.length}</span>
+          <ChevronDown className={`h-4 w-4 transition-transform ${showPhotos ? "rotate-180" : ""}`} />
+        </span>
+      </Button>
+      {showPhotos && photos.length > 0 && <div className="mt-3 space-y-2">
         {photoUrls.map((photo) => <div key={photo.id} className="flex items-center gap-3 rounded-xl border bg-background/70 p-2">
           <img src={photo.url} alt={ar ? "صورة مكونات محفوظة" : fr ? "Photo d’ingrédients enregistrée" : "Saved ingredient photo"} className="h-16 w-16 rounded-lg object-cover" />
           <span className="min-w-0 flex-1 text-xs text-muted-foreground">{new Date(photo.createdAt).toLocaleString()}</span>
