@@ -6,14 +6,14 @@ import ProductSearch from "@/components/ProductSearch";
 
 
 
-import TrustSignals from "@/components/TrustSignals";
-import HowItWorks from "@/components/HowItWorks";
-import InstallPrompt from "@/components/InstallPrompt";
+
+
+
 import IngredientTextInput from "@/components/IngredientTextInput";
-import ReferralCard from "@/components/ReferralCard";
-import PremiumBanner from "@/components/PremiumBanner";
-import OfflineModePack from "@/components/OfflineModePack";
-import OfflineCameraCapture from "@/components/OfflineCameraCapture";
+
+
+
+
 
 import SmartLabelGuide from "@/components/SmartLabelGuide";
 import type { AnalysisResult } from "@/components/AnalysisResults";
@@ -30,6 +30,13 @@ const AnalyzingState = lazy(() => import("@/components/AnalyzingState"));
 const AnalysisResults = lazy(() => import("@/components/AnalysisResults"));
 const ScanScreen = lazy(() => import("@/components/ScanScreen"));
 const AdvancedProductScan = lazy(() => import("@/components/AdvancedProductScan"));
+const HowItWorks = lazy(() => import("@/components/HowItWorks"));
+const InstallPrompt = lazy(() => import("@/components/InstallPrompt"));
+const ReferralCard = lazy(() => import("@/components/ReferralCard"));
+const PremiumBanner = lazy(() => import("@/components/PremiumBanner"));
+const OfflineModePack = lazy(() => import("@/components/OfflineModePack"));
+const OfflineCameraCapture = lazy(() => import("@/components/OfflineCameraCapture"));
+const TrustSignals = lazy(() => import("@/components/TrustSignals"));
 
 
 const Index = () => {
@@ -242,6 +249,7 @@ const Index = () => {
               </Link>
             </section>
 
+            <Suspense fallback={<div className="min-h-24" aria-hidden="true" />}>
             <div className="mx-auto max-w-2xl space-y-6">
    <OfflineModePack />
               <OfflineCameraCapture onImageSelected={handleImageSelected} />           
@@ -297,6 +305,8 @@ const Index = () => {
             <ReferralCard />
             <HowItWorks />
             <TrustSignals />
+            </div>
+            </Suspense>
             <section aria-labelledby="home-search-guide-title" className="mt-8 space-y-5 rounded-3xl border border-primary/15 bg-card/70 p-5 shadow-sm sm:p-7">
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">{lang === "ar" ? "دليل فحص المكونات" : lang === "fr" ? "Guide des ingrédients" : "Ingredient checking guide"}</p>
