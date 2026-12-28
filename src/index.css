@@ -1024,3 +1024,66 @@ body {
     transition: none !important;
   }
 }
+
+
+/* Premium visual atmosphere — layered light, subtle depth and restrained motion. */
+.home-ambient { isolation: isolate; }
+.home-ambient::before {
+  content: ""; position: absolute; inset: -12% -8%; pointer-events: none; opacity: .42;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, hsl(var(--primary) / .55) 98%, transparent),
+    radial-gradient(1px 1px at 72% 24%, hsl(190 85% 55% / .55) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 42% 62%, hsl(var(--primary) / .42) 98%, transparent),
+    radial-gradient(1px 1px at 88% 76%, hsl(190 85% 55% / .45) 98%, transparent);
+  background-size: 230px 230px, 290px 290px, 340px 340px, 260px 260px;
+  animation: hc-particle-drift 42s linear infinite;
+}
+.home-ambient::after {
+  content: ""; position: absolute; inset: -30% -20%; pointer-events: none; opacity: .52;
+  background:
+    radial-gradient(ellipse at 18% 28%, hsl(158 80% 48% / .11), transparent 34%),
+    radial-gradient(ellipse at 78% 46%, hsl(190 90% 55% / .10), transparent 32%),
+    radial-gradient(ellipse at 52% 88%, hsl(145 75% 45% / .08), transparent 38%);
+  filter: blur(22px); animation: hc-aurora-flow 28s ease-in-out infinite alternate;
+}
+@keyframes hc-particle-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; transform: translate3d(0,0,0); }
+  to { background-position: 230px 180px, -290px 220px, 340px -180px, -260px -200px; transform: translate3d(0,-12px,0); }
+}
+@keyframes hc-aurora-flow {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  50% { transform: translate3d(1%, 1.5%, 0) scale(1.04); }
+  100% { transform: translate3d(2%, -1%, 0) scale(1.02); }
+}
+.hc-hero3d { background-size: 140% 140%; animation: hc-hero-breathe 18s ease-in-out infinite alternate; }
+.hc-hero3d-glow { animation: hc-glow-breathe 10s ease-in-out infinite alternate; }
+.hc-hero3d-glow-b { animation-delay: -5s; }
+.hc-3d-orbit-one { animation: hc-orbit-glint 7s ease-in-out infinite alternate; }
+.hc-3d-orbit-two { animation: hc-orbit-glint 9s ease-in-out -3s infinite alternate; }
+.hc-3d-float-card { box-shadow: 0 14px 38px hsl(160 70% 12% / .12), 0 2px 8px hsl(var(--primary) / .08); }
+.hc-hero3d-primary { position: relative; overflow: hidden; }
+.hc-hero3d-primary::after {
+  content: ""; position: absolute; inset-block: -60%; inset-inline-start: -45%; width: 32%;
+  transform: rotate(22deg); background: linear-gradient(90deg, transparent, hsl(0 0% 100% / .28), transparent);
+  animation: hc-button-sheen 5.5s ease-in-out infinite; pointer-events: none;
+}
+@keyframes hc-hero-breathe { from { background-position: 0% 45%; } to { background-position: 100% 55%; } }
+@keyframes hc-glow-breathe { from { opacity: .14; transform: scale(.94); } to { opacity: .3; transform: scale(1.06); } }
+@keyframes hc-orbit-glint {
+  from { opacity: .42; filter: drop-shadow(0 0 2px hsl(var(--primary) / .08)); }
+  to { opacity: .9; filter: drop-shadow(0 0 10px hsl(var(--primary) / .22)); }
+}
+@keyframes hc-button-sheen {
+  0%, 65% { inset-inline-start: -45%; opacity: 0; }
+  75% { opacity: 1; }
+  100% { inset-inline-start: 125%; opacity: 0; }
+}
+@media (max-width: 640px) {
+  .home-ambient::before { opacity: .25; }
+  .hc-hero3d { animation-duration: 24s; }
+  .hc-3d-stage { height: 330px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ambient::before, .home-ambient::after, .hc-hero3d, .hc-hero3d-glow,
+  .hc-3d-orbit-one, .hc-3d-orbit-two, .hc-hero3d-primary::after { animation: none !important; }
+}
