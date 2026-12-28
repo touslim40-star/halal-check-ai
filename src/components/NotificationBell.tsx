@@ -60,7 +60,7 @@ const NotificationBell = () => {
     setItems((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
-  if (!userId) return null;
+  if (!userId) return <span aria-hidden="true" className="block h-8 w-8 shrink-0" />;
   const unread = items.filter((n) => !n.read).length;
 
   return (
