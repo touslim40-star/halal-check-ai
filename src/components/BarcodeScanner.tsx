@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { isValidGtin } from "@/lib/gtin";
 
 interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
@@ -24,8 +25,10 @@ const BarcodeScanner = ({ onScan, onClose }: BarcodeScannerProps) => {
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 250, height: 150 } },
         (decodedText) => {
+          const barcode = decodedText.trim();
+          if (!isValidGtin(barcode)) return;
           isRunningRef.current = false;
-          scanner.stop().then(() => onScan(decodedText)).catch(() => {});
+          scanner.stop().then(() => onScan(barcode)).catch(() => {});
         },
         () => {}
       )
