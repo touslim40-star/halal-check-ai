@@ -17,7 +17,7 @@ const COPY = {
   ar: {
     title: "مركز العمل دون إنترنت",
     subtitle: "كل أقسام HalalCheck AI تبقى ظاهرة. هنا تعرف ما يعمل على الجهاز وما يحتاج اتصالاً بالخوادم.",
-    online: "الجهاز متصل بالشبكة",
+    connected: "الجهاز متصل بالشبكة",
     offline: "أنت الآن دون اتصال",
     readyTitle: "مميزات تعمل محلياً",
     readySub: "لا تحتاج إلى الاتصال بعد تجهيز ملفات التطبيق.",
@@ -60,7 +60,7 @@ const COPY = {
   fr: {
     title: "Centre hors ligne",
     subtitle: "Toutes les sections restent visibles. Consultez ce qui fonctionne sur l’appareil et ce qui nécessite les serveurs.",
-    online: "Appareil connecté",
+    connected: "Appareil connecté",
     offline: "Vous êtes hors ligne",
     readyTitle: "Fonctions locales",
     readySub: "Disponibles après le téléchargement des fichiers de l’application.",
@@ -103,7 +103,7 @@ const COPY = {
   en: {
     title: "Offline mode center",
     subtitle: "All sections remain visible. See what runs on this device and what depends on online services.",
-    online: "Device is connected",
+    connected: "Device is connected",
     offline: "You are offline",
     readyTitle: "Works locally",
     readySub: "Available after the app files have been downloaded.",
@@ -187,7 +187,7 @@ export default function OfflineCenter() {
           </div>
           <div className={`mt-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold ${online ? "bg-primary/10 text-primary" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>
             {online ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
-            {online ? c.online : c.offline}
+            {online ? c.connected : c.offline}
           </div>
           <p className="mt-3 flex items-start gap-2 rounded-xl border border-primary/15 bg-background/60 p-3 text-xs leading-6 text-muted-foreground">
             <InfoIcon />
