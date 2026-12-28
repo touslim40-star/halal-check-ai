@@ -110,6 +110,7 @@ const ScanScreen = ({ initialMode = "barcode", onBarcode, onPhoto, onClose, lock
     setError("");
     const scannerId = "scan-barcode-reader";
     const scanner = new Html5Qrcode(scannerId, {
+      verbose: false,
       // Retail product codes only; ignoring QR and unrelated formats reduces false detections.
       formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
