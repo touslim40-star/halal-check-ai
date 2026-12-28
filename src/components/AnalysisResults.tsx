@@ -467,11 +467,15 @@ const AnalysisResults = ({ result, imagePreview, onReset, onRecheck, rechecking 
         </section>
       )}
 
-      {/* Verification engine output */}
-      <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
-      <IngredientRadarPanel result={result} />
-      {imagePreview.startsWith("data:image/") && (
-        <IngredientPhotoHighlights image={imagePreview} result={result} />
+      {/* Product verification and ingredient visual tools do not apply to a meal-only photo. */}
+      {result.image_mode !== "plate" && (
+        <>
+          <VerificationPanel result={result} lang={lang} onRecheck={onRecheck} rechecking={rechecking} />
+          <IngredientRadarPanel result={result} />
+          {imagePreview.startsWith("data:image/") && (
+            <IngredientPhotoHighlights image={imagePreview} result={result} />
+          )}
+        </>
       )}
 
       {/* Harmful */}
