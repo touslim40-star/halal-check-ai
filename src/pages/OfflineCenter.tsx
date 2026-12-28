@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import {
-  Camera, Database, Smartphone, Layers3, ScanBarcode, Sparkles, Bot,
+  Camera, Database, Smartphone, Layers3, ScanBarcode, Sparkles, Bot, Apple,
   Search, MapPin, Users, Cloud, CreditCard, Trophy, Bell, BookOpen,
   ShoppingBasket, Wifi, WifiOff, CheckCircle2, AlertCircle, ArrowLeft,
   type LucideIcon,
@@ -28,6 +28,7 @@ const COPY = {
     local: [
       { icon: Camera, title: "التصوير وحفظ الصور", description: "التقط صور المنتجات واحفظها داخل هذا الجهاز، ثم اعرضها أو احذفها لاحقاً. الصور لا تُرفع تلقائياً." },
       { icon: Database, title: "مرجع المكونات المحلي", description: "ابحث يدوياً في الرموز والمكونات الموجودة في القاعدة المحلية المحدودة، مثل E471 والجيلاتين." },
+      { icon: Apple, title: "موسوعة المشتريات الحلال", description: "دليل محلي قابل للبحث للفواكه والخضر والمشروبات والحبوب والألبان واللحوم والأسماك والحلويات." },
       { icon: Smartphone, title: "فتح التطبيق المثبّت", description: "افتح واجهة التطبيق والتنقل بين الشاشات والملفات البرمجية التي تم تنزيلها مسبقاً." },
       { icon: Layers3, title: "واجهة أقسام التطبيق", description: "تبقى الأقسام ظاهرة ويمكن فتح واجهاتها بعد تنزيل حزمة التطبيق. المحتوى الذي يأتي من الخادم قد لا يظهر دون اتصال." },
     ] as Feature[],
@@ -71,6 +72,7 @@ const COPY = {
     local: [
       { icon: Camera, title: "Prendre et enregistrer des photos", description: "Prenez des photos de produits et enregistrez-les sur cet appareil. Elles ne sont pas envoyées automatiquement." },
       { icon: Database, title: "Référence locale des ingrédients", description: "Recherchez manuellement dans la base locale limitée, notamment E471 et la gélatine." },
+      { icon: Apple, title: "Guide des courses halal", description: "Guide local consultable des fruits, légumes, boissons, céréales, produits laitiers, viandes, poissons et confiseries." },
       { icon: Smartphone, title: "Ouvrir l’application installée", description: "Accédez à l’interface et aux fichiers déjà téléchargés." },
       { icon: Layers3, title: "Interface des sections", description: "Les interfaces préchargées restent accessibles ; les données fournies par un serveur peuvent manquer hors ligne." },
     ] as Feature[],
@@ -114,6 +116,7 @@ const COPY = {
     local: [
       { icon: Camera, title: "Capture and save photos", description: "Take product photos and save them on this device. They are not uploaded automatically." },
       { icon: Database, title: "Local ingredient reference", description: "Search the limited local reference, including entries such as E471 and gelatin." },
+      { icon: Apple, title: "Halal grocery guide", description: "A searchable local guide to fruit, vegetables, drinks, grains, dairy, meat, fish, and sweets." },
       { icon: Smartphone, title: "Open the installed app", description: "Open the interface and files that have already been downloaded." },
       { icon: Layers3, title: "App section interfaces", description: "Preloaded interfaces remain available; data supplied by a server may not appear offline." },
     ] as Feature[],
