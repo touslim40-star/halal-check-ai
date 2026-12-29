@@ -4,7 +4,7 @@
  * billing, scan, reward, user, storage or API responses.
  */
 const CACHE_PREFIX = "halalcheck-app-";
-const CACHE_NAME = CACHE_PREFIX + "v3";
+const CACHE_NAME = CACHE_PREFIX + "v4";
 const CORE_FILES = [
   "/",
   "/index.html",
@@ -15,8 +15,6 @@ const CORE_FILES = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
-  "/og-image.jpg",
-  "/placeholder.svg",
 ];
 
 function isSameOrigin(url) {
@@ -52,25 +50,6 @@ async function cacheUrl(cache, url) {
   return false;
 }
 
-async function readPrecacheManifest() {
-  try {
-    const response = await fetch("/precache-manifest.json", { cache: "no-store" });
-    if (!response.ok) return [];
-    const files = await response.json();
-    if (!Array.isArray(files)) return [];
-    return files.filter((path) => {
-      if (typeof path !== "string") return false;
-      try {
-        const url = new URL(path, self.location.origin);
-        return isSameOrigin(url) && !isPrivateOrApiPath(url.pathname) && isStaticAsset(url.pathname);
-      } catch {
-        return false;
-      }
-    });
-  } catch {
-    return [];
-  }
-}
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -82,10 +61,9 @@ self.addEventListener("install", (event) => {
       throw new Error("HalalCheck app shell could not be cached. Open the app online and retry.");
     }
 
-    const precacheFiles = await readPrecacheManifest();
-    // Cache all Vite chunks, including lazy-loaded routes, without failing the
-    // complete install because an optional image/font is missing.
-    await Promise.all(precacheFiles.map((url) => cacheUrl(cache, url)));
+    // Cache only the small app shell and icons during installation.
+    // Other JS/CSS/images are cached on first use, so installing or updating
+    // the app never downloads every screen before the new worker can activate.
     await Promise.all(CORE_FILES.slice(2).map((url) => cacheUrl(cache, url)));
 
     await self.skipWaiting();
@@ -119,8 +97,12 @@ self.addEventListener("fetch", (event) => {
         const response = await fetch(request);
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put("/", response.clone());
-          await cache.put("/index.html", response.clone());
+          event.waitUntil(
+            Promise.all([
+              cache.put("/", response.clone()),
+              cache.put("/index.html", response.clone()),
+            ]).catch(() => undefined),
+          );
         }
         return response;
       } catch {
@@ -147,7 +129,7 @@ self.addEventListener("fetch", (event) => {
       try {
         const response = await fetch(request);
         if (response.ok && response.type !== "opaque") {
-          await cache.put(request, response.clone());
+          event.waitUntil(cache.put(request, response.clone()).catch(() => undefined));
         }
         return response;
       } catch {
