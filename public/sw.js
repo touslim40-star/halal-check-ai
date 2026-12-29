@@ -4,7 +4,7 @@
  * billing, scan, reward, user, storage or API responses.
  */
 const CACHE_PREFIX = "halalcheck-app-";
-const CACHE_NAME = CACHE_PREFIX + "v4";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const CORE_FILES = [
   "/",
   "/index.html",
