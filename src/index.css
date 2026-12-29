@@ -1368,3 +1368,49 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hc-install-button { transition: none !important; }
 }
+
+
+/* Runtime performance: keep the animated visual identity, but reduce expensive
+   blur and continuously animated layers on smaller/mobile devices. */
+@media (max-width: 640px) {
+  .home-ambient-grid { display: none; }
+  .home-aurora { animation: none !important; filter: none !important; opacity: .45; }
+  .home-page .backdrop-blur,
+  .home-page .backdrop-blur-sm,
+  .home-page .backdrop-blur-md,
+  .home-page .backdrop-blur-lg,
+  .home-page .backdrop-blur-xl {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .hc-hero3d-glow { filter: none; opacity: .12; }
+  .lb-atmosphere-mesh,
+  .lb-atmosphere-specks,
+  .lb-atmosphere-arc,
+  .hc-depth-rings {
+    display: none !important;
+  }
+  .lb-atmosphere-glow {
+    animation: none !important;
+    filter: none !important;
+    opacity: .08 !important;
+  }
+  .hc-app-header,
+  .hc-bottom-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .hc-3d-stage::before,
+  .hc-3d-scanner-halo,
+  .hc-3d-scanner-halo span,
+  .hc-3d-focus-frame,
+  .hc-3d-product {
+    animation: none !important;
+    filter: none !important;
+  }
+  .hc-3d-scanner-halo { opacity: .62; }
+  .hc-3d-focus-frame { opacity: .28; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-aurora, .home-product, .home-laser { animation: none !important; }
+}

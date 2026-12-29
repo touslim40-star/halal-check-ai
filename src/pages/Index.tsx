@@ -2,20 +2,12 @@ import { lazy, Suspense, useState, useCallback, useRef, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom";
 import AppHeader from "@/components/AppHeader";
 import HeroSection from "@/components/HeroSection";
-import ProductSearch from "@/components/ProductSearch";
+import DeferredMount from "@/components/DeferredMount";
 
 
 
-import TrustSignals from "@/components/TrustSignals";
-import HowItWorks from "@/components/HowItWorks";
 import InstallPrompt from "@/components/InstallPrompt";
-import IngredientTextInput from "@/components/IngredientTextInput";
-import ReferralCard from "@/components/ReferralCard";
-import PremiumBanner from "@/components/PremiumBanner";
-import OfflineModePack from "@/components/OfflineModePack";
-import OfflineCameraCapture from "@/components/OfflineCameraCapture";
 
-import SmartLabelGuide from "@/components/SmartLabelGuide";
 import type { AnalysisResult } from "@/components/AnalysisResults";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -30,6 +22,16 @@ const AnalyzingState = lazy(() => import("@/components/AnalyzingState"));
 const AnalysisResults = lazy(() => import("@/components/AnalysisResults"));
 const ScanScreen = lazy(() => import("@/components/ScanScreen"));
 const AdvancedProductScan = lazy(() => import("@/components/AdvancedProductScan"));
+
+const ProductSearch = lazy(() => import("@/components/ProductSearch"));
+const TrustSignals = lazy(() => import("@/components/TrustSignals"));
+const HowItWorks = lazy(() => import("@/components/HowItWorks"));
+const IngredientTextInput = lazy(() => import("@/components/IngredientTextInput"));
+const ReferralCard = lazy(() => import("@/components/ReferralCard"));
+const PremiumBanner = lazy(() => import("@/components/PremiumBanner"));
+const OfflineModePack = lazy(() => import("@/components/OfflineModePack"));
+const OfflineCameraCapture = lazy(() => import("@/components/OfflineCameraCapture"));
+const SmartLabelGuide = lazy(() => import("@/components/SmartLabelGuide"));
 
 
 const Index = () => {
@@ -243,8 +245,8 @@ const Index = () => {
             </section>
 
             <div className="mx-auto max-w-2xl space-y-6">
-   <OfflineModePack />
-              <OfflineCameraCapture onImageSelected={handleImageSelected} />           
+   <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><OfflineModePack /></Suspense></DeferredMount>
+              <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><OfflineCameraCapture onImageSelected={handleImageSelected} /></Suspense></DeferredMount>           
               <InstallPrompt />
 
               
@@ -290,13 +292,13 @@ const Index = () => {
                 <span className="text-primary font-bold">›</span>
               </div>
             </Link>
-            <SmartLabelGuide />
-            <ProductSearch onProductFound={handleSearchResult} />
-            <div ref={manualSection} className="scroll-mt-24"><IngredientTextInput onAnalyze={analyzeText} /></div>
-            <PremiumBanner />
-            <ReferralCard />
-            <HowItWorks />
-            <TrustSignals />
+            <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><SmartLabelGuide /></Suspense></DeferredMount>
+            <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><ProductSearch onProductFound={handleSearchResult} /></Suspense></DeferredMount>
+            <div ref={manualSection} className="scroll-mt-24"><DeferredMount rootMargin="700px 0px"><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><IngredientTextInput onAnalyze={analyzeText} /></Suspense></DeferredMount></div>
+            <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><PremiumBanner /></Suspense></DeferredMount>
+            <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><ReferralCard /></Suspense></DeferredMount>
+            <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><HowItWorks /></Suspense></DeferredMount>
+            <DeferredMount><Suspense fallback={<span aria-hidden="true" className="block min-h-10" />}><TrustSignals /></Suspense></DeferredMount>
             <section aria-labelledby="home-search-guide-title" className="mt-8 space-y-5 rounded-3xl border border-primary/15 bg-card/70 p-5 shadow-sm sm:p-7">
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">{lang === "ar" ? "دليل فحص المكونات" : lang === "fr" ? "Guide des ingrédients" : "Ingredient checking guide"}</p>
