@@ -1384,6 +1384,22 @@ body {
     backdrop-filter: none !important;
   }
   .hc-hero3d-glow { filter: none; opacity: .12; }
+  .lb-atmosphere-mesh,
+  .lb-atmosphere-specks,
+  .lb-atmosphere-arc,
+  .hc-depth-rings {
+    display: none !important;
+  }
+  .lb-atmosphere-glow {
+    animation: none !important;
+    filter: none !important;
+    opacity: .08 !important;
+  }
+  .hc-app-header,
+  .hc-bottom-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
   .hc-3d-stage::before,
   .hc-3d-scanner-halo,
   .hc-3d-scanner-halo span,
