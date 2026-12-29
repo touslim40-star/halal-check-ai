@@ -22,22 +22,24 @@ export default function DeferredMount({
     const host = hostRef.current;
     if (!host) return;
 
-    if (!("IntersectionObserver" in window)) {
+    let observer: IntersectionObserver;
+    try {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setReady(true);
+            observer.disconnect();
+          }
+        },
+        { rootMargin },
+      );
+      observer.observe(host);
+    } catch {
+      // Older browsers can still render the deferred sections after a brief delay.
       const timer = window.setTimeout(() => setReady(true), 120);
       return () => window.clearTimeout(timer);
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setReady(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin },
-    );
-
-    observer.observe(host);
     return () => observer.disconnect();
   }, [rootMargin]);
 
