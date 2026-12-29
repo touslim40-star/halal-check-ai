@@ -14,9 +14,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
           scope: "/",
           updateViaCache: "none",
         });
-        if (navigator.onLine) {
-          await registration.update().catch(() => undefined);
-        }
       } catch (error) {
         console.warn("[HalalCheck] Offline support could not be enabled:", error);
       }
