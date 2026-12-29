@@ -90,7 +90,7 @@ self.addEventListener("fetch", (event) => {
   if (!isSameOrigin(url) || isPrivateOrApiPath(url.pathname)) return;
 
   // Network-first navigation: users see the latest page online and the cached
-  // app shell when offline. React Router can then render any precached route.
+  // app shell when offline. React Router can render routes whose required assets were previously cached.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
